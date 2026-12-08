@@ -252,7 +252,7 @@ async function reaction(text,e){setExpr(e,99);await speak(text);setExpr('normal'
 
 // ---- status ----
 const stat={frames:0,komen:0,gift:0,like:0,ai:'-',ws:'belum mulai'};
-function showStat(){$('note').textContent=`Status: ${stat.ws} · data masuk ${stat.frames} · komen ${stat.komen} · gift ${stat.gift} · AI: ${stat.ai}`;}
+function showStat(){const T=window.TTStats||{methods:{},errors:{}};const m=Object.entries(T.methods).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k.replace('Webcast','')+':'+v).join(', ');const er=Object.entries(T.errors).map(([k,v])=>k.replace('Webcast','')+':'+v).join(', ');$('note').textContent=`Status: ${stat.ws} · data ${stat.frames} · komen ${stat.komen} · gift ${stat.gift} · AI: ${stat.ai} · jenis: ${m||'-'}${er?' · gagal: '+er:''}`;}
 const store={get:k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
 for(const id of['ttuser','gkey','ekey','voice']){const v=store.get('rbr_'+id);if(v)$(id).value=v;$(id).addEventListener('change',()=>store.set('rbr_'+id,$(id).value.trim()));}
 
@@ -299,7 +299,7 @@ async function speak(text){showSub(text);talk=true;const est=new Promise(s=>setT
 let ws=null,wantWs=false,retryT=null,likeAcc=0,lastGreet=0;
 const nameOf=u=>(u&&(u.nickname||u.uniqueId||u.displayId))||'penonton';
 function handle(ev){const d=ev.data||{};
- if(ev.type==='WebcastChatMessage'){stat.komen++;if(d.content)enqueue(nameOf(d.user),d.content);}
+ if(ev.type==='WebcastChatMessage'){stat.komen++;const t=d.content||(d.emote&&'[stiker]')||'';if(t)enqueue(nameOf(d.user),t);}
  else if(ev.type==='WebcastGiftMessage'){if(d.repeatEnd===0&&d.gift&&d.gift.type===1)return;stat.gift++;const g=(d.gift&&d.gift.name)||'hadiahnya';const n=nameOf(d.user);
   if(/rose|mawar/i.test(g))kuntiT=3;queue.unshift({user:n,text:`🎁 kirim ${g}`,canned:{jawab:`Makasih banyak ${n} buat ${g}-nya! Gue jadi berani dikit nih ronda.`,ekspresi:'ketawa',seram:0}});showQ();pump();}
  else if(ev.type==='WebcastLikeMessage'){likeAcc+=d.count||1;stat.like+=d.count||1;if(likeAcc>=30){likeAcc=0;fear=Math.min(100,fear+4);$('mf').style.height=fear+'%';$('mv').textContent=Math.round(fear)+'%';}}
