@@ -57,7 +57,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--y);outline
 button{font:800 15px Poppins;min-height:44px;padding:0 16px;border-radius:12px;border:3px solid var(--d);background:var(--y);color:#2a1a0e;cursor:pointer}
 button.alt{background:#2a3358;color:#fff;border-color:#4a5688}
 #note{font:600 12px Poppins;color:#9aa6d6;margin:4px 0 0}
-#showBtn{position:fixed;right:10px;bottom:10px;z-index:4;opacity:.25;width:44px;padding:0}
+#showBtn{position:fixed;right:10px;bottom:10px;z-index:4;opacity:.08;width:44px;padding:0}
 </style>
 <div id="panel">
  <h2>Pengaturan LIVE <button class="alt" id="hideBtn" style="min-height:36px;padding:0 12px;font-size:13px">Sembunyikan</button></h2>
@@ -323,7 +323,7 @@ $('start').onclick=()=>{for(const id of['ttuser','gkey','ekey'])store.set('rbr_'
 // ---- kontrol ----
 const send=()=>{enqueue('kamu',$('msg').value);$('msg').value='';};
 $('send').onclick=send;$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
-$('hideBtn').onclick=()=>$('panel').classList.add('hide');$('showBtn').onclick=()=>$('panel').classList.remove('hide');
+$('hideBtn').onclick=()=>{$('panel').classList.add('hide');try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen).call(el).catch?.(()=>{});}catch(e){}};$('showBtn').onclick=()=>{$('panel').classList.remove('hide');};
 showStat();
 setTimeout(()=>{showSub('Halo semua! Temenin gue ronda dong, komen apa aja deh!');setTimeout(()=>{if(!busy)$('sub').textContent='';},5000);},800);
 }
