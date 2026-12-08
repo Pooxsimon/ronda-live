@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Ronda Bareng Reno</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kartun kampung lucu, malam ronda, hangat tapi deg-degan
+   IDEA: panggung live TikTok di pos ronda; layar = siaran
+   PICTURE: Reno 3D di pos ronda malam, kartu komentar ala TikTok, subtitle besar
+   COLOUR and TYPE: biru malam #10162e, lampu kuning #ffd23f, merah Reno #e8402e; Anton + Poppins
+   LAYOUT: panggung 9:16 penuh layar, overlay atas/bawah, panel latihan bisa disembunyikan */
+:root{color-scheme:dark;--ink:#fff;--y:#ffd23f;--r:#e8402e;--d:#3a2a1e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#05070f;color:var(--ink);font:16px/1.4 Poppins,system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:fixed;inset:0;margin:auto;aspect-ratio:9/16;max-width:100vw;max-height:100dvh;height:100dvh;overflow:hidden;background:#10162e}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;left:0;right:0;pointer-events:none}
+#top{top:3.5%;display:flex;justify-content:space-between;align-items:flex-start;padding:0 4%}
+#title{font-family:Anton,Impact,sans-serif;font-size:clamp(20px,6.2vh,44px);line-height:.95;color:#fff;-webkit-text-stroke:5px var(--d);paint-order:stroke fill;transform:rotate(-5deg);transform-origin:left;text-shadow:4px 5px 0 var(--d)}
+#title small{display:block;font-size:.45em;color:var(--y);letter-spacing:1px}
+#wm{white-space:nowrap;font:800 clamp(12px,2vh,16px) Poppins;color:rgba(255,255,255,.58)}
+#meter{position:absolute;right:4%;top:14%;width:clamp(34px,5.5vh,46px);height:30%;background:rgba(0,0,0,.45);border:3px solid var(--d);border-radius:24px;overflow:hidden;pointer-events:none}
+#meter i{position:absolute;left:0;right:0;bottom:0;height:10%;background:linear-gradient(#ff3b2e,#ffd23f);transition:height .6s}
+#meterL{position:absolute;right:2.5%;top:45%;width:clamp(60px,10vh,80px);text-align:center;font:800 clamp(10px,1.6vh,12px) Poppins;color:#fff;text-shadow:0 2px 0 #000;pointer-events:none}
+#card{top:20%;left:4%;right:22%;display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.95);color:#161616;border:4px solid var(--d);border-radius:18px;padding:10px 14px;box-shadow:5px 6px 0 var(--d);transform:translateY(-20px) scale(.9);opacity:0;transition:.35s cubic-bezier(.3,1.6,.5,1)}
+#card.on{opacity:1;transform:none}
+#av{flex:none;width:clamp(34px,5vh,44px);height:clamp(34px,5vh,44px);border-radius:50%;display:grid;place-items:center;font:800 18px Poppins;color:#fff}
+#cu{font:700 clamp(12px,1.8vh,14px) Poppins;color:#7a7a7a}
+#ct{font:700 clamp(15px,2.3vh,19px)/1.25 Poppins;overflow-wrap:anywhere}
+#sub{bottom:9%;padding:0 5%;text-align:center;font:800 clamp(18px,3vh,26px)/1.25 Poppins;color:#fff;-webkit-text-stroke:6px #000;paint-order:stroke fill;min-height:2em}
+#sub b{color:var(--y)}
+#think{bottom:22%;text-align:center;font:700 15px Poppins;color:var(--y);opacity:0;transition:.3s}
+#think.on{opacity:1}
+#queue{top:13.5%;left:4%;font:700 12px Poppins;color:rgba(255,255,255,.75);text-shadow:0 1px 0 #000}
+</style>
+<div id="stage">
+ <canvas id="c"></canvas>
+ <div class="ov" id="top"><div id="title">RONDA BARENG RENO<small>LIVE dari pos ronda</small></div><div id="wm">hey yuhu</div></div>
+ <div class="ov" id="queue"></div>
+ <div id="meter"><i id="mf"></i></div><div id="meterL">TAKUT<br><span id="mv">10%</span></div>
+ <div class="ov" id="card"><div id="av"></div><div><div id="cu"></div><div id="ct"></div></div></div>
+ <div class="ov" id="think">Reno lagi mikir…</div>
+ <div class="ov" id="sub"></div>
+</div>
+
+<style>
+#panel{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100vw,560px);background:rgba(10,14,30,.94);border-top:3px solid var(--y);border-radius:18px 18px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:5;transition:transform .3s}
+#panel.hide{transform:translate(-50%,100%)}
+#panel h2{margin:0 0 8px;font:800 15px Poppins;color:var(--y);display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:8px;margin-bottom:8px}
+input,select{flex:1;font:600 16px Poppins;padding:10px 12px;border-radius:12px;border:2px solid #34406a;background:#161d3a;color:#fff;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+button{font:800 15px Poppins;min-height:44px;padding:0 16px;border-radius:12px;border:3px solid var(--d);background:var(--y);color:#2a1a0e;cursor:pointer}
+button.alt{background:#2a3358;color:#fff;border-color:#4a5688}
+#note{font:600 12px Poppins;color:#9aa6d6;margin:4px 0 0}
+#showBtn{position:fixed;right:10px;bottom:10px;z-index:4;opacity:.25;width:44px;padding:0}
+</style>
+<div id="panel">
+ <h2>Pengaturan LIVE <button class="alt" id="hideBtn" style="min-height:36px;padding:0 12px;font-size:13px">Sembunyikan</button></h2>
+ <div class="row"><input id="ttuser" placeholder="username TikTok" value="heyyuhu" maxlength="40" autocapitalize="off"></div>
+ <div class="row"><input id="gkey" type="password" placeholder="Kunci Gemini (AIza...)" autocomplete="off"></div>
+ <div class="row"><input id="ekey" type="password" placeholder="Kunci Euler Stream" autocomplete="off"></div>
+ <div class="row"><button id="start" style="flex:1">Mulai baca komen</button><select id="voice" style="flex:.8"><option value="hp">Suara HP</option><option value="off">Tanpa suara</option></select></div>
+ <div class="row"><input id="msg" placeholder="Tes: tulis komen sendiri…" maxlength="150"><button class="alt" id="send">Tes</button></div>
+ <p id="note">Status: belum mulai.</p>
+</div>
+<button class="alt" id="showBtn" aria-label="Tampilkan panel">▲</button>
+
+<script src="ttdecode.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),cv=$('c');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(34,9/16,0.1,200);
+function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);
+
+// ---- toon kit ----
+const grad=(()=>{const d=new Uint8Array([70,120,170,215,255]);const t=new THREE.DataTexture(d,5,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
+const toon=(c,x={})=>new THREE.MeshToonMaterial({color:new THREE.Color(c),gradientMap:grad,...x});
+const olm=th=>new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*${th.toFixed(3)},1.);}`,fragmentShader:`void main(){gl_FragColor=vec4(.227,.165,.118,1.);}`});
+const OL1=olm(.018),OL2=olm(.012),OL3=olm(.03);
+function M(geo,c,o={}){const g=new THREE.Group();const m=new THREE.Mesh(geo,(typeof c==='string')?toon(c):c);m.castShadow=o.shadow!==false;m.receiveShadow=true;g.add(m);if(o.ol!==false)g.add(new THREE.Mesh(geo,o.olm||OL1));return g;}
+const RB=(w,h,d,r=.06)=>new RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2-.001,h/2-.001,d/2-.001));
+const blk=(w,h,d,c,r=.05)=>M(RB(w,h,d,r),c,{olm:OL2});
+function rcyl(r,h,b,seg=40){const p=[new THREE.Vector2(0,-h/2)];for(let i=0;i<=8;i++){const a=-Math.PI/2+i/8*Math.PI/2;p.push(new THREE.Vector2(r-b+Math.cos(a)*b,-h/2+b+Math.sin(a)*b));}for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;p.push(new THREE.Vector2(r-b+Math.cos(a)*b,h/2-b+Math.sin(a)*b));}p.push(new THREE.Vector2(0,h/2));const g=new THREE.LatheGeometry(p,seg);g.computeVertexNormals();return g;}
+function ctex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+
+// ---- wajah Reno (decal kanvas, digambar ulang saat ekspresi/mulut berubah) ----
+const EXPR={normal:{eye:'normal',brow:'normal',mouth:'smile'},ketawa:{eye:'happy',brow:'up',mouth:'grin'},kaget:{eye:'kaget',brow:'up',mouth:'O'},
+ takut:{eye:'small',brow:'worry',mouth:'wave',sweat:1},malu:{eye:'down',brow:'worry',mouth:'wave',blush:1},marah:{eye:'angry',brow:'angry',mouth:'frown'},bingung:{eye:'normal',brow:'tilt',mouth:'flat',q:1}};
+const fc=document.createElement('canvas');fc.width=1024;fc.height=630;const fx=fc.getContext('2d');
+const faceTex=new THREE.CanvasTexture(fc);faceTex.colorSpace=THREE.SRGBColorSpace;
+function drawFace(o,talk,blink){const x=fx,W=1024,H=630,cx=W/2,ey=H*.44,sep=150;x.clearRect(0,0,W,H);x.lineCap=x.lineJoin='round';
+ for(const s of[-1,1]){const g=x.createRadialGradient(cx+s*210,H*.64,5,cx+s*210,H*.64,80);g.addColorStop(0,`rgba(240,110,110,${o.blush?.9:.5})`);g.addColorStop(1,'rgba(240,110,110,0)');x.fillStyle=g;x.beginPath();x.arc(cx+s*210,H*.64,85,0,7);x.fill();}
+ for(const s of[-1,1]){const ex=cx+s*sep;x.strokeStyle=x.fillStyle='#3a2414';
+  if(blink||o.eye==='happy'){x.lineWidth=20;x.beginPath();if(o.eye==='happy')x.arc(ex,ey+25,48,Math.PI*1.12,Math.PI*1.88);else{x.moveTo(ex-45,ey+10);x.quadraticCurveTo(ex,ey+35,ex+45,ey+10);}x.stroke();continue;}
+  if(o.eye==='kaget'||o.eye==='small'){const big=o.eye==='kaget';x.fillStyle='#fff';x.beginPath();x.ellipse(ex,ey,big?60:48,big?72:58,0,0,7);x.fill();x.lineWidth=8;x.stroke();x.fillStyle='#3a2414';x.beginPath();x.arc(ex+(big?0:s*-4),ey+(big?0:6),big?18:15,0,7);x.fill();continue;}
+  const rx=50,ry=66,oy=o.eye==='down'?14:0;x.save();x.beginPath();x.ellipse(ex,ey+oy,rx,ry,0,0,7);x.fill();x.fillStyle='#7a4a2a';x.beginPath();x.ellipse(ex,ey+16+oy,rx*.62,ry*.55,0,0,7);x.fill();
+  x.fillStyle='#3a2414';x.beginPath();x.ellipse(ex,ey+10+oy,rx*.38,ry*.38,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.ellipse(ex+16,ey-24+oy,17,21,0,0,7);x.fill();x.beginPath();x.arc(ex-17,ey+24+oy,8,0,7);x.fill();
+  if(o.eye==='angry'||o.eye==='down'){x.globalCompositeOperation='destination-out';x.beginPath();if(o.eye==='angry'){x.moveTo(ex-s*70,ey-90);x.lineTo(ex+s*70,ey-90);x.lineTo(ex+s*70,ey-40);x.lineTo(ex-s*70,ey-10);}else x.rect(ex-60,ey-80,120,62);x.fill();x.globalCompositeOperation='source-over';}
+  x.restore();}
+ x.strokeStyle='#3a2414';x.lineWidth=13;
+ for(const s of[-1,1]){const bx=cx+s*sep;x.beginPath();
+  if(o.brow==='up'){x.moveTo(bx-45,ey-112);x.quadraticCurveTo(bx,ey-145,bx+45,ey-112);}
+  else if(o.brow==='worry'){x.moveTo(bx-s*45,ey-92);x.lineTo(bx+s*45,ey-122);}
+  else if(o.brow==='angry'){x.moveTo(bx-s*45,ey-80);x.lineTo(bx+s*45,ey-112);x.lineWidth=18;}
+  else if(o.brow==='tilt'){x.moveTo(bx-45,ey-(s>0?120:92));x.lineTo(bx+45,ey-(s>0?100:96));}
+  else{x.moveTo(bx-45,ey-95);x.quadraticCurveTo(bx,ey-118,bx+45,ey-95);}x.stroke();x.lineWidth=13;}
+ const my=H*.72;x.lineWidth=11;x.strokeStyle='#3a2414';
+ const mouth=talk?(talk===2?'big':'open'):o.mouth;
+ const hole=(w,h,top)=>{x.fillStyle='#7a2626';x.beginPath();x.ellipse(cx,my+top,w,h,0,0,7);x.fill();x.save();x.clip();x.fillStyle='#e86a6a';x.beginPath();x.ellipse(cx,my+top+h*.8,w*.7,h*.5,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(cx-w,my+top-h,w*2,h*.35);x.restore();x.stroke();};
+ if(mouth==='open')hole(48,30,18);else if(mouth==='big')hole(62,52,26);else if(mouth==='O')hole(30,40,20);
+ else if(mouth==='grin'){x.fillStyle='#7a2626';x.beginPath();x.moveTo(cx-80,my-20);x.quadraticCurveTo(cx,my-10,cx+80,my-20);x.quadraticCurveTo(cx+60,my+85,cx,my+88);x.quadraticCurveTo(cx-60,my+85,cx-80,my-20);x.closePath();x.fill();x.save();x.clip();x.fillStyle='#fff';x.fillRect(cx-90,my-30,180,34);x.fillStyle='#e86a6a';x.beginPath();x.ellipse(cx,my+80,48,30,0,0,7);x.fill();x.restore();x.stroke();}
+ else if(mouth==='wave'){x.beginPath();x.moveTo(cx-55,my+15);for(let i=1;i<=6;i++)x.lineTo(cx-55+i*18.3,my+15+(i%2?-12:12));x.stroke();}
+ else if(mouth==='frown'){x.beginPath();x.moveTo(cx-48,my+30);x.quadraticCurveTo(cx,my-8,cx+48,my+30);x.stroke();}
+ else if(mouth==='flat'){x.beginPath();x.moveTo(cx-38,my+10);x.lineTo(cx+38,my+10);x.stroke();}
+ else{x.beginPath();x.moveTo(cx-48,my);x.quadraticCurveTo(cx,my+42,cx+48,my);x.stroke();}
+ if(o.sweat){x.fillStyle='#9fd8ff';x.strokeStyle='#3a6a9a';x.lineWidth=5;x.beginPath();x.moveTo(cx+290,ey-130);x.quadraticCurveTo(cx+325,ey-60,cx+290,ey-40);x.quadraticCurveTo(cx+255,ey-60,cx+290,ey-130);x.fill();x.stroke();}
+ if(o.q){x.fillStyle='#ffd23f';x.strokeStyle='#3a2a1e';x.lineWidth=10;x.font='bold 150px Poppins';x.strokeText('?',cx+330,ey-60);x.fillText('?',cx+330,ey-60);}
+ faceTex.needsUpdate=true;}
+
+// ---- Reno ----
+const reno=new THREE.Group(),body=new THREE.Group();reno.add(body);const skin='#f2c79a';
+for(const sx of[-1,1]){const sh=blk(.2,.1,.3,'#3b3b44',.04);sh.position.set(sx*.13,.06,.03);body.add(sh);const so=blk(.21,.035,.31,'#f4f1ea',.015);so.position.set(sx*.13,.018,.03);body.add(so);
+ const lg=M(RB(.18,.3,.2,.06),'#2f3f5e');lg.position.set(sx*.13,.25,0);body.add(lg);}
+const torso=new THREE.Group();torso.position.y=.4;body.add(torso);
+const foldT=ctex(256,256,(x,w,h)=>{x.fillStyle='#d8322b';x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=5;for(let i=0;i<5;i++){x.beginPath();x.moveTo(40+i*45,h);x.quadraticCurveTo(60+i*40,h*.6,30+i*48,h*.35);x.stroke();}});
+{const t=M(RB(.66,.52,.42,.12),toon('#fff',{map:foldT}));t.position.y=.26;torso.add(t);
+ const b=blk(.67,.06,.43,'#4a3426',.03);b.position.y=.02;torso.add(b);
+ const p=blk(.07,.44,.02,'#c22a24',.01);p.position.set(0,.26,.212);torso.add(p);
+ for(let i=0;i<3;i++){const bt=M(new THREE.SphereGeometry(.018,10,8),'#f6f0e4',{ol:false});bt.position.set(0,.42-i*.12,.226);torso.add(bt);}
+ for(const sx of[-1,1]){const c=blk(.18,.05,.12,'#c22a24',.02);c.position.set(sx*.1,.5,.15);c.rotation.set(.3,0,sx*-.35);torso.add(c);}
+ const nt=new THREE.Mesh(new THREE.PlaneGeometry(.17,.053),new THREE.MeshBasicMaterial({map:ctex(256,80,(x,w,h)=>{x.fillStyle='#1d1d22';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 46px Poppins';x.textAlign='center';x.textBaseline='middle';x.fillText('RENO',w/2,h/2+3);})}));nt.position.set(.17,.38,.213);torso.add(nt);}
+const head=new THREE.Group();head.position.y=.52;torso.add(head);const hh=.56,hr=.3;
+{const hm=M(rcyl(hr,hh,.09),skin);hm.position.y=hh/2;head.add(hm);
+ for(const sx of[-1,1]){const e=M(new THREE.SphereGeometry(.07,14,10),skin,{ol:false});e.position.set(sx*hr,hh*.47,0);e.scale.set(.6,1,.9);head.add(e);}
+ const fm=new THREE.Mesh(new THREE.CylinderGeometry(hr+.004,hr+.004,hh*.72,40,1,true,-Math.PI/3,2*Math.PI/3),new THREE.MeshToonMaterial({map:faceTex,transparent:true,gradientMap:grad,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));fm.position.y=hh*.46;head.add(fm);
+ const c='#1e1a1c';const b=blk(.64,.14,.64,c,.06);b.position.y=hh-.02;head.add(b);
+ [[0,.1,.06,.6,.2,.58],[0,.21,.15,.5,.17,.44],[0,.3,.24,.36,.13,.28]].forEach(([x,y,z,w,h,d],i)=>{const m=blk(w,h,d,c);m.position.set(x,hh+y-.06,z);m.rotation.x=-.18-i*.08;head.add(m);});
+ for(const sx of[-1,1]){const sd=blk(.08,.3,.4,c,.03);sd.position.set(sx*.3,hh*.68,-.05);head.add(sd);}
+ const bk=blk(.6,.34,.12,c);bk.position.set(0,hh*.7,-.27);head.add(bk);}
+const arms={};
+for(const sx of[-1,1]){const sh=new THREE.Group();sh.position.set(sx*.37,.46,0);torso.add(sh);const up=M(RB(.16,.34,.17,.07),'#d8322b');up.position.y=-.15;sh.add(up);
+ const cf=blk(.17,.05,.18,'#c22a24',.02);cf.position.y=-.3;sh.add(cf);const hand=new THREE.Group();hand.position.y=-.38;sh.add(hand);
+ hand.add(M(new THREE.SphereGeometry(.095,18,12),skin));const th=M(new THREE.SphereGeometry(.04,10,8),skin,{olm:OL2});th.position.set(-sx*.07,.03,.05);hand.add(th);
+ if(sx===1){const w=M(new THREE.TorusGeometry(.08,.022,8,18),'#222');w.rotation.x=Math.PI/2;w.position.y=-.3;sh.add(w);}
+ arms[sx]={sh,hand};}
+// senter di tangan kanan
+const fl=new THREE.Group();{const b=M(rcyl(.045,.26,.015),'#2a2a2e');b.rotation.x=Math.PI/2;fl.add(b);const h=M(rcyl(.07,.08,.02),'#3a3a40');h.rotation.x=Math.PI/2;h.position.z=.15;fl.add(h);
+ const l=new THREE.Mesh(new THREE.CircleGeometry(.06,18),new THREE.MeshBasicMaterial({color:'#fff8c0'}));l.position.z=.192;fl.add(l);fl.position.set(0,-.03,.08);fl.rotation.x=Math.PI/2*.9;arms[-1].hand.add(fl);
+ const spot=new THREE.SpotLight('#fff2c0',6,8,.35,.6,1.2);spot.position.set(0,0,.2);fl.add(spot);const tg=new THREE.Object3D();tg.position.set(0,0,3);fl.add(tg);spot.target=tg;}
+const ao=new THREE.Mesh(new THREE.CircleGeometry(.42,28),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:ctex(128,128,(x)=>{const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);})}));ao.rotation.x=-Math.PI/2;ao.position.y=.005;reno.add(ao);
+reno.position.set(0,0,.6);scene.add(reno);
+
+// ---- dunia: pos ronda malam ----
+scene.background=ctex(8,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#070b22');g.addColorStop(.6,'#1b2456');g.addColorStop(1,'#3a3a6a');x.fillStyle=g;x.fillRect(0,0,w,h);});
+scene.fog=new THREE.Fog('#1b2350',8,26);
+{const st=new THREE.BufferGeometry();const p=[];for(let i=0;i<300;i++)p.push((Math.random()-.5)*60,6+Math.random()*20,-25-Math.random()*5);st.setAttribute('position',new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(st,new THREE.PointsMaterial({color:'#fff',size:.12,fog:false})));
+ const moon=new THREE.Mesh(new THREE.CircleGeometry(1.3,40),new THREE.MeshBasicMaterial({color:'#fff6d8',fog:false}));moon.position.set(4.5,11,-27);scene.add(moon);
+ const mg=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({fog:false,transparent:true,depthWrite:false,map:ctex(128,128,(x)=>{const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'rgba(255,240,200,.5)');g.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=g;x.fillRect(0,0,128,128);})}));mg.position.set(4.5,11,-27.1);scene.add(mg);}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),toon('#fff',{map:(()=>{const t=ctex(512,512,(x,w,h)=>{x.fillStyle='#5a5560';x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.06})`;x.fillRect(Math.random()*w,Math.random()*h,3,3);}});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);return t;})()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// pos ronda
+{const g=new THREE.Group();const fl2=blk(2.6,.2,1.6,'#9a6a40',.03);fl2.position.y=.5;g.add(fl2);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const p=blk(.14,2.7,.14,'#7a4e2e',.02);p.position.set(sx*1.2,1.35,sz*.72);g.add(p);}
+ const rf=M(RB(3.1,.12,2.1,.03),'#4a6a8a',{olm:OL2});rf.position.y=2.75;rf.rotation.x=.08;g.add(rf);
+ const lb=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.46),new THREE.MeshBasicMaterial({map:ctex(1024,200,(x,w,h)=>{x.fillStyle='#fff6d8';x.fillRect(0,0,w,h);x.strokeStyle='#3a2a1e';x.lineWidth=14;x.strokeRect(7,7,w-14,h-14);x.fillStyle='#b8261e';x.font='bold 110px Poppins';x.textAlign='center';x.textBaseline='middle';x.fillText('RONDA DESA YUHU',w/2,h/2+8);})}));lb.position.set(0,2.4,.8);g.add(lb);
+ const ken=M(rcyl(.09,.55,.03),'#b87a3a');ken.position.set(1.05,1.75,.8);g.add(ken);
+ const cup=M(rcyl(.07,.13,.02),'#fff');cup.position.set(-.8,.67,.3);g.add(cup);
+ const board=blk(.5,.04,.5,'#e8d6a8',.01);board.position.set(.3,.62,0);g.add(board);
+ g.position.set(0,0,-1.2);scene.add(g);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),new THREE.MeshBasicMaterial({color:'#fff0b0'}));bulb.position.set(0,2.55,-1.2);scene.add(bulb);
+ const pl=new THREE.PointLight('#ffc070',9,7,1.6);pl.position.set(0,2.4,-.9);pl.castShadow=true;pl.shadow.mapSize.set(1024,1024);scene.add(pl);window._bulb=pl;}
+// rumah & pohon di belakang
+function house(x,z,w,h,wall,lit){const g=new THREE.Group();const b=M(RB(w,h,3,.05),wall,{olm:OL3});b.position.y=h/2;g.add(b);const r=M(new THREE.CylinderGeometry(.01,w*.62,1.2,4),'#6a3a2e',{olm:OL3});r.rotation.y=Math.PI/4;r.position.y=h+.58;g.add(r);
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(.9,.8),new THREE.MeshBasicMaterial({color:lit?'#ffcf7a':'#2a3458'}));win.position.set(-w*.22,1.5,1.52);g.add(win);g.position.set(x,0,z);scene.add(g);return g;}
+house(-4.2,-6,3.6,3.2,'#b8a888',true);house(4.4,-6.5,3.8,3.4,'#8aa0b0',false);house(-9,-7,3.4,3,'#a89aa8',false);
+const kunti=new THREE.Group();{const f=M(RB(.36,.4,.26,.1),'#eef0f0');kunti.add(f);const t=blk(.46,.16,.34,'#0e0c10',.06);t.position.y=.25;kunti.add(t);for(const sx of[-1,1]){const s=blk(.1,.7,.3,'#0e0c10',.04);s.position.set(sx*.21,-.12,0);kunti.add(s);}
+ const e=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),new THREE.MeshBasicMaterial({transparent:true,map:ctex(256,170,(x)=>{x.fillStyle='#120a0a';x.beginPath();x.ellipse(70,80,24,30,0,0,7);x.ellipse(186,80,24,30,0,0,7);x.fill();x.fillStyle='#ff2a2a';x.beginPath();x.arc(70,84,8,0,7);x.arc(186,84,8,0,7);x.fill();})}));e.position.z=.132;kunti.add(e);
+ kunti.position.set(3.55,1.5,-4.95);kunti.visible=false;scene.add(kunti);}
+for(const [x,z,s] of[[-2.6,-3,1],[2.8,-3.4,1.1],[-6,-4,1.2]]){const g=new THREE.Group();const tr=M(rcyl(.14,2.4,.04,12),'#8aa04a',{olm:OL2});tr.position.y=1.2;g.add(tr);
+ for(let i=0;i<7;i++){const lf=M(RB(.5,.05,2,.02),i%2?'#3f7a3a':'#4f8a44',{olm:OL2});const a=i/7*Math.PI*2;lf.position.set(Math.cos(a)*.6,2.6,Math.sin(a)*.6);lf.lookAt(Math.cos(a)*3,1.6,Math.sin(a)*3);g.add(lf);}g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);}
+const cat=new THREE.Group();{const b=M(RB(.4,.22,.2,.09),'#f0a040');b.position.y=.25;cat.add(b);const h=M(RB(.22,.2,.2,.08),'#f0a040');h.position.set(.24,.38,0);cat.add(h);
+ for(const sz of[-1,1]){const e=M(new THREE.ConeGeometry(.05,.09,4),'#f0a040',{olm:OL2});e.position.set(.26,.52,sz*.06);cat.add(e);}
+ const ey=new THREE.Mesh(new THREE.PlaneGeometry(.16,.08),new THREE.MeshBasicMaterial({transparent:true,map:ctex(128,64,(x)=>{x.fillStyle='#ffe060';x.beginPath();x.arc(36,32,14,0,7);x.arc(92,32,14,0,7);x.fill();x.fillStyle='#111';x.fillRect(32,18,8,28);x.fillRect(88,18,8,28);})}));ey.position.set(.351,.4,0);ey.rotation.y=Math.PI/2;cat.add(ey);
+ cat.position.set(-1.1,.6,-1.0);cat.rotation.y=.9;scene.add(cat);}
+scene.add(new THREE.HemisphereLight('#5a6ab8','#1a1a2a',.9));
+const moonL=new THREE.DirectionalLight('#9ab0ff',1.3);moonL.position.set(5,9,4);moonL.castShadow=true;moonL.shadow.mapSize.set(1024,1024);Object.assign(moonL.shadow.camera,{left:-5,right:5,top:5,bottom:-5});scene.add(moonL);
+const rimL=new THREE.DirectionalLight('#ff9a6a',.8);rimL.position.set(-4,3,-6);scene.add(rimL);
+
+// ---- animasi ----
+let expr='normal',exprT=0,talk=false,talkLvl=0,blinkT=2,lastFace='',fear=10,shakeT=0,jumpT=0,kuntiT=0;
+function setExpr(e,dur=4){expr=EXPR[e]?e:'normal';exprT=dur;if(e==='kaget'){jumpT=.5;shakeT=.6;}}
+const clock=new THREE.Clock();let camA=0;
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(exprT>0&&!talk){exprT-=dt;if(exprT<=0)expr='normal';}
+ blinkT-=dt;const blink=blinkT<0&&blinkT>-.12&&EXPR[expr].eye!=='kaget';if(blinkT<-.12)blinkT=2+Math.random()*3;
+ if(talk){talkLvl=(Math.sin(t*19)+Math.sin(t*31))>0.2?((Math.sin(t*7)>0)?2:1):0;}else talkLvl=0;
+ const key=expr+talkLvl+blink;if(key!==lastFace){drawFace(EXPR[expr],talkLvl,blink);lastFace=key;}
+ const tremble=(expr==='takut'?.02:0)+(fear>70?.012:0);
+ body.position.y=Math.sin(t*2.2)*.008+(jumpT>0?Math.sin((.5-jumpT)/.5*Math.PI)*.25:0);jumpT-=dt;
+ body.position.x=tremble?Math.sin(t*60)*tremble:0;
+ torso.rotation.z=expr==='ketawa'?Math.sin(t*14)*.05:Math.sin(t*1.3)*.02;
+ head.rotation.y=Math.sin(t*.7)*.12+(talk?Math.sin(t*3)*.06:0);head.rotation.x=expr==='malu'?.18:(expr==='ketawa'?-.12:0);head.rotation.z=expr==='bingung'?.15:0;
+ // tangan
+ const a=arms[1].sh,b=arms[-1].sh;
+ if(expr==='takut'){a.rotation.set(-1.4,0,-.6);}else if(expr==='ketawa'){a.rotation.set(-1.1,0,-.2+Math.sin(t*14)*.1);}else if(expr==='malu'||expr==='bingung'){a.rotation.set(-.3,0,-2.6);}
+ else if(expr==='marah'){a.rotation.set(-.4,0,-.2);}else if(talk){a.rotation.set(-.6+Math.sin(t*4)*.25,0,-.25);}else a.rotation.set(Math.sin(t*1.1)*.04,0,-.12);
+ b.rotation.set(-1.05+Math.sin(t*1.7)*.12,Math.sin(t*.9)*.2,.35);
+ // lampu kedip kalau takut tinggi
+ window._bulb.intensity=fear>80&&Math.sin(t*23)>.7?2:9;
+ // kunti lewat
+ if(kuntiT>0){kuntiT-=dt;kunti.visible=true;kunti.position.x=3.55+Math.sin(t*2)*.05;}else kunti.visible=false;
+ // kamera
+ camA+=dt;const sh=shakeT>0?(shakeT-=dt,.05):0;const zoom=talk?0:.25;
+ cam.position.set(Math.sin(camA*.15)*.7+(Math.random()-.5)*sh,1.75+(Math.random()-.5)*sh,7.4+zoom*3+Math.sin(camA*.1)*.3);cam.lookAt(0,1.3,0);
+ renderer.render(scene,cam);}
+resize();frame();
+
+// ---- antrian komentar ----
+const queue=[];let busy=false;
+const COLORS=['#e8402e','#2f8a4a','#3a78d0','#c05ad8','#f08a1e','#1aa0a0'];
+function enqueue(user,text){user=(user||'penonton').slice(0,24);text=(text||'').trim().slice(0,150);if(!text)return;queue.push({user,text});while(queue.length>6)queue.shift();showQ();pump();}
+function showQ(){$('queue').textContent=queue.length?`${queue.length} komen antre`:'';}
+const SPOOKY=/hantu|kunti|pocong|setan|genderuwo|belakang|serem|seram|horor|tuyul|jin/i;
+async function pump(){if(busy||!queue.length)return;busy=true;const c=queue.shift();showQ();
+ $('av').textContent=c.user[0].toUpperCase();$('av').style.background=COLORS[c.user.length%COLORS.length];$('cu').textContent='@'+c.user;$('ct').textContent=c.text;$('card').classList.add('on');
+ $('think').classList.add('on');setExpr('bingung',30);
+ let r;if(c.canned)r=c.canned;else{try{r=await askReno(c);}catch(e){r=fallback(c);}}
+ $('think').classList.remove('on');
+ fear=Math.max(5,Math.min(100,fear+(r.seram||0)*12-3));$('mf').style.height=fear+'%';$('mv').textContent=Math.round(fear)+'%';
+ if(r.seram>=2)kuntiT=2.5;
+ setExpr(r.ekspresi,99);await speak(r.jawab);setExpr(r.ekspresi,1.5);
+ await new Promise(s=>setTimeout(s,1800));$('card').classList.remove('on');$('sub').textContent='';
+ if(fear>=100){await reaction('Udah ah, gue pulang! Ronda lanjut besok!','takut');fear=10;$('mf').style.height='10%';$('mv').textContent='10%';}
+ await new Promise(s=>setTimeout(s,700));busy=false;pump();}
+async function reaction(text,e){setExpr(e,99);await speak(text);setExpr('normal',1);$('sub').textContent='';}
+
+// ---- status ----
+const stat={frames:0,komen:0,gift:0,like:0,ai:'-',ws:'belum mulai'};
+function showStat(){$('note').textContent=`Status: ${stat.ws} · data masuk ${stat.frames} · komen ${stat.komen} · gift ${stat.gift} · AI: ${stat.ai}`;}
+const store={get:k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+for(const id of['ttuser','gkey','ekey','voice']){const v=store.get('rbr_'+id);if(v)$(id).value=v;$(id).addEventListener('change',()=>store.set('rbr_'+id,$(id).value.trim()));}
+
+// ---- otak Reno (Gemini) ----
+const PERSONA=`Kamu adalah RENO dari animasi kartun "HEY YUHU!". Reno cowok kampung yang SANGAT penakut, sekarang lagi ronda malam sendirian di pos "RONDA DESA YUHU" sambil pegang senter, dan lagi LIVE TikTok membalas komentar penonton.
+Teman-teman Reno: Adi (tetangga, sok tua kayak bapak-bapak, suka ngopi dan nasihatin), Pak RT (rajin tapi penakut juga), Pak Ngadiran (legenda catur kampung, punya warung, mukanya datar), Rani (adik Reno), Umi dan Abi (orang tua Reno).
+Gaya bicara: bahasa Indonesia gaul santai (gue/lu), lucu, polos, gampang panik. Sapa penonton pakai namanya di awal.
+Aturan: maksimal 2 kalimat pendek, paling banyak 25 kata. Jangan kasar, jangan bahas SARA, politik, atau hal dewasa; kalau komennya nggak pantas, ngeles dengan lucu. Jangan ngaku AI. Jangan pakai emoji.
+Balas HANYA JSON: {"jawab":"...","ekspresi":"normal|ketawa|kaget|takut|malu|marah|bingung","seram":0-3}. "seram" = seberapa komen itu nakutin Reno (0 nggak sama sekali, 3 nakutin banget).`;
+const history=[];let gModel=store.get('rbr_model');
+const GAPI='https://generativelanguage.googleapis.com/v1beta/';
+async function pickModel(key){const r=await fetch(GAPI+'models?pageSize=200&key='+encodeURIComponent(key));if(!r.ok)throw new Error('kunci Gemini ditolak ('+r.status+')');const j=await r.json();
+ const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+ const bad=/image|tts|audio|live|embed|vision|thinking|exp/i;const flash=ok.filter(n=>/flash/i.test(n)&&!bad.test(n));
+ const pref=flash.filter(n=>!/preview/i.test(n));const pick=(pref.find(n=>/lite/i.test(n))||pref[0]||flash[0]||ok[0]);if(!pick)throw new Error('nggak ada model Gemini');gModel=pick;store.set('rbr_model',pick);return pick;}
+async function askReno(c){const key=$('gkey').value.trim();if(!key)return fallback(c);
+ if(!gModel)await pickModel(key);
+ const recent=history.slice(-4).map(h=>`@${h.u}: ${h.q} -> Reno: ${h.a}`).join('\n');
+ const input=`${PERSONA}\n\nObrolan barusan:\n${recent||'(belum ada)'}\n\nKomentar baru dari @${c.user}: "${c.text.replace(/"/g,"'")}"\nJSON:`;
+ const body={contents:[{role:'user',parts:[{text:input}]}],generationConfig:{temperature:.9,maxOutputTokens:400,responseMimeType:'application/json'}};
+ let r=await fetch(GAPI+'models/'+gModel+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(r.status===404){gModel='';await pickModel(key);r=await fetch(GAPI+'models/'+gModel+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+ if(!r.ok){stat.ai=r.status===429?'kuota habis, pakai cadangan':'error '+r.status;showStat();throw 0;}
+ const j=await r.json();const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+ const m=txt.match(/\{[\s\S]*\}/);if(!m)throw 0;const o=JSON.parse(m[0]);
+ const out={jawab:String(o.jawab||'').slice(0,220),ekspresi:EXPR[o.ekspresi]?o.ekspresi:'normal',seram:Math.max(0,Math.min(3,+o.seram||0))};
+ if(!out.jawab)throw 0;stat.ai='jalan ('+gModel+')';showStat();history.push({u:c.user,q:c.text,a:out.jawab});return out;}
+function fallback(c){const sp=SPOOKY.test(c.text);const L=sp?[`Aduh ${c.user}, jangan nakutin gue dong! Gue sendirian nih!`,`${c.user}, lu jangan bercanda, bulu kuduk gue berdiri semua!`]:[`Makasih ${c.user} udah nemenin gue ronda!`,`Wah ${c.user}, sini ikut ronda, gue takut sendirian.`,`${c.user}, Adi belum dateng juga nih, katanya lagi ngopi.`];
+ return{jawab:L[Math.floor(Math.random()*L.length)],ekspresi:sp?'takut':'ketawa',seram:sp?2:0};}
+
+// ---- suara (mesin suara Chrome / Google Indonesia) ----
+let idVoice=null;function pickVoice(){const v=speechSynthesis.getVoices();idVoice=v.find(x=>/id[-_]ID/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null;}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function showSub(text){$('sub').innerHTML='';const b=document.createElement('b');b.textContent='Reno: ';$('sub').append(b,document.createTextNode(text));}
+async function speak(text){showSub(text);talk=true;const est=new Promise(s=>setTimeout(s,Math.max(1800,text.length*65)));
+ try{if($('voice').value==='hp'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';if(idVoice)u.voice=idVoice;u.pitch=1.35;u.rate=1.12;
+   let done=false;const fin=()=>{if(!done){done=true;res();}};u.onend=fin;u.onerror=fin;setTimeout(fin,text.length*120+4000);speechSynthesis.cancel();speechSynthesis.speak(u);});}else await est;}catch(e){await est;}
+ talk=false;}
+
+// ---- komen TikTok asli lewat Euler Stream ----
+let ws=null,wantWs=false,retryT=null,likeAcc=0,lastGreet=0;
+const nameOf=u=>(u&&(u.nickname||u.uniqueId||u.displayId))||'penonton';
+function handle(ev){const d=ev.data||{};
+ if(ev.type==='WebcastChatMessage'){stat.komen++;if(d.content)enqueue(nameOf(d.user),d.content);}
+ else if(ev.type==='WebcastGiftMessage'){if(d.repeatEnd===0&&d.gift&&d.gift.type===1)return;stat.gift++;const g=(d.gift&&d.gift.name)||'hadiahnya';const n=nameOf(d.user);
+  if(/rose|mawar/i.test(g))kuntiT=3;queue.unshift({user:n,text:`🎁 kirim ${g}`,canned:{jawab:`Makasih banyak ${n} buat ${g}-nya! Gue jadi berani dikit nih ronda.`,ekspresi:'ketawa',seram:0}});showQ();pump();}
+ else if(ev.type==='WebcastLikeMessage'){likeAcc+=d.count||1;stat.like+=d.count||1;if(likeAcc>=30){likeAcc=0;fear=Math.min(100,fear+4);$('mf').style.height=fear+'%';$('mv').textContent=Math.round(fear)+'%';}}
+ else if(ev.type==='WebcastMemberMessage'){const now=Date.now();if(!busy&&!queue.length&&now-lastGreet>40000){lastGreet=now;const n=nameOf(d.user);queue.push({user:n,text:'baru masuk live',canned:{jawab:`Eh ada ${n}! Sini temenin gue ronda, gue takut sendirian.`,ekspresi:'ketawa',seram:0}});pump();}}
+ showStat();}
+function connect(){const user=$('ttuser').value.trim().replace(/^@/,''),key=$('ekey').value.trim();if(!user){stat.ws='isi username dulu';showStat();return;}
+ const over=new URLSearchParams(location.search).get('ws');
+ const url=over||`wss://ws.eulerstream.com?uniqueId=${encodeURIComponent(user)}${key?'&apiKey='+encodeURIComponent(key):''}&features.rawMessages=true`;
+ stat.ws='menyambung…';showStat();
+ try{ws=new WebSocket(url);}catch(e){stat.ws='gagal: '+e.message;showStat();return;}
+ ws.binaryType='arraybuffer';
+ ws.onopen=()=>{stat.ws='tersambung, nunggu komen';showStat();};
+ ws.onmessage=e=>{stat.frames++;if(typeof e.data==='string'){try{const j=JSON.parse(e.data);(j.messages||j.events||[j]).forEach(m=>{if(m&&m.type&&m.data)handle(m);});}catch(_){}showStat();return;}
+  let evs=[];try{evs=window.TTDecode(e.data);}catch(_){}evs.forEach(handle);showStat();};
+ ws.onclose=e=>{const why={4404:'akun belum LIVE',4401:'kunci Euler salah',4403:'kunci Euler nggak punya izin',4429:'kebanyakan sambungan',4005:'LIVE selesai'}[e.code]||('putus (kode '+e.code+')');
+  stat.ws=why+(wantWs?', nyoba lagi 10 detik…':'');showStat();ws=null;if(wantWs){clearTimeout(retryT);retryT=setTimeout(connect,10000);}};}
+$('start').onclick=()=>{for(const id of['ttuser','gkey','ekey'])store.set('rbr_'+id,$(id).value.trim());
+ if(wantWs){wantWs=false;clearTimeout(retryT);if(ws)ws.close();$('start').textContent='Mulai baca komen';stat.ws='dihentikan';showStat();return;}
+ wantWs=true;$('start').textContent='Stop';connect();
+ if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u);} // buka izin suara
+ const k=$('gkey').value.trim();if(k&&!gModel)pickModel(k).then(m=>{stat.ai='siap ('+m+')';showStat();}).catch(e=>{stat.ai=e.message||'error';showStat();});};
+
+// ---- kontrol ----
+const send=()=>{enqueue('kamu',$('msg').value);$('msg').value='';};
+$('send').onclick=send;$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
+$('hideBtn').onclick=()=>$('panel').classList.add('hide');$('showBtn').onclick=()=>$('panel').classList.remove('hide');
+showStat();
+setTimeout(()=>{showSub('Halo semua! Temenin gue ronda dong, komen apa aja deh!');setTimeout(()=>{if(!busy)$('sub').textContent='';},5000);},800);
+}
+</script>
+</body></html>
