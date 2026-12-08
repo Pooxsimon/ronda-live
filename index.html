@@ -65,6 +65,7 @@ button.alt{background:#2a3358;color:#fff;border-color:#4a5688}
  <div class="row"><input id="gkey" type="password" placeholder="Kunci Gemini (AIza...)" autocomplete="off"></div>
  <div class="row"><input id="ekey" type="password" placeholder="Kunci Euler Stream" autocomplete="off"></div>
  <div class="row"><button id="start" style="flex:1">Mulai baca komen</button><select id="voice" style="flex:.8"><option value="hp">Suara HP</option><option value="off">Tanpa suara</option></select></div>
+ <div class="row"><select id="vlist"><option value="">Suara Indonesia (otomatis)</option></select><select id="pitch" style="flex:.7"><option value="0.6">Nada berat</option><option value="0.8" selected>Nada cowok</option><option value="1">Nada normal</option></select></div>
  <div class="row"><input id="msg" placeholder="Tes: tulis komen sendiri…" maxlength="150"><button class="alt" id="send">Tes</button></div>
  <p id="note">Status: belum mulai.</p>
 </div>
@@ -281,11 +282,14 @@ function fallback(c){const sp=SPOOKY.test(c.text);const L=sp?[`Aduh ${c.user}, j
  return{jawab:L[Math.floor(Math.random()*L.length)],ekspresi:sp?'takut':'ketawa',seram:sp?2:0};}
 
 // ---- suara (mesin suara Chrome / Google Indonesia) ----
-let idVoice=null;function pickVoice(){const v=speechSynthesis.getVoices();idVoice=v.find(x=>/id[-_]ID/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null;}
+let idVoice=null;function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^id/i.test(x.lang));const sel=$('vlist');const cur=store.get('rbr_vlist');sel.innerHTML='<option value="">Suara Indonesia (otomatis)</option>';v.forEach((x,i)=>{const o=document.createElement('option');o.value=x.name;o.textContent='Suara '+(i+1)+': '+x.name;sel.append(o);});if(cur)sel.value=cur;idVoice=v.find(x=>x.name===sel.value)||v[0]||null;}
+$('vlist').addEventListener('change',()=>{store.set('rbr_vlist',$('vlist').value);pickVoice();speak('Halo, ini suara gue. Cocok nggak?');});
+$('pitch').addEventListener('change',()=>{store.set('rbr_pitch',$('pitch').value);speak('Halo, ini suara gue. Cocok nggak?');});
+{const p=store.get('rbr_pitch');if(p)$('pitch').value=p;}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 function showSub(text){$('sub').innerHTML='';const b=document.createElement('b');b.textContent='Reno: ';$('sub').append(b,document.createTextNode(text));}
 async function speak(text){showSub(text);talk=true;const est=new Promise(s=>setTimeout(s,Math.max(1800,text.length*65)));
- try{if($('voice').value==='hp'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';if(idVoice)u.voice=idVoice;u.pitch=1.35;u.rate=1.12;
+ try{if($('voice').value==='hp'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';if(idVoice)u.voice=idVoice;u.pitch=+$('pitch').value;u.rate=1.08;
    let done=false;const fin=()=>{if(!done){done=true;res();}};u.onend=fin;u.onerror=fin;setTimeout(fin,text.length*120+4000);speechSynthesis.cancel();speechSynthesis.speak(u);});}else await est;}catch(e){await est;}
  talk=false;}
 
