@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;background:#05070f;color:var(--ink);font:16px/1.4
 </style>
 <div id="stage">
  <canvas id="c"></canvas>
- <div class="ov" id="top"><div id="title">SIDANG PINTU SURGA<small>komen kebaikanmu, Hakim Erna yang mutusin!</small></div><div id="wm">hey yuhu</div></div>
+ <div class="ov" id="top"><div id="title">SIDANG PINTU SURGA<small>komen kebaikanmu, Hakim Reno yang mutusin!</small></div><div id="wm">hey yuhu</div></div>
  <div class="ov" id="queue"></div>
  <div id="meter" style="display:none"><i id="mf"></i></div><div id="meterL" style="display:none"><span id="mv"></span></div>
  <div class="ov" id="board"></div>
@@ -302,17 +302,17 @@ const gate=new THREE.Group();gate.position.set(0,0,-2.1);scene.add(gate);const d
 const sparks=[];for(let i=0;i<26;i++){const sp=new THREE.Mesh(new THREE.PlaneGeometry(.12,.12),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:ctex(64,64,(x)=>{x.fillStyle='#fff6b0';x.font='bold 56px Poppins';x.textAlign='center';x.textBaseline='middle';x.fillText('✦',32,34);})}));
  sp.position.set((Math.random()-.5)*4,1+Math.random()*3.4,-1.9+Math.random()*.3);sp.userData.p=Math.random()*6;scene.add(sp);sparks.push(sp);}
 // meja hakim Erna + palu
-E.root.position.set(.85,0,.25);E.root.rotation.y=-.3;R.root.position.set(-.8,0,.55);R.root.rotation.y=.3;
+R.root.position.set(.85,0,.25);R.root.rotation.y=-.3;E.root.position.set(-.8,0,.55);E.root.rotation.y=.3;
 {const d=new THREE.Group();const top=M(RB(1.1,.08,.55,.03),gold);top.position.y=.8;d.add(top);const fr=M(RB(1.0,.75,.45,.1),'#ffffff');fr.position.y=.38;d.add(fr);
  for(const sx of[-1,1]){const c=new THREE.Mesh(new THREE.SphereGeometry(.28,14,10),toon('#ffffff'));c.position.set(sx*.5,.12,.1);c.scale.y=.6;d.add(c);}
- const plate=new THREE.Mesh(new THREE.PlaneGeometry(.7,.17),new THREE.MeshBasicMaterial({map:ctex(256,64,(x,w,h)=>{x.fillStyle='#3a2a1e';x.fillRect(0,0,w,h);x.fillStyle=gold;x.font='bold 40px Poppins';x.textAlign='center';x.textBaseline='middle';x.fillText('HAKIM ERNA',w/2,h/2+2);})}));plate.position.set(0,.55,.231);d.add(plate);
+ const plate=new THREE.Mesh(new THREE.PlaneGeometry(.7,.17),new THREE.MeshBasicMaterial({map:ctex(256,64,(x,w,h)=>{x.fillStyle='#3a2a1e';x.fillRect(0,0,w,h);x.fillStyle=gold;x.font='bold 40px Poppins';x.textAlign='center';x.textBaseline='middle';x.fillText('HAKIM RENO',w/2,h/2+2);})}));plate.position.set(0,.55,.231);d.add(plate);
  const es=M(rcyl(.06,.16,.02),'#ff7ab0');es.position.set(-.35,.92,.05);d.add(es);const str=M(new THREE.CylinderGeometry(.01,.01,.22,6),'#fff',{olm:OL2});str.position.set(-.33,1.05,.05);str.rotation.z=-.2;d.add(str);
  const book=blk(.32,.06,.24,'#7a3a2a',.01);book.position.set(.3,.87,0);d.add(book);
  d.position.set(.85,0,.85);d.rotation.y=-.3;scene.add(d);window._desk=d;}
-const gavel=new THREE.Group();{const hd=M(rcyl(.06,.2,.02),'#8a5a32');hd.rotation.z=Math.PI/2;hd.position.y=.18;gavel.add(hd);const hn=M(new THREE.CylinderGeometry(.018,.018,.26,8),'#6a4022',{olm:OL2});hn.position.y=.05;gavel.add(hn);gavel.position.set(0,0,.08);E.arms[1].hand.add(gavel);}
+const gavel=new THREE.Group();{const hd=M(rcyl(.06,.2,.02),'#8a5a32');hd.rotation.z=Math.PI/2;hd.position.y=.18;gavel.add(hd);const hn=M(new THREE.CylinderGeometry(.018,.018,.26,8),'#6a4022',{olm:OL2});hn.position.y=.05;gavel.add(hn);gavel.position.set(0,0,.08);R.arms[1].hand.add(gavel);}
 for(const h of E.arms[-1].hand.children.slice(2))E.arms[-1].hand.remove(h);
 // stempel Reno
-{const st=new THREE.Group();const hn=M(rcyl(.04,.16,.02),'#8a5a32');hn.position.y=.05;st.add(hn);const bs=M(RB(.16,.06,.12,.02),'#3a3a40');bs.position.y=-.06;st.add(bs);st.position.set(0,-.02,.08);R.arms[-1].hand.add(st);}
+{const st=new THREE.Group();const hn=M(rcyl(.04,.16,.02),'#8a5a32');hn.position.y=.05;st.add(hn);const bs=M(RB(.16,.06,.12,.02),'#3a3a40');bs.position.y=-.06;st.add(bs);st.position.set(0,-.02,.08);E.arms[-1].hand.add(st);}
 // lingkaran cahaya + sayap
 const halos=[];for(const C of[R,E]){const h=new THREE.Mesh(new THREE.TorusGeometry(.22,.035,10,32),new THREE.MeshBasicMaterial({color:'#ffe066'}));h.rotation.x=Math.PI/2;h.position.y=.8;C.head.add(h);halos.push(h);}
 for(const sx of[-1,1]){const w=new THREE.Group();for(let i=0;i<3;i++){const f=M(new THREE.SphereGeometry(.16-i*.03,14,10),'#ffffff',{olm:OL2});f.position.set(sx*(.12+i*.13),.1-i*.05,0);f.scale.set(1.2,.6,.3);w.add(f);}w.position.set(sx*.2,.32,-.24);w.rotation.y=-sx*.4;R.torso.add(w);R['wing'+sx]=w;}
@@ -387,19 +387,20 @@ function boardShow(){const el=$('board');el.textContent='';if(!penghuni.length){
 let lastSiapa=0;
 async function pump(){if(busy||!queue.length)return;busy=true;const c=queue.shift();showQ();
  $('av').textContent=c.user[0].toUpperCase();$('av').style.background=COLORS[c.user.length%COLORS.length];$('cu').textContent='@'+c.user;$('ct').textContent=c.text;$('card').classList.add('on');
- sidangStart(c.user);speaker=R;await renoLine(`Berikutnya! ${c.user}, maju!`,'Berikutnya!');
- $('think').classList.add('on');setExpr('bingung',30,E);
+ sidangStart(c.user);showSub(`${c.user}, maju!`,'Erna');setExpr('ketawa',2,E);await new Promise(s=>setTimeout(s,1200));
+ $('think').classList.add('on');setExpr('bingung',30,R);
  let r;if(c.canned)r=c.canned;else{try{r=await askReno(c);}catch(e){r=fallback(c);}}
  $('think').classList.remove('on');
- speaker=E;setExpr(r.ekspresiErna||'normal',99,E);E.arms[1].sh.rotation.set(-2.4,0,-.2);
- await hpSay(r.erna,'Erna');
- sidangVerdict(r.ok);setExpr(r.ok?'ketawa':'marah',2.5,E);setExpr(r.ok?'ketawa':'kaget',2.5,R);
+ speaker=R;setExpr(r.ekspresiErna||'normal',99,R);R.arms[1].sh.rotation.set(-2.4,0,-.2);
+ await renoSay(r.erna);
+ sidangVerdict(r.ok);setExpr(r.ok?'ketawa':'marah',2.5,R);setExpr(r.ok?'ketawa':'kaget',2.5,E);
  if(r.ok){penghuni.push(c.user);boardShow();}else if(Date.now()-lastLaugh>75000&&Math.random()<.5){lastLaugh=Date.now();await ernaLaugh();}
  await new Promise(s=>setTimeout(s,2600));$('card').classList.remove('on');$('sub').textContent='';
  if(Date.now()-lastSiapa>20000){lastSiapa=Date.now();await renoLine('Siapa lagi yang mau masuk surga?!','Siapa lagi yang mau masuk surga?!');$('sub').textContent='';}
  await new Promise(s=>setTimeout(s,600));busy=false;pump();}
 // Reno: kalimat tetap disimpan sekali pakai suara Gemini, lalu diputar ulang gratis
 const renoCache={};
+async function renoSay(text){showSub(text,'Reno');R.talk=talk=true;try{if($('gkey').value.trim()&&Date.now()>gemCool){await playBuf(await geminiBuf(text,'Puck'));}else{stat.ai=stat.ai.replace(/ · suara:.*/,'')+' · suara: kuota habis, teks dulu';showStat();await new Promise(s=>setTimeout(s,Math.max(2200,text.length*70)));}}catch(e){gemCool=Date.now()+40000;await new Promise(s=>setTimeout(s,Math.max(2200,text.length*70)));}R.talk=talk=false;}
 async function renoLine(text,cacheKey){showSub(text,'Reno');R.talk=talk=true;setExpr('normal',2,R);
  try{if($('voice').value==='gemini'&&$('gkey').value.trim()){if(renoCache[cacheKey]){await playBuf(renoCache[cacheKey]);}else if(Date.now()>gemCool){const buf=await geminiBuf(cacheKey);renoCache[cacheKey]=buf;await playBuf(buf);}else await new Promise(s=>setTimeout(s,1300));}
   else await new Promise(s=>setTimeout(s,1300));}catch(e){gemCool=Date.now()+45000;await new Promise(s=>setTimeout(s,1300));}
@@ -425,12 +426,12 @@ for(const id of['ttuser','gkey','ekey','music']){const v=store.get('rbr_'+id);if
 
 // ---- otak Reno (Gemini) ----
 const PERSONA=`Ini LIVE TikTok animasi kartun "HEY YUHU!" berjudul "SIDANG PINTU SURGA" (komedi ringan). Di depan gerbang bertuliskan "SURGA khusus orang baik":
-- ERNA: HAKIM. Cewek berkerudung, tegas tapi lucu, suka nyindir halus. Dia yang memutuskan penonton DITERIMA atau DITOLAK masuk surga, berdasarkan kelakuan sehari-hari yang mereka tulis di komen.
-- RENO: penjaga pintu yang penakut dan polos, pegang stempel.
-Penilaian berdasarkan KELAKUAN sehari-hari yang lucu (bantu orang tua, jujur, rajin, suka berbagi = diterima; ngabisin jatah adik, bohong, males mandi, pelit, nyogok hakim = ditolak). Kalau komennya cuma nyapa atau nggak jelas, Erna boleh minta bukti kebaikan dengan lucu lalu putuskan sendiri (boleh ditolak dengan alasan lucu). Usahakan perbandingan diterima dan ditolak kira-kira seimbang supaya seru.
+- RENO: HAKIM. Cowok kampung yang polos, gampang kaget, tapi sok tegas dan lucu. Dia yang memutuskan penonton DITERIMA atau DITOLAK masuk surga, berdasarkan kelakuan sehari-hari yang mereka tulis di komen.
+- ERNA: penjaga pintu, pegang stempel, suka ngeledek.
+Penilaian berdasarkan KELAKUAN sehari-hari yang lucu (bantu orang tua, jujur, rajin, suka berbagi = diterima; ngabisin jatah adik, bohong, males mandi, pelit, nyogok hakim = ditolak). Kalau komennya cuma nyapa atau nggak jelas, Reno boleh minta bukti kebaikan dengan lucu lalu putuskan sendiri (boleh ditolak dengan alasan lucu). Usahakan perbandingan diterima dan ditolak kira-kira seimbang supaya seru.
 SANGAT PENTING: jangan sebut agama, tokoh agama, kitab, ibadah tertentu, atau dosa besar. Jangan menghina, jangan kata kasar (goblok, bodoh, tolol, bego, anjing), jangan bahas SARA, politik, hal dewasa, dan jangan pakai kata "bully". Ini cuma komedi kelakuan sehari-hari.
-Tulis kalimat putusan Erna: sebut nama penonton, alasan singkat yang lucu, lalu akhiri dengan "DITERIMA!" atau "DITOLAK!". Maksimal 2 kalimat pendek (paling banyak 25 kata). Bahasa gaul santai (gue/lu). Jangan ngaku AI. Jangan pakai emoji.
-Balas HANYA JSON: {"putusan":"terima|tolak","erna":"...","ekspresiErna":"normal|ketawa|kaget|marah|malu|bingung"}.`;
+Tulis kalimat putusan Reno: sebut nama penonton, alasan singkat yang lucu, lalu akhiri dengan "DITERIMA!" atau "DITOLAK!". Maksimal 2 kalimat pendek (paling banyak 25 kata). Bahasa gaul santai (gue/lu). Jangan ngaku AI. Jangan pakai emoji.
+Balas HANYA JSON: {"putusan":"terima|tolak","erna":"(kalimat putusan Reno)","ekspresiErna":"normal|ketawa|kaget|marah|malu|bingung"}.`;
 const history=[];let gModel=store.get('rbr_model');
 const GAPI='https://generativelanguage.googleapis.com/v1beta/';
 async function pickModel(key){const r=await fetch(GAPI+'models?pageSize=200&key='+encodeURIComponent(key));if(!r.ok)throw new Error('kunci Gemini ditolak ('+r.status+')');const j=await r.json();
@@ -533,7 +534,7 @@ const send=()=>{enqueue('kamu',$('msg').value);$('msg').value='';};
 $('send').onclick=send;$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
 $('hideBtn').onclick=()=>{$('panel').classList.add('hide');try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen).call(el).catch?.(()=>{});}catch(e){}};$('showBtn').onclick=()=>{$('panel').classList.remove('hide');};
 showStat();
-setTimeout(()=>{showSub('Sidang dibuka! Komen kebaikan kalian, gue yang mutusin.','Erna');setTimeout(()=>{if(!busy)$('sub').textContent='';},5000);},800);
+setTimeout(()=>{showSub('Sidang dibuka! Komen kebaikan kalian, gue yang mutusin.','Reno');setTimeout(()=>{if(!busy)$('sub').textContent='';},5000);},800);
 }
 </script>
 </body></html>
