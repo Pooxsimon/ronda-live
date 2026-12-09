@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;background:#05070f;color:var(--ink);font:16px/1.4
 #meterL{position:absolute;right:2.5%;top:45%;width:clamp(60px,10vh,80px);text-align:center;font:800 clamp(10px,1.6vh,12px) Poppins;color:#fff;text-shadow:0 2px 0 #000;pointer-events:none}
 #stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-12deg) scale(2.5);opacity:0;font:400 clamp(40px,8vh,72px) Anton,Impact;padding:2px 22px;border:7px solid;border-radius:14px;pointer-events:none;transition:.25s cubic-bezier(.3,1.6,.5,1);letter-spacing:2px;background:rgba(255,255,255,.75)}
 #stamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}#stamp.ok{color:#1a9a3a;border-color:#1a9a3a}#stamp.no{color:#d8261e;border-color:#d8261e}
-#soulTag{position:absolute;transform:translate(-50%,-100%);font:800 13px Poppins;color:#fff;background:rgba(58,42,30,.85);padding:2px 10px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#soulTag{position:absolute;transform:translate(-50%,-100%);font:800 clamp(15px,2.4vh,20px) Poppins;color:#2a1a0e;background:#ffd23f;border:3px solid #3a2a1e;padding:2px 12px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
 #board{top:29%;left:4%;right:auto;max-width:44%;font:800 clamp(11px,1.6vh,13px)/1.45 Poppins;color:#3a2a1e;background:rgba(255,250,230,.88);border:3px solid #3a2a1e;border-radius:12px;padding:6px 10px;display:none}
 #card{top:20%;left:4%;right:22%;display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.95);color:#161616;border:4px solid var(--d);border-radius:18px;padding:10px 14px;box-shadow:5px 6px 0 var(--d);transform:translateY(-20px) scale(.9);opacity:0;transition:.35s cubic-bezier(.3,1.6,.5,1)}
 #card.on{opacity:1;transform:none}
@@ -73,7 +73,7 @@ button.alt{background:#2a3358;color:#fff;border-color:#4a5688}
  <div class="row"><input id="gkey" type="password" placeholder="Kunci Gemini (AIza...)" autocomplete="off"></div>
  <div class="row"><input id="ekey" type="password" placeholder="Kunci Euler Stream" autocomplete="off"></div>
  <div class="row"><button id="start" style="flex:1">Mulai baca komen</button><select id="music" style="flex:.6"><option value="0.35">Musik: nyala</option><option value="0.18">Musik: pelan</option><option value="0">Musik: mati</option></select><select id="voice" style="flex:.8"><option value="gemini">Suara Gemini (cowok)</option><option value="hp">Suara HP</option><option value="off">Tanpa suara</option></select></div>
- <div class="row"><select id="vlist"><option value="">Suara Indonesia (otomatis)</option></select><select id="gvoice" style="flex:.7"><option value="Puck">Gemini: Puck</option><option value="Fenrir">Gemini: Fenrir</option><option value="Orus">Gemini: Orus</option><option value="Charon">Gemini: Charon</option></select><select id="pitch" style="flex:.6"><option value="0.6">Nada berat</option><option value="0.8" selected>Nada cowok</option><option value="1">Nada normal</option></select></div>
+ <div class="row"><select id="vlist"><option value="">Suara Indonesia (otomatis)</option></select><select id="evoice" style="flex:.9"><option value="edge">Erna: Gadis (natural)</option><option value="gemini">Erna: Gemini Kore</option><option value="hp">Erna: suara HP</option></select><select id="gvoice" style="flex:.7"><option value="Puck">Gemini: Puck</option><option value="Fenrir">Gemini: Fenrir</option><option value="Orus">Gemini: Orus</option><option value="Charon">Gemini: Charon</option><option value="Kore">Gemini: Kore (cewek)</option></select><select id="pitch" style="flex:.6"><option value="0.6">Nada berat</option><option value="0.8" selected>Nada cowok</option><option value="1">Nada normal</option></select></div>
  <div class="row"><input id="msg" placeholder="Tes: tulis kebaikan/kelakuanmu…" maxlength="150"><button class="alt" id="send">Tes</button></div>
  <p id="note">Status: belum mulai.</p>
 </div>
@@ -167,7 +167,7 @@ function makeChar(cfg){const C={name:cfg.name,fem:!!cfg.fem,expr:'normal',exprT:
  C.arms=arms;
  const ao=new THREE.Mesh(new THREE.CircleGeometry(.42,28),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:ctex(128,128,(x)=>{const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);})}));ao.rotation.x=-Math.PI/2;ao.position.y=.005;root.add(ao);
  scene.add(root);return C;}
-const R=makeChar({name:'Reno',tag:'RENO',shirt:'#d8322b',placket:'#c22a24',cuff:'#c22a24',pants:'#2f3f5e',belt:1,watch:1,hair:(head,hh,hr)=>{
+const R=makeChar({name:'Reno',tag:'RENO',shirt:'#f6f6ff',placket:'#f2c23a',cuff:'#f2c23a',pants:'#f6f6ff',shoe:'#e8d8a0',belt:0,watch:1,hair:(head,hh,hr)=>{
  const c='#1e1a1c';const b=blk(.64,.14,.64,c,.06);b.position.y=hh-.02;head.add(b);
  [[0,.1,.06,.6,.2,.58],[0,.21,.15,.5,.17,.44],[0,.3,.24,.36,.13,.28]].forEach(([x,y,z,w,h,d],i)=>{const m=blk(w,h,d,c);m.position.set(x,hh+y-.06,z);m.rotation.x=-.18-i*.08;head.add(m);});
  for(const sx of[-1,1]){const sd=blk(.08,.3,.4,c,.03);sd.position.set(sx*.3,hh*.68,-.05);head.add(sd);}
@@ -419,7 +419,7 @@ async function reaction(text,e){await duo({reno:text,erna:text,ekspresi:e,ekspre
 const stat={frames:0,komen:0,gift:0,like:0,ai:'-',ws:'belum mulai'};
 function showStat(){const T=window.TTStats||{methods:{},errors:{}};const m=Object.entries(T.methods).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k.replace('Webcast','')+':'+v).join(', ');const er=Object.entries(T.errors).map(([k,v])=>k.replace('Webcast','')+':'+v).join(', ');$('note').textContent=`Status: ${stat.ws} · data ${stat.frames} · komen ${stat.komen} · gift ${stat.gift} · AI: ${stat.ai} · jenis: ${m||'-'}${er?' · gagal: '+er:''}`;}
 const store={get:k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
-for(const id of['ttuser','gkey','ekey','voice','gvoice','music']){const v=store.get('rbr_'+id);if(v)$(id).value=v;$(id).addEventListener('change',()=>store.set('rbr_'+id,$(id).value.trim()));}
+for(const id of['ttuser','gkey','ekey','voice','gvoice','music','evoice']){const v=store.get('rbr_'+id);if(v)$(id).value=v;$(id).addEventListener('change',()=>store.set('rbr_'+id,$(id).value.trim()));}
 
 // ---- otak Reno (Gemini) ----
 const PERSONA=`Ini LIVE TikTok animasi kartun "HEY YUHU!" berjudul "SIDANG PINTU SURGA" (komedi ringan). Di depan gerbang bertuliskan "SURGA khusus orang baik":
@@ -474,7 +474,26 @@ async function geminiBuf(text){const key=$('gkey').value.trim();if(!key)throw 0;
  return buf;}
 function playBuf(buf){return new Promise(res=>{const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.onended=res;src.start();});}
 async function geminiSay(text){await playBuf(await geminiBuf(text));}
-async function hpSay(text,who){showSub(text,who);const C=who==='Erna'?E:R;C.talk=talk=true;const est=new Promise(s=>setTimeout(s,Math.max(1800,text.length*65)));
+
+// ---- suara Erna natural (Microsoft Edge "Gadis", gratis) ----
+const EDGE_TOK='6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+async function edgeGec(){let t=Math.floor(Date.now()/1000)+11644473600;t-=t%300;const ticks=(BigInt(t)*10000000n).toString();const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ticks+EDGE_TOK));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();}
+const xmlEsc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function edgeBuf(text,voice='id-ID-GadisNeural'){const gec=await edgeGec();const id=crypto.randomUUID().replace(/-/g,'');
+ const url=`wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${EDGE_TOK}&Sec-MS-GEC=${gec}&Sec-MS-GEC-Version=1-130.0.2849.68&ConnectionId=${id}`;
+ const chunks=[];await new Promise((res,rej)=>{const w=new WebSocket(url);w.binaryType='arraybuffer';const to=setTimeout(()=>{try{w.close();}catch(e){}rej(new Error('timeout'));},9000);
+  w.onerror=()=>{clearTimeout(to);rej(new Error('ws'));};
+  w.onopen=()=>{const ts=new Date().toString();w.send(`X-Timestamp:${ts}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}`);
+   w.send(`X-RequestId:${id}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}Z\r\nPath:ssml\r\n\r\n<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='id-ID'><voice name='${voice}'><prosody pitch='+0Hz' rate='+8%' volume='+0%'>${xmlEsc(text)}</prosody></voice></speak>`);};
+  w.onmessage=e=>{if(typeof e.data==='string'){if(e.data.includes('Path:turn.end')){clearTimeout(to);w.close();res();}return;}const u=new Uint8Array(e.data);const hl=(u[0]<<8)|u[1];chunks.push(u.slice(2+hl));};});
+ const tot=chunks.reduce((a,c)=>a+c.length,0);if(!tot)throw new Error('kosong');const all=new Uint8Array(tot);let o=0;for(const c of chunks){all.set(c,o);o+=c.length;}
+ actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')await actx.resume();return await actx.decodeAudioData(all.buffer);}
+let edgeCool=0;
+async function ernaSpeak(text){const m=$('evoice').value;
+ if(m==='edge'&&Date.now()>edgeCool){try{const b=await edgeBuf(text);stat.ai=stat.ai.replace(/ · Erna:.*/,'')+' · Erna: Gadis';showStat();await playBuf(b);return true;}catch(e){edgeCool=Date.now()+60000;stat.ai=stat.ai.replace(/ · Erna:.*/,'')+' · Erna: Gadis gagal ('+e.message+')';showStat();}}
+ if((m==='gemini'||m==='edge')&&$('gkey').value.trim()&&Date.now()>gemCool){try{const v=$('gvoice').value;$('gvoice').value='Kore';const b=await geminiBuf(text);$('gvoice').value=v;await playBuf(b);return true;}catch(e){gemCool=Date.now()+45000;}}
+ return false;}
+async function hpSay(text,who){showSub(text,who);const C=who==='Erna'?E:R;C.talk=talk=true;if(who==='Erna'&&$('voice').value!=='off'){try{if(await ernaSpeak(text)){C.talk=talk=false;return;}}catch(e){}}const est=new Promise(s=>setTimeout(s,Math.max(1800,text.length*65)));
  try{if($('voice').value!=='off'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';const vs=speechSynthesis.getVoices().filter(x=>/^id/i.test(x.lang));const ev=who==='Erna'?(vs.find(x=>x.default)||vs.find(x=>/google/i.test(x.name))||vs[0]):idVoice;if(ev)u.voice=ev;u.pitch=1;u.rate=1.05;
    let done=false;const fin=()=>{if(!done){done=true;res();}};u.onend=fin;u.onerror=fin;setTimeout(fin,text.length*120+4000);speechSynthesis.cancel();speechSynthesis.speak(u);});}else await est;}catch(e){await est;}
  C.talk=talk=false;}
