@@ -412,7 +412,7 @@ async function duo(r){const gem=$('voice').value==='gemini'&&Date.now()>gemCool&
  if((r.ekspresiErna||'ketawa')==='ketawa'&&Date.now()-lastLaugh>75000&&Math.random()<.5){lastLaugh=Date.now();await ernaLaugh();}
  await hpSay(r.erna||r.reno,'Erna');setExpr(r.ekspresiErna||'ketawa',1.5,E);}
 let lastLaugh=0;const laughSfx=new Audio('ketawa.mp3');
-async function ernaLaugh(){E.talk=true;setExpr('ketawa',3,E);try{laughSfx.currentTime=0;await laughSfx.play();await new Promise(r=>{laughSfx.onended=r;setTimeout(r,6000);});}catch(e){await new Promise(r=>{try{const u=new SpeechSynthesisUtterance('hihihihi');u.lang='id-ID';if(idVoice)u.voice=idVoice;u.pitch=1.3;u.rate=1.25;u.onend=r;u.onerror=r;setTimeout(r,2500);speechSynthesis.speak(u);}catch(_){r();}});}E.talk=false;}
+async function ernaLaugh(){E.talk=true;setExpr('ketawa',3,E);try{laughSfx.currentTime=0;await laughSfx.play();await new Promise(r=>{laughSfx.onended=r;setTimeout(r,6000);});}catch(e){await new Promise(r=>{try{r();return;const u=new SpeechSynthesisUtterance('hihihihi');u.lang='id-ID';if(idVoice)u.voice=idVoice;u.pitch=1.3;u.rate=1.25;u.onend=r;u.onerror=r;setTimeout(r,2500);speechSynthesis.speak(u);}catch(_){r();}});}E.talk=false;}
 async function reaction(text,e){await duo({reno:text,erna:text,ekspresi:e,ekspresiErna:e});$('sub').textContent='';}
 
 // ---- suara dikunci: Reno = Gemini Puck, Erna = Gadis (cadangan Gemini Kore lalu suara HP) ----
@@ -492,11 +492,11 @@ async function edgeBuf(text,voice='id-ID-GadisNeural'){const gec=await edgeGec()
  actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')await actx.resume();return await actx.decodeAudioData(all.buffer);}
 let edgeCool=0;
 async function ernaSpeak(text){const m=$('evoice').value;
- if(m==='edge'&&Date.now()>edgeCool){try{const b=await edgeBuf(text);stat.ai=stat.ai.replace(/ · Erna:.*/,'')+' · Erna: Gadis';showStat();await playBuf(b);return true;}catch(e){edgeCool=Date.now()+60000;stat.ai=stat.ai.replace(/ · Erna:.*/,'')+' · Erna: Gadis gagal ('+e.message+')';showStat();}}
+ if(Date.now()>edgeCool){try{const b=await edgeBuf(text);stat.ai=stat.ai.replace(/ · Erna:.*/,'')+' · Erna: Gadis';showStat();await playBuf(b);return true;}catch(e){edgeCool=Date.now()+60000;stat.ai=stat.ai.replace(/ · Erna:.*/,'')+' · Erna: Gadis gagal ('+e.message+')';showStat();}}
  if((m==='gemini'||m==='edge')&&$('gkey').value.trim()&&Date.now()>gemCool){try{const b=await geminiBuf(text,'Kore');await playBuf(b);return true;}catch(e){gemCool=Date.now()+45000;}}
  return false;}
 async function hpSay(text,who){showSub(text,who);const C=who==='Erna'?E:R;C.talk=talk=true;if(who==='Erna'&&$('voice').value!=='off'){try{if(await ernaSpeak(text)){C.talk=talk=false;return;}}catch(e){}}const est=new Promise(s=>setTimeout(s,Math.max(1800,text.length*65)));
- try{if($('voice').value!=='off'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';const vs=speechSynthesis.getVoices().filter(x=>/^id/i.test(x.lang));const ev=who==='Erna'?(vs.find(x=>x.default)||vs.find(x=>/google/i.test(x.name))||vs[0]):idVoice;if(ev)u.voice=ev;u.pitch=1;u.rate=1.05;
+ try{if(false){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';const vs=speechSynthesis.getVoices().filter(x=>/^id/i.test(x.lang));const ev=who==='Erna'?(vs.find(x=>x.default)||vs.find(x=>/google/i.test(x.name))||vs[0]):idVoice;if(ev)u.voice=ev;u.pitch=1;u.rate=1.05;
    let done=false;const fin=()=>{if(!done){done=true;res();}};u.onend=fin;u.onerror=fin;setTimeout(fin,text.length*120+4000);speechSynthesis.cancel();speechSynthesis.speak(u);});}else await est;}catch(e){await est;}
  C.talk=talk=false;}
 async function speak(text){await duo({reno:text,erna:text,ekspresi:'normal',ekspresiErna:'normal'});}
