@@ -475,7 +475,7 @@ async function geminiBuf(text){const key=$('gkey').value.trim();if(!key)throw 0;
 function playBuf(buf){return new Promise(res=>{const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.onended=res;src.start();});}
 async function geminiSay(text){await playBuf(await geminiBuf(text));}
 async function hpSay(text,who){showSub(text,who);const C=who==='Erna'?E:R;C.talk=talk=true;const est=new Promise(s=>setTimeout(s,Math.max(1800,text.length*65)));
- try{if($('voice').value!=='off'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';if(idVoice)u.voice=idVoice;u.pitch=who==='Erna'?1:+$('pitch').value;u.rate=1.05;
+ try{if($('voice').value!=='off'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';const vs=speechSynthesis.getVoices().filter(x=>/^id/i.test(x.lang));const ev=who==='Erna'?(vs.find(x=>x.default)||vs.find(x=>/google/i.test(x.name))||vs[0]):idVoice;if(ev)u.voice=ev;u.pitch=1;u.rate=1.05;
    let done=false;const fin=()=>{if(!done){done=true;res();}};u.onend=fin;u.onerror=fin;setTimeout(fin,text.length*120+4000);speechSynthesis.cancel();speechSynthesis.speak(u);});}else await est;}catch(e){await est;}
  C.talk=talk=false;}
 async function speak(text){await duo({reno:text,erna:text,ekspresi:'normal',ekspresiErna:'normal'});}
