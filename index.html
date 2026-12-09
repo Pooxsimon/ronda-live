@@ -66,7 +66,7 @@ button.alt{background:#2a3358;color:#fff;border-color:#4a5688}
  <div class="row"><input id="ttuser" placeholder="username TikTok" value="heyyuhu" maxlength="40" autocapitalize="off"></div>
  <div class="row"><input id="gkey" type="password" placeholder="Kunci Gemini (AIza...)" autocomplete="off"></div>
  <div class="row"><input id="ekey" type="password" placeholder="Kunci Euler Stream" autocomplete="off"></div>
- <div class="row"><button id="start" style="flex:1">Mulai baca komen</button><select id="voice" style="flex:.8"><option value="gemini">Suara Gemini (cowok)</option><option value="hp">Suara HP</option><option value="off">Tanpa suara</option></select></div>
+ <div class="row"><button id="start" style="flex:1">Mulai baca komen</button><select id="music" style="flex:.6"><option value="0.35">Musik: nyala</option><option value="0.18">Musik: pelan</option><option value="0">Musik: mati</option></select><select id="voice" style="flex:.8"><option value="gemini">Suara Gemini (cowok)</option><option value="hp">Suara HP</option><option value="off">Tanpa suara</option></select></div>
  <div class="row"><select id="vlist"><option value="">Suara Indonesia (otomatis)</option></select><select id="gvoice" style="flex:.7"><option value="Puck">Gemini: Puck</option><option value="Fenrir">Gemini: Fenrir</option><option value="Orus">Gemini: Orus</option><option value="Charon">Gemini: Charon</option></select><select id="pitch" style="flex:.6"><option value="0.6">Nada berat</option><option value="0.8" selected>Nada cowok</option><option value="1">Nada normal</option></select></div>
  <div class="row"><input id="msg" placeholder="Tes: tulis komen sendiri…" maxlength="150"><button class="alt" id="send">Tes</button></div>
  <p id="note">Status: belum mulai.</p>
@@ -254,7 +254,7 @@ async function reaction(text,e){setExpr(e,99);await speak(text);setExpr('normal'
 const stat={frames:0,komen:0,gift:0,like:0,ai:'-',ws:'belum mulai'};
 function showStat(){const T=window.TTStats||{methods:{},errors:{}};const m=Object.entries(T.methods).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k.replace('Webcast','')+':'+v).join(', ');const er=Object.entries(T.errors).map(([k,v])=>k.replace('Webcast','')+':'+v).join(', ');$('note').textContent=`Status: ${stat.ws} · data ${stat.frames} · komen ${stat.komen} · gift ${stat.gift} · AI: ${stat.ai} · jenis: ${m||'-'}${er?' · gagal: '+er:''}`;}
 const store={get:k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
-for(const id of['ttuser','gkey','ekey','voice','gvoice']){const v=store.get('rbr_'+id);if(v)$(id).value=v;$(id).addEventListener('change',()=>store.set('rbr_'+id,$(id).value.trim()));}
+for(const id of['ttuser','gkey','ekey','voice','gvoice','music']){const v=store.get('rbr_'+id);if(v)$(id).value=v;$(id).addEventListener('change',()=>store.set('rbr_'+id,$(id).value.trim()));}
 
 // ---- otak Reno (Gemini) ----
 const PERSONA=`Kamu adalah RENO dari animasi kartun "HEY YUHU!". Reno cowok kampung yang SANGAT penakut, sekarang lagi ronda malam sendirian di pos "RONDA DESA YUHU" sambil pegang senter, dan lagi LIVE TikTok membalas komentar penonton.
@@ -290,21 +290,23 @@ $('pitch').addEventListener('change',()=>{store.set('rbr_pitch',$('pitch').value
 {const p=store.get('rbr_pitch');if(p)$('pitch').value=p;}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 function showSub(text){$('sub').innerHTML='';const b=document.createElement('b');b.textContent='Reno: ';$('sub').append(b,document.createTextNode(text));}
-let ttsModel=store.get('rbr_ttsmodel'),actx=null;
+let ttsModel=store.get('rbr_ttsmodel'),actx=null,gemCool=0;
+const bgm=new Audio('backsound.mp3');bgm.loop=true;bgm.volume=0;
+setInterval(()=>{const tgt=+$('music').value*(talk?0.28:1);bgm.volume+= (tgt-bgm.volume)*0.25;if(+$('music').value>0&&bgm.paused&&wantWs)bgm.play().catch(()=>{});if(+$('music').value===0&&!bgm.paused)bgm.pause();},80);
 async function geminiSay(text){const key=$('gkey').value.trim();if(!key)throw 0;
  if(!ttsModel){const r=await fetch(GAPI+'models?pageSize=200&key='+encodeURIComponent(key));const j=await r.json();const t=(j.models||[]).map(m=>m.name.replace('models/','')).filter(n=>/tts/i.test(n));ttsModel=t.find(n=>/flash/i.test(n))||t[0];if(!ttsModel)throw 0;store.set('rbr_ttsmodel',ttsModel);}
  const body={contents:[{parts:[{text:'Ucapkan dengan gaya cowok remaja kampung yang panikan dan lucu, bahasa Indonesia santai: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:$('gvoice').value}}}}};
  const r=await fetch(GAPI+'models/'+ttsModel+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- if(!r.ok){if(r.status===404){ttsModel='';store.set('rbr_ttsmodel','');}stat.ai='suara Gemini error '+r.status+', pakai suara HP';showStat();throw 0;}
+ if(!r.ok){if(r.status===404){ttsModel='';store.set('rbr_ttsmodel','');}stat.ai=(r.status===429?'kuota suara Gemini habis sementara':'suara Gemini error '+r.status)+', pakai suara HP dulu';showStat();throw 0;}
  const j=await r.json();const part=((j.candidates||[])[0]?.content?.parts||[]).find(p=>p.inlineData);if(!part)throw 0;
  const bin=atob(part.inlineData.data);const n=bin.length>>1;actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')await actx.resume();
  const rate=+((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[0,24000])[1];const buf=actx.createBuffer(1,n,rate);const ch=buf.getChannelData(0);
  for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768;}
  await new Promise(res=>{const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.onended=res;src.start();});}
 async function speak(text){showSub(text);talk=true;
- if($('voice').value==='gemini'){try{await geminiSay(text);talk=false;return;}catch(e){}}
+ if($('voice').value==='gemini'&&Date.now()>gemCool){try{await geminiSay(text);talk=false;return;}catch(e){gemCool=Date.now()+45000;}}
  talk=true;const est=new Promise(s=>setTimeout(s,Math.max(1800,text.length*65)));
- try{if($('voice').value!=='off'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';if(idVoice)u.voice=idVoice;u.pitch=+$('pitch').value;u.rate=1.08;
+ try{if($('voice').value!=='off'&&'speechSynthesis' in window){await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';if(idVoice)u.voice=idVoice;u.pitch=$('voice').value==='gemini'?1:+$('pitch').value;u.rate=1.08;
    let done=false;const fin=()=>{if(!done){done=true;res();}};u.onend=fin;u.onerror=fin;setTimeout(fin,text.length*120+4000);speechSynthesis.cancel();speechSynthesis.speak(u);});}else await est;}catch(e){await est;}
  talk=false;}
 
@@ -329,7 +331,7 @@ function connect(){const user=$('ttuser').value.trim().replace(/^@/,''),key=$('e
   let evs=[];try{evs=window.TTDecode(e.data);}catch(_){}evs.forEach(handle);showStat();};
  ws.onclose=e=>{const why={4404:'akun belum LIVE',4401:'kunci Euler salah',4403:'kunci Euler nggak punya izin',4429:'kebanyakan sambungan',4005:'LIVE selesai'}[e.code]||('putus (kode '+e.code+')');
   stat.ws=why+(wantWs?', nyoba lagi 10 detik…':'');showStat();ws=null;if(wantWs){clearTimeout(retryT);retryT=setTimeout(connect,10000);}};}
-$('start').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();}catch(e){}for(const id of['ttuser','gkey','ekey'])store.set('rbr_'+id,$(id).value.trim());
+$('start').onclick=()=>{try{bgm.play().catch(()=>{});}catch(e){}try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();}catch(e){}for(const id of['ttuser','gkey','ekey'])store.set('rbr_'+id,$(id).value.trim());
  if(wantWs){wantWs=false;clearTimeout(retryT);if(ws)ws.close();$('start').textContent='Mulai baca komen';stat.ws='dihentikan';showStat();return;}
  wantWs=true;$('start').textContent='Stop';connect();
  if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u);} // buka izin suara
