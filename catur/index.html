@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#1d1712">
+<title>Scan Catur</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1712;--card:#2a211a;--ink:#f3e6cf;--mut:#b9a68a;--acc:#86b84a;--warn:#f0b13a;--lt:#eed8b4;--dk:#b58863}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:46px;padding:0 16px;background:#3a2e24;color:var(--ink);font-weight:600}
+button.main{background:var(--acc);color:#16220a}
+button:disabled{opacity:.4}
+button:focus-visible{outline:3px solid var(--warn)}
+#cam{position:relative;background:#000;width:100%;max-height:58vh;display:flex;justify-content:center}
+#view{width:100%;max-height:58vh;object-fit:contain;display:block}
+#msg{position:absolute;left:8px;right:8px;bottom:8px;background:#000b;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;text-align:center}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg)}
+#start h1{font-size:38px;line-height:1.05;margin:0;font-weight:800}
+#start p{margin:0;color:var(--mut);max-width:30em}
+main{padding:12px;display:grid;gap:12px;max-width:640px;margin:0 auto}
+#best{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+#bestTxt{font-size:26px;font-weight:800;line-height:1.1}
+#bestSub{color:var(--mut);font-size:14px;grid-column:1}
+#evalBox{grid-row:1/3;grid-column:2;text-align:center;font-weight:800;font-size:20px;background:#fff;color:#111;border-radius:10px;padding:8px 10px;min-width:64px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 30%}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;user-select:none}
+#board div{position:relative;background-size:100% 100%}
+#board .l{background-color:var(--lt)}#board .d{background-color:var(--dk)}
+#board .hi{box-shadow:inset 0 0 0 100px #cddc3966}
+#board .to{box-shadow:inset 0 0 0 100px #64b5f699}
+#board .fr{box-shadow:inset 0 0 0 100px #64b5f655}
+#arrowSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#moves{color:var(--mut);font-size:14px;word-break:break-word}
+#opts{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
+#opts label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+select{font:inherit;font-size:16px;background:#3a2e24;color:var(--ink);border:0;border-radius:10px;min-height:42px;padding:0 10px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
+#editor{display:none;background:var(--card);border-radius:16px;padding:12px;gap:10px}
+#editor.on{display:grid}
+#pal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#pal div{aspect-ratio:1;background:#3a2e24 center/80% no-repeat;border-radius:8px}
+#pal div.sel{outline:3px solid var(--acc)}
+.note{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="cam">
+  <canvas id="view" width="480" height="640"></canvas>
+  <div id="msg">Arahkan kamera ke papan catur di layar</div>
+  <div id="start">
+    <h1>Scan Catur</h1>
+    <p>Arahkan kamera HP ke layar game catur. App ini ngikutin tiap langkah dan langsung nunjukin jalan terbaik.</p>
+    <button class="main" id="go">Nyalakan kamera</button>
+    <p class="note" id="startErr"></p>
+  </div>
+</div>
+<main>
+  <div id="best">
+    <div id="bestTxt">Belum mulai</div>
+    <div id="evalBox">0.0</div>
+    <div id="bestSub">Pas-in papan ke kotak hijau. Pas posisi awal, tekan Mulai</div>
+  </div>
+  <div class="row">
+    <button class="main" id="btnStart" disabled>Mulai</button>
+    <button id="btnUndo" disabled>Undo</button>
+    <button id="btnEdit">Atur posisi</button>
+  </div>
+  <div id="board"><svg id="arrowSvg" viewBox="0 0 8 8"></svg></div>
+  <div id="editor">
+    <div class="note">Pilih bidak, lalu ketuk kotak di papan. Pilih ✕ buat ngosongin kotak.</div>
+    <div id="pal"></div>
+    <div class="row">
+      <select id="edTurn"><option value="w">Giliran putih</option><option value="b">Giliran hitam</option></select>
+      <button id="edInit">Posisi awal</button>
+      <button id="edClear">Kosongkan</button>
+    </div>
+    <button class="main" id="edDone">Pakai posisi ini</button>
+  </div>
+  <div id="moves"></div>
+  <div id="opts">
+    <label>Gw main <select id="optSide"><option value="auto">Otomatis (yang di bawah)</option><option value="w">Putih</option><option value="b">Hitam</option></select></label>
+    <label>Lama mikir <select id="optTime"><option value="700">Cepat (0,7 dtk)</option><option value="1500" selected>Normal (1,5 dtk)</option><option value="3500">Kuat (3,5 dtk)</option></select></label>
+    <label>Tunjukin juga langkah buat lawan <input type="checkbox" id="optBoth"></label>
+    <label>Suara pas ada langkah baru <input type="checkbox" id="optBeep" checked></label>
+    <button id="btnRelock">Cari ulang papan</button>
+    <div class="note">Mesin: Stockfish 17.1 lite. Gambar bidak: cburnett (lichess).</div>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
