@@ -1,24 +1,33 @@
 import { Chess } from './chess.js';
 import * as V from './vision.js';
-import { Tracker, pieceMap } from './tracker.js';
+import { pieceMap } from './tracker.js';
 
 const $ = id => document.getElementById(id);
 const TEST = location.hash === '#test';
 const NAMES = { p: 'Pion', n: 'Kuda', b: 'Gajah', r: 'Benteng', q: 'Menteri', k: 'Raja' };
 
-const T = new Tracker();
-const S = { video: null, work: document.createElement('canvas'), W: 480, Hh: 640, lastProc: 0, best: null, myColor: 'w', lastStatus: '' };
+// salinan keadaan dari worker
+const T = {
+  game: new Chess(), bottom: 'w', running: false, corners: null, status: 'search', nc: 0, lastLan: null, histN: 0, moves: [], hasFeats: false,
+  sqName(i) { const r = i >> 3, q = i & 7; return this.bottom === 'w' ? 'abcdefgh'[q] + (8 - r) : 'abcdefgh'[7 - q] + (r + 1); },
+  sqIndex(n) { const f = n.charCodeAt(0) - 97, rk = +n[1]; return this.bottom === 'w' ? (8 - rk) * 8 + f : (rk - 1) * 8 + (7 - f); },
+};
+const S = { video: $('vid'), work: document.createElement('canvas'), W: 480, Hh: 640, lastSend: 0, busy: false, best: null, myColor: 'w' };
 window.__scan = { T, S, dims: null, get moves() { return T.moves; } };
 const wctx = S.work.getContext('2d', { willReadFrequently: true });
-const view = $('view'), vctx = view.getContext('2d');
+const ov = $('ov'), octx = ov.getContext('2d');
 const sqName = i => T.sqName(i), sqIndex = n => T.sqIndex(n);
+
+const W8 = new Worker('worker.js', { type: 'module' });
+W8.onmessage = e => onState(e.data);
+W8.onerror = e => { setMsg('Gagal muat pembaca papan: ' + (e.message || 'error')); };
 
 // ---------- kamera ----------
 async function startCam() {
   try {
-    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
-    const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play();
-    S.video = v; window.__scan.dims = [v.videoWidth, v.videoHeight]; $('start').style.display = 'none';
+    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
+    const v = S.video; v.srcObject = st; await v.play();
+    window.__scan.dims = [v.videoWidth, v.videoHeight]; $('start').style.display = 'none';
     try { const tr = st.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) { }
     requestAnimationFrame(loop);
   } catch (e) {
@@ -29,53 +38,52 @@ $('go').onclick = startCam;
 
 function guideRect() { const s = Math.min(S.W, S.Hh) * 0.78; return [(S.W - s) / 2, (S.Hh - s) / 2, s]; }
 
+// kirim frame ke worker hanya kalau worker lagi nganggur
 function loop(t) {
   requestAnimationFrame(loop);
-  const v = S.video; if (!v || !v.videoWidth) return;
-  const vw = v.videoWidth, vh = v.videoHeight, sc = Math.min(1, 720 / Math.max(vw, vh));
-  const dw = Math.round(vw * sc), dh = Math.round(vh * sc);
-  if (view.width !== dw || view.height !== dh) { view.width = dw; view.height = dh; }
-  if (t - S.lastProc >= 95) { S.lastProc = t; process(vw, vh); }
-  vctx.drawImage(v, 0, 0, dw, dh);
-  drawOverlay(dw / S.W);
+  const v = S.video; if (!v.videoWidth) return;
+  if (!S.busy && t - S.lastSend >= 90) {
+    S.lastSend = t; S.busy = true;
+    const W = 480, Hh = Math.round(v.videoHeight * W / v.videoWidth);
+    if (S.work.width !== W || S.work.height !== Hh) { S.work.width = W; S.work.height = Hh; S.W = W; S.Hh = Hh; W8.postMessage({ t: 'relock' }); }
+    wctx.drawImage(v, 0, 0, W, Hh);
+    const buf = wctx.getImageData(0, 0, W, Hh).data.buffer;
+    W8.postMessage({ t: 'frame', buf, W, H: Hh, guide: guideRect() }, [buf]);
+  }
+  drawOverlay();
 }
 
-function process(vw, vh) {
-  const W = 480, Hh = Math.round(vh * W / vw);
-  if (S.work.width !== W || S.work.height !== Hh) { S.work.width = W; S.work.height = Hh; S.W = W; S.Hh = Hh; T.corners = null; }
-  wctx.drawImage(S.video, 0, 0, W, Hh);
-  T.process(wctx.getImageData(0, 0, W, Hh).data, W, Hh, guideRect());
+function onState(m) {
+  if (m.t !== 'state') return;
+  S.busy = false;
+  Object.assign(T, { corners: m.corners, status: m.status, nc: m.nc, running: m.running, bottom: m.bottom, lastLan: m.lastLan, histN: m.histN, moves: m.moves, hasFeats: m.status !== 'search' && m.status !== 'lost' });
+  if (m.startResult && !m.startResult.ok && !m.auto) setMsg('Posisi di layar beda sama posisi yang dipilih (' + m.startResult.bad + ' kotak). Pas-in lagi papannya atau Atur posisi.');
+  if (m.changed || (m.startResult && m.startResult.ok)) {
+    T.game = new Chess(m.fen);
+    if (m.startResult && m.startResult.ok) { S.myColor = $('optSide').value === 'auto' ? T.bottom : $('optSide').value; $('btnStart').textContent = 'Mulai ulang'; }
+    afterPositionChange();
+  }
   if (!T.running) {
     const ok = T.status === 'found';
     $('btnStart').disabled = !ok;
     setMsg(ok ? 'Papan ketemu ✓ Tekan Mulai (game harus di posisi awal)' : 'Pas-in papan catur di layar ke kotak hijau');
-    if (TEST && ok && T.nc > 0.9) startTracking(new Chess().fen(), true);
+    if (TEST && ok && T.nc > 0.9 && !S.testStarted) { S.testStarted = true; W8.postMessage({ t: 'start', fen: new Chess().fen(), side: $('optSide').value }); }
     return;
   }
-  const m = { lost: 'Papan hilang. Arahkan lagi ke kotak hijau.', confused: 'Posisi di layar ga cocok. Cek papan kecil di bawah, pakai Undo atau Atur posisi.', wait: 'Ngecek langkah…' }[T.status];
-  setMsg(m || (T.game.isGameOver() ? 'Game selesai' : T.game.turn() === S.myColor ? 'Giliran lu' : 'Nunggu lawan jalan…'));
+  const msg = { lost: 'Papan hilang. Arahkan lagi ke kotak hijau.', confused: 'Posisi di layar ga cocok. Cek papan kecil di bawah, pakai Undo atau Atur posisi.', wait: 'Ngecek langkah…' }[T.status];
+  setMsg(msg || (T.game.isGameOver() ? 'Game selesai' : T.game.turn() === S.myColor ? 'Giliran lu' : 'Nunggu lawan jalan…'));
 }
-T.onMove = () => afterPositionChange();
 
 function afterPositionChange() {
   S.best = null;
   renderBoard(); renderMoves();
-  $('btnUndo').disabled = T.hist.length === 0;
+  $('btnUndo').disabled = T.histN === 0;
   analyze();
 }
 
-// ---------- mulai ----------
-function startTracking(fen, auto) {
-  const r = T.start(fen, $('optSide').value);
-  if (!r.ok) { if (!auto) setMsg('Posisi di layar beda sama posisi yang dipilih (' + r.bad + ' kotak). Pas-in lagi papannya atau Atur posisi.'); return false; }
-  S.myColor = $('optSide').value === 'auto' ? T.bottom : $('optSide').value;
-  $('btnStart').textContent = 'Mulai ulang';
-  afterPositionChange();
-  return true;
-}
-$('btnStart').onclick = () => { T.running = false; startTracking(new Chess().fen()); };
-$('btnRelock').onclick = () => { T.corners = null; };
-$('btnUndo').onclick = () => { if (T.undo()) afterPositionChange(); };
+$('btnStart').onclick = () => W8.postMessage({ t: 'start', fen: new Chess().fen(), side: $('optSide').value });
+$('btnRelock').onclick = () => W8.postMessage({ t: 'relock' });
+$('btnUndo').onclick = () => W8.postMessage({ t: 'undo' });
 $('optSide').onchange = () => { if (T.running) { S.myColor = $('optSide').value === 'auto' ? T.bottom : $('optSide').value; analyze(); } };
 $('optBoth').onchange = () => analyze();
 
@@ -141,8 +149,15 @@ let actx = null;
 function beep() { try { actx = actx || new AudioContext(); const o = actx.createOscillator(), gn = actx.createGain(); o.frequency.value = 880; gn.gain.value = 0.08; o.connect(gn).connect(actx.destination); o.start(); gn.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.25); o.stop(actx.currentTime + 0.3); } catch (e) { } }
 
 // ---------- gambar overlay di kamera ----------
-function drawOverlay(k) {
-  const c = vctx;
+// petakan koordinat work-canvas ke layar (video object-fit: contain)
+function drawOverlay() {
+  const v = S.video, cw = v.clientWidth, ch = v.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (ov.width !== Math.round(cw * dpr) || ov.height !== Math.round(ch * dpr)) { ov.width = Math.round(cw * dpr); ov.height = Math.round(ch * dpr); }
+  const c = octx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ov.width, ov.height);
+  if (!v.videoWidth) return;
+  const sc = Math.min(cw / v.videoWidth, ch / v.videoHeight), ox = (cw - v.videoWidth * sc) / 2, oy = (ch - v.videoHeight * sc) / 2;
+  const k = sc * v.videoWidth / S.W;
+  c.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
   c.lineWidth = 3;
   if (!T.corners) {
     const [x, y, s] = guideRect();
@@ -228,10 +243,7 @@ $('edDone').onclick = () => {
   try { new Chess(fen); } catch (e) { ok = false; }
   if (!ok) { showText('Posisi ga valid', 'Pastikan ada 1 raja putih dan 1 raja hitam'); return; }
   editMode = false; $('editor').classList.remove('on');
-  if (T.feats) {
-    const was = T.running; T.running = false;
-    if (!startTracking(fen)) { T.setPosition(fen); T.running = was && !!T.cal; afterPositionChange(); }
-  } else { T.setPosition(fen); renderBoard(); }
+  W8.postMessage({ t: 'set', fen, side: $('optSide').value });
 };
 
 function setMsg(t) { const m = $('msg'); if (m.textContent !== t) m.textContent = t; }
@@ -239,3 +251,4 @@ function setMsg(t) { const m = $('msg'); if (m.textContent !== t) m.textContent 
 renderBoard();
 initEngine();
 if (TEST) startCam();
+

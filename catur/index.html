@@ -17,8 +17,9 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:46px;p
 button.main{background:var(--acc);color:#16220a}
 button:disabled{opacity:.4}
 button:focus-visible{outline:3px solid var(--warn)}
-#cam{position:relative;background:#000;width:100%;max-height:58vh;display:flex;justify-content:center}
-#view{width:100%;max-height:58vh;object-fit:contain;display:block}
+#cam{position:relative;background:#000;width:100%;height:58vh}
+#vid{width:100%;height:58vh;object-fit:contain;display:block;background:#000}
+#ov{position:absolute;inset:0;width:100%;height:58vh;pointer-events:none}
 #msg{position:absolute;left:8px;right:8px;bottom:8px;background:#000b;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;text-align:center}
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg)}
 #start h1{font-size:38px;line-height:1.05;margin:0;font-weight:800}
@@ -53,7 +54,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
 </head>
 <body>
 <div id="cam">
-  <canvas id="view" width="480" height="640"></canvas>
+  <video id="vid" playsinline muted autoplay></video>
+  <canvas id="ov"></canvas>
   <div id="msg">Arahkan kamera ke papan catur di layar</div>
   <div id="start">
     <h1>Scan Catur</h1>
