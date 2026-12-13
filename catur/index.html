@@ -59,40 +59,24 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
   <div id="msg">Arahkan kamera ke papan catur di layar</div>
   <div id="start">
     <h1>Scan Catur</h1>
-    <p>Arahkan kamera HP ke layar game catur. App ini ngikutin tiap langkah dan langsung nunjukin jalan terbaik.</p>
+    <p>Arahin kamera HP ke layar game catur. Posisi apa aja langsung kebaca dan jalan terbaiknya langsung muncul.</p>
     <button class="main" id="go">Nyalakan kamera</button>
     <p class="note" id="startErr"></p>
   </div>
 </div>
 <main>
   <div id="best">
-    <div id="bestTxt">Belum mulai</div>
+    <div id="bestTxt">Arahin kamera ke papan</div>
     <div id="evalBox">0.0</div>
-    <div id="bestSub">Pas-in papan ke kotak hijau. Pas posisi awal, tekan Mulai</div>
-  </div>
-  <div class="row">
-    <button class="main" id="btnStart" disabled>Mulai</button>
-    <button id="btnUndo" disabled>Undo</button>
-    <button id="btnEdit">Atur posisi</button>
+    <div id="bestSub">Posisi apa aja langsung kebaca, nggak perlu mulai dari awal</div>
   </div>
   <div id="board"><svg id="arrowSvg" viewBox="0 0 8 8"></svg></div>
-  <div id="editor">
-    <div class="note">Pilih bidak, lalu ketuk kotak di papan. Pilih ✕ buat ngosongin kotak.</div>
-    <div id="pal"></div>
-    <div class="row">
-      <select id="edTurn"><option value="w">Giliran putih</option><option value="b">Giliran hitam</option></select>
-      <button id="edInit">Posisi awal</button>
-      <button id="edClear">Kosongkan</button>
-    </div>
-    <button class="main" id="edDone">Pakai posisi ini</button>
-  </div>
-  <div id="moves"></div>
   <div id="opts">
     <label>Gw main <select id="optSide"><option value="auto">Otomatis (yang di bawah)</option><option value="w">Putih</option><option value="b">Hitam</option></select></label>
     <label>Lama mikir <select id="optTime"><option value="700">Cepat (0,7 dtk)</option><option value="1500" selected>Normal (1,5 dtk)</option><option value="3500">Kuat (3,5 dtk)</option></select></label>
-    <label>Tunjukin juga langkah buat lawan <input type="checkbox" id="optBoth"></label>
+    <label>Tunjukin juga jalan buat lawan <input type="checkbox" id="optBoth"></label>
     <label>Suara pas ada langkah baru <input type="checkbox" id="optBeep" checked></label>
-    <button id="btnRelock">Cari ulang papan</button>
+    <div class="row"><button id="btnTurn">Ganti giliran</button><button id="btnRelock">Scan ulang</button></div>
     <div class="note">Mesin: Stockfish 17.1 lite. Gambar bidak: cburnett (lichess).</div>
   </div>
 </main>
