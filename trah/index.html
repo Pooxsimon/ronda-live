@@ -37,12 +37,13 @@ input{user-select:text;-webkit-user-select:text}
 .pill .plus{width:24px;height:24px;border-radius:50%;background:var(--grn);color:#fff;display:grid;place-items:center;font:700 18px/1 Fredoka}
 .ips{text-align:right;font:700 12.5px Nunito;color:var(--grn);margin:2px 8px 0 0;text-shadow:0 1px 0 #fff}
 .ips.neg{color:var(--red)}
-.fam{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px}
+.fam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;margin-top:2px}
 .fam h1{font-size:21px;color:var(--blud);text-decoration:underline;text-underline-offset:3px;background:none;padding:0}
 .fam button{background:none}
-.clock{position:absolute;right:10px;top:68px;display:flex;align-items:center;gap:6px}
+.yr{display:inline-block;margin-top:2px;padding:4px 14px;border-radius:999px;background:#ffd54a;color:#5a3b00;font:900 15px Fredoka,Nunito;box-shadow:0 2px 0 #c99a00;pointer-events:none}
+.clock{position:absolute;right:10px;top:92px;z-index:6;display:flex;align-items:center;gap:6px}
 .clock button{width:34px;height:34px;border-radius:50%;background:#18b3a8;color:#fff;font:800 12px Nunito;box-shadow:0 2px 0 #0f8a81}
-.clock span{font:800 12.5px Nunito;color:var(--blud)}
+.clock span{display:none}
 .side{position:absolute;left:8px;top:8px;z-index:6;display:flex;flex-direction:column;gap:8px}
 .sb{width:48px;display:flex;flex-direction:column;align-items:center;background:none;font:800 11px Nunito;color:var(--blud);gap:1px}
 .sb i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 2px 6px rgba(40,50,90,.2)}
@@ -58,7 +59,7 @@ input{user-select:text;-webkit-user-select:text}
 <div class="hud">
  <div class="res"><div class="pill"><i>💛</i><span id="hHap">0</span></div><div class="pill"><i>💰</i><span id="hMon">0</span><button class="plus" id="bAdd" aria-label="Info uang">+</button></div></div>
  <div class="ips" id="hIps">+Rp0/dtk</div>
- <div class="fam"><button id="bName"><h1 id="hName">Keluarga</h1></button></div>
+ <div class="fam"><button id="bName"><h1 id="hName">Keluarga</h1></button><div id="hYr" class="yr">📅 Tahun 2025</div></div>
 </div>
 <div class="clock"><button id="bSpd" aria-label="Kecepatan">1x</button><span id="hDate">01.01.2025</span></div>
 
@@ -653,7 +654,7 @@ function parentsOf(m){return (m.par||[]).map(M).filter(x=>x&&x.alive&&!x.out)}
 let view='tree';
 function renderHud(){if(!S)return;$('#hMon').textContent=rp(S.money).replace('Rp','');$('#hMon').style.color=S.money<0?'#e5484d':'';
  $('#hHap').textContent=hap();const i=S.ips;$('#hIps').textContent=(i>=0?'+':'')+rp(i)+'/dtk';$('#hIps').classList.toggle('neg',i<0);
- $('#hName').textContent='Keluarga '+S.name;$('#hDate').textContent=dateStr();$('#bSpd').textContent=['⏸','1x','2x','4x'][S.spd]}
+ $('#hName').textContent='Keluarga '+S.name;$('#hDate').textContent=dateStr();{const [yy,mm]=ymd(S.t);$('#hYr').textContent=`📅 Tahun ${yy} · ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][mm-1]}`}$('#bSpd').textContent=['⏸','1x','2x','4x'][S.spd]}
 function renderAll(){if(!S)return;renderHud();if(view==='tree')drawTree();else drawCity()}
 function drawCity(){
  const cap=capacity(),n=homeN();
