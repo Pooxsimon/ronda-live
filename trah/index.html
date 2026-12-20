@@ -161,7 +161,7 @@ const R=(a,b)=>Math.floor(rnd()*(b-a+1))+a;
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,Math.round(v)));
 const clS=v=>Math.max(0,Math.round(v));const IQ=v=>Math.round(v*1.6);
-const JT=1e6,YS=30;
+const JT=1e6,YS=10;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rp(n){n=Math.round(n);const s=n<0?'-':'';n=Math.abs(n);let t;
  if(n>=1e12)t=(n/1e12).toFixed(n>=1e13?0:1)+' T';else if(n>=1e9)t=(n/1e9).toFixed(n>=1e10?0:1)+' M';
@@ -448,7 +448,7 @@ function busy(){return !!cur||Q.length>0}
 function ppl(list){return list&&list.length?`<div class="pp">${list.filter(Boolean).map(m=>`<div class="pk" data-a="${act(()=>peek(m))}"><span class="ph ${m.g==='P'?'f':''}"><span>${fc(m,50)}</span></span>${esc(m.first)}</div>`).join('')}</div>`:''}
 function nextModal(){cur=Q.shift()||null;const o=$('#mo');if(!cur){o.classList.remove('show');renderAll();save();return}
  $('#moT').textContent=cur.t;$('#moY').textContent=S?'📅 '+dateStr()+' · tahun '+year():'';
- const ch=(cur.c||[{t:'Oke'}]).map(c=>`<button class="${c.alt?'alt':''}" ${c.x?'disabled':''} data-a="${act(()=>{const keep=cur;const snap=S?{mo:S.money,ps:(keep.p||[]).map(m=>({m,s:{...m.s},k:m.karma,f:m.fol||0}))}:null;const r=c.f?c.f():null;if(r)logS(r,c.cls);if(r&&cur===keep&&!c.noRes){cur={t:'Hasilnya',p:keep.p,b:r,sub:snap?deltas(snap):'',c:[{t:'Oke'}]};drawCur()}else if(cur===keep)nextModal();calcIps();renderAll()})}">${esc(c.t)}${c.s||c.x?`<small>${esc(c.x||c.s)}</small>`:''}${c.pc?`<span class="pc">${c.pc}%</span>`:''}</button>`).join('');
+ const ch=(cur.c||[{t:'Oke'}]).map(c=>`<button class="${c.alt?'alt':''}" ${c.x?'disabled':''} data-a="${act(()=>{const keep=cur;const snap=S?{mo:S.money,ps:(keep.p||[]).map(m=>({m,s:{...m.s},k:m.karma,f:m.fol||0}))}:null;const r=c.f?c.f():null;if(r)logS(r,c.cls);if(r&&cur===keep&&!c.noRes){cur={t:'Hasilnya',p:keep.p,b:r,sub:snap&&S?deltas(snap):'',c:[{t:'Oke'}]};drawCur()}else if(cur===keep)nextModal();if(S){calcIps();renderAll()}})}">${esc(c.t)}${c.s||c.x?`<small>${esc(c.x||c.s)}</small>`:''}${c.pc?`<span class="pc">${c.pc}%</span>`:''}</button>`).join('');
  $('#moB').innerHTML=ppl(cur.p)+(cur.html||'')+(cur.b?`<div class="txt">${esc(cur.b)}</div>`:'')+(cur.sub?`<div class="sub">${esc(cur.sub)}</div>`:'')+`<div class="ch">${ch}</div>`;
  if(!o.classList.contains('show'))moT=performance.now();o.classList.add('show');
 }
@@ -857,9 +857,9 @@ function adv(sec){
  const t0=S.t;S.t+=sec*365/YS;
  const y0=Math.floor(t0/365),y1=Math.floor(S.t/365);
  for(let y=y0;y<=y1;y++){const yy=2025+y,base=y*365,lt=base+lebDoy(yy),rt=lt-30,ag=base+228;
-  evMode=1;try{if(t0<rt&&S.t>=rt&&rnd()<.7)seasonal('ramadhan');if(t0<lt&&S.t>=lt)seasonal('lebaran');if(t0<ag&&S.t>=ag&&rnd()<.5)seasonal('agustus')}finally{evMode=0}}
+  evMode=1;try{if(t0<rt&&S.t>=rt&&rnd()<.45)seasonal('ramadhan');if(t0<lt&&S.t>=lt)seasonal('lebaran');if(t0<ag&&S.t>=ag&&rnd()<.35)seasonal('agustus')}finally{evMode=0}}
  evMode=1;try{if(y1>y0)newYear()}finally{evMode=0}
- evT-=sec;if(evT<=0){evT=R(5,10);if(!busy()&&view==='tree'&&!DQ.length)randomEvent()}
+ evT-=sec;if(evT<=0){evT=R(8,13);if(!busy()&&view==='tree'&&!DQ.length)randomEvent()}
  renderHud();lastSec+=sec;if(lastSec>=1&&view==='tree'){if(!window.__drag){lastSec=0;drawTree()}}else if(lastSec>=1){lastSec=0;drawCity()}
 }
 function die(m,cause){if(!m.alive)return;m.alive=false;m.dd=S.t;m.dc=cause;m.job=null;m.wk=null;
@@ -922,6 +922,7 @@ function newYear(){
  if(S.money<0)S.money-=Math.min(-S.money,debtLimit()*3)*.15;
  if(totalDebt()>debtLimit()*6){S.lots.forEach(l=>{if(!(l.t==='h'&&l.k==='petak'))l.own=false});S.lots.find(l=>l.k==='petak').own=true;S.mem.forEach(m=>m.wk=null);S.money=0;S.loans=[];logS('⚖️ Utang keluarga nggak ketolong. Pengadilan menyatakan pailit: semua aset disita, mulai lagi dari kontrakan petak.','bad')}
  else if(totalDebt()>debtLimit()||S.loans.some(l=>l.tel))prompts.push(teror);
+ else if(S.money<0)prompts.push(bangkrut);
  if(asal().some(x=>x.root||(spOf(x)&&spOf(x).root)))S.ortu=(S.ortu||0)+[4,15,120][S.tier||0]*JT;
  if(S.warisO){const d=M(S.warisO);S.warisO=null;if(d)prompts.push(()=>warisOrtu(d))}
  if(S.warisQ){const d=M(S.warisQ);S.warisQ=null;if(d)prompts.push(()=>warisan(d))}
@@ -967,6 +968,13 @@ function aqiqah(k){const mom=M(k.par[0]);modal({t:'Bayi baru!',p:[k],html:`<div 
 function dijodohin(m){const c=cand(m);modal({t:'Dijodohin',p:[m,c],b:`Bude ngenalin ${m.first} sama ${c.first} (${c.age} th, ${c.job}, ${c.fin}, sifat ${c.sf}). "Udah umur, cepetan nikah!"`,c:[
  {t:'Mau, langsung nikah',noRes:1,f:()=>{m.pacar=c;nikahan(m);return null}},{t:'Pacaran dulu',f:()=>{m.pacar=c;return `${m.first} pacaran sama ${c.first}.`}},
  {t:'Tolak halus',alt:1,f:()=>`${m.first} nolak. Bude manyun.`},{t:'Tolak kasar',alt:1,f:()=>{m.karma=cl(m.karma-3);return 'Bude ngadu ke satu RT.'}}]})}
+function bangkrut(){const need=Math.ceil((-S.money+20*JT)/JT)*JT;const ok=totalDebt()+need<=debtLimit()*1.5;
+ modal({t:'Kas minus!',b:`Kas keluarga ${rp(S.money)}. Duit habis, tagihan jalan terus. Harus cari duit sekarang.`,sub:`Utang sekarang ${rp(totalDebt())} · batas aman ${rp(debtLimit())}`,c:[
+  {t:`Pinjam bank ${rp(need)}`,s:'Bunga 12%/thn, dicicil 25%/thn',x:!ok&&'Bank nolak, utang udah kebanyakan',f:()=>{S.loans.push({t:'bank',s:need});S.money+=need;return `Bank cairin ${rp(need)}. Jangan sampai minus lagi.`}},
+  {t:`Pinjam bank ${rp(need*2)}`,s:'Buat modal bangkit',x:(totalDebt()+need*2>debtLimit()*1.5)&&'Bank nolak jumlah segini',f:()=>{S.loans.push({t:'bank',s:need*2});S.money+=need*2;return `Bank cairin ${rp(need*2)}.`}},
+  {t:'Pinjol Rp25 jt',s:'Cair cepat, bunga 60%, telat = diteror',f:()=>{S.loans.push({t:'pinjol',s:25*JT});S.money+=25*JT;return 'Pinjol cair. Tahun depan harus balikin Rp40 jt.'}},
+  {t:'Jual usaha termurah',x:!S.lots.some(l=>l.t==='b'&&l.own)&&'Nggak punya usaha',f:()=>{const l=S.lots.filter(l=>l.t==='b'&&l.own).sort((a,b)=>a.lv-b.lv)[0];const v=BZ(l.k).p*JT*cityMx()*Math.pow(3.2,l.lv-1)*.5;S.mem.forEach(m=>{if(m.wk===l.id)m.wk=null});l.own=false;l.lv=1;S.money+=v;return `${BZ(l.k).n} dijual ${rp(v)}.`}},
+  {t:'Nanti aja',alt:1,f:()=>'Kas tetap minus. Bunga utang makin numpuk.'}]})}
 function teror(){const pj=S.loans.some(l=>l.tel);modal({t:'Teror utang!',b:pj?'Debt collector pinjol neror semua anggota keluarga. Kontak HP disebar, foto diedit jadi DPO.':`Utang keluarga ${rp(totalDebt())}. Penagih datang gedor-gedor pintu.`,c:[
  {t:'Bayar pakai kas',f:()=>payDebt()},
  {t:'Jual usaha termurah',x:!S.lots.some(l=>l.t==='b'&&l.own)&&'Nggak punya usaha',f:()=>{const l=S.lots.filter(l=>l.t==='b'&&l.own).sort((a,b)=>a.lv-b.lv)[0];const v=BZ(l.k).p*JT*cityMx()*Math.pow(3.2,l.lv-1)*.5;S.mem.forEach(m=>{if(m.wk===l.id)m.wk=null});l.own=false;l.lv=1;S.money+=v;return `${BZ(l.k).n} dijual ${rp(v)} buat nutup utang.`+(S.money>0?' '+payDebt():'')}},
@@ -1075,31 +1083,220 @@ const EV=[
  {w:.8,f:()=>anyOf(m=>age(m)>=60),g:m=>{const v=R(10,60)*JT;return {t:'Sakit',b:`${m.first} masuk rumah sakit, butuh biaya ${rp(v)}.`,c:[['Bayar penuh',()=>{S.money-=v;m.s.h=cl(m.s.h+20);return `${m.first} dirawat dan pulih.`}],['Pakai BPJS',()=>{S.money-=JT;if(rnd()<.2){die(m,'sakit, telat ditangani');return null}m.s.h=cl(m.s.h+8);return 'Antre lama, tapi tertangani.'}],['Pengobatan alternatif',()=>{S.money-=5e5;if(rnd()<.3){m.s.h=cl(m.s.h+10);return 'Ajaib, membaik.'}m.s.h=cl(m.s.h-10);return 'Makin parah.'}]]}}},
  {w:.7,f:()=>anyOf(m=>m.job&&(JOB[m.job.id].pns||JOB[m.job.id].pol)),g:m=>({t:'Amplop',b:`Ada yang nyodorin amplop Rp100 jt ke ${m.first} biar proyeknya dilancarin.`,c:[['Terima',()=>{S.money+=100*JT;m.karma=cl(m.karma-15);if(rnd()<.25){m.job=null;m.jail=R(4,8);return `OTT KPK! ${m.first} pakai rompi oranye, dipenjara ${m.jail} tahun.`}return 'Amplop aman... untuk sekarang.'}],['Tolak',()=>{m.karma=cl(m.karma+6);return 'Integritas terjaga.'}],['Lapor KPK',()=>{m.karma=cl(m.karma+10);m.job.p=cl(m.job.p+5);return `${m.first} jadi pahlawan antikorupsi.`}]]})}
 ];
+
+/* ================= bank pertanyaan umum (ratusan) ================= */
+/* cond huruf: a dewasa18-59, y muda17-30, r remaja13-17, k anak7-12, t tua50+, n nikah, w kerja, u nganggur, c kuliah, s sekolah, p punya anak<18, j jomblo, x umur10+, K kas>500jt, M kas<30jt */
+const GC={a:m=>age(m)>=18&&age(m)<60,y:m=>age(m)>=17&&age(m)<=30,r:m=>age(m)>=13&&age(m)<=17,k:m=>age(m)>=7&&age(m)<=12,t:m=>age(m)>=50,n:m=>nikah(m),w:m=>!!(m.job||m.wk)&&age(m)<60,u:m=>age(m)>=20&&age(m)<60&&!m.job&&!m.wk&&!m.edu.st,c:m=>['S1','S2','S3'].includes(m.edu.st),s:m=>['SD','SMP','SMA'].includes(m.edu.st),p:m=>kidsOf(m).some(k=>k.alive&&!k.hide&&!k.out&&!k.ln&&age(k)<18),j:m=>age(m)>=18&&age(m)<=45&&!spOf(m)&&!m.pacar,x:m=>age(m)>=10,K:()=>S.money>500*JT,M:()=>S.money<30*JT};
+const GEV=[
+/* ---- sehari-hari dewasa ---- */
+['a','{n} nemu dompet di jalan. Isinya Rp2 jt dan KTP.',[['Balikin ke alamat di KTP',{k:8,b:4},'Pemiliknya nangis terharu, {n} dikasih kue.'],['Serahin ke polisi',{k:5},'Polisi nyatet, katanya bakal diurus.'],['Ambil duitnya, buang dompetnya',{$:2,k:-12},'Lumayan Rp2 jt. Tapi kepikiran terus.']]],
+['a','Motor {n} mogok di tengah jalan pas hujan deras.',[['Dorong ke bengkel',{h:-4,$:-.3},'Basah kuyup, servis Rp300 rb.'],['Panggil derek online',{$:-.8},'Beres, tapi bayar Rp800 rb.'],['Benerin sendiri',{p:.4,y:{s:2,b:5},yt:'Ternyata busi doang. {n} bangga.',n:{h:-3,b:-5},nt:'Tangan belepotan oli, tetap nggak nyala.'}]]],
+['a','Tetangga {n} pinjam duit Rp5 jt buat bayar sekolah anaknya.',[['Kasih pinjam',{p:.5,y:{k:6},yt:'Tiga bulan kemudian dibalikin. Masih ada orang jujur.',n:{$:-5,b:-6},nt:'Tetangganya pindah rumah diam-diam. Duit hilang.'}],['Kasih Rp1 jt aja, nggak usah balikin',{$:-1,k:8},'Tetangganya terharu banget.'],['Bilang lagi nggak ada',{k:-2},'Tetangganya senyum kecut.']]],
+['a','{n} kena tilang karena lupa bawa SIM.',[['Sidang di pengadilan',{$:-.25,b:-2},'Bayar denda resmi Rp250 rb.'],['"Damai" di tempat',{$:-.2,k:-5},'Duit Rp200 rb berpindah tangan.'],['Debat sama polisinya',{p:.2,y:{b:6},yt:'Polisinya capek dan ngelepasin {n}.',n:{$:-.5,b:-6},nt:'Malah ditilang dua pasal.'}]]],
+['a','HP {n} jatuh ke kloset.',[['Beli HP baru',{$:-4,b:3},'HP baru Rp4 jt. Data hilang semua.'],['Rendem di beras',{p:.35,y:{b:5},yt:'Ajaib, nyala lagi!',n:{b:-6},nt:'Nggak nyala. Berasnya juga jadi bau.'}],['Pakai HP jadul',{b:-4},'Balik ke era Snake.']]],
+['a','{n} diajak teman investasi "pasti untung 20% per bulan".',[['Ikut Rp20 jt',{p:.1,y:{$:30},yt:'Untung beneran! (Kali ini.)',n:{$:-20,b:-10},nt:'Ternyata ponzi. Rp20 jt lenyap.'}],['Tolak, curiga',{s:1},'Bulan depan beritanya muncul: investasi bodong.'],['Laporin ke OJK',{k:4},'Semoga nggak ada korban lain.']]],
+['a','Ada undangan nikahan teman lama {n} di luar kota.',[['Datang, sekalian jalan-jalan',{$:-3,b:8},'Ketemu teman-teman SMA, nostalgia.'],['Transfer amplop aja',{$:-.5},'Amplop digital Rp500 rb.'],['Pura-pura nggak lihat undangan',{k:-2},'Grup alumni jadi canggung.']]],
+['a','Atap rumah bocor pas musim hujan.',[['Panggil tukang',{$:-3},'Beres, Rp3 jt.'],['Naik sendiri ke genteng',{p:.6,y:{b:4},yt:'Beres. {n} merasa jadi tukang.',n:{h:-15},nt:'{n} kepeleset dari genteng! Kakinya keseleo.'}],['Taruh ember aja',{b:-4},'Ember di mana-mana kayak instalasi seni.']]],
+['a','{n} lihat ada orang kecelakaan di jalan.',[['Tolongin, bawa ke RS',{k:10,$:-.5,b:3},'Korbannya selamat. Keluarganya berterima kasih banget.'],['Telepon ambulans',{k:5},'Ambulans datang 20 menit kemudian.'],['Videoin buat upload',{k:-8},'Videonya viral, tapi komennya hujat {n}.']]],
+['a','{n} kebangun jam 3 pagi dan nggak bisa tidur lagi.',[['Sholat malam',{k:4,b:3},'Hati tenang.'],['Scroll medsos',{h:-2,b:-2},'Tahu-tahu udah subuh. Ngantuk seharian.'],['Bikin rencana hidup',{s:2},'Nulis target 5 tahun ke depan.']]],
+['a','Listrik rumah {n} kena tagihan susulan Rp4 jt karena meteran rusak.',[['Bayar',{$:-4},'Lunas. Sakit hati.'],['Protes ke PLN',{p:.5,y:{b:5},yt:'Tagihannya dibatalin!',n:{$:-4,b:-5},nt:'Tetap harus bayar, plus capek ngantre.'}]]],
+['a','{n} ditawari jadi ketua RT.',[['Terima',{k:6,b:-3,s:1},'Sekarang tiap malam ada yang ngetok pintu.'],['Tolak halus',{},'"Yang muda-muda aja, Pak."'],['Terima, tapi minta honor',{$:1,k:-2},'Dapat honor Rp1 jt/thn. Warga bisik-bisik.']]],
+['a','Ada razia KTP di kontrakan sebelah. {n} ditanya-tanya petugas.',[['Jawab santai',{},'Aman.'],['Gugup',{b:-3},'Malah diperiksa lebih lama.']]],
+['a','{n} menang doorprize jalan sehat 17-an: kulkas dua pintu!',[['Pakai',{b:8},'Es batu nggak pernah habis lagi.'],['Jual',{$:4},'Laku Rp4 jt.']]],
+['a','Gigi {n} sakit banget tengah malam.',[['Ke dokter gigi besok',{$:-1.5,h:3},'Ditambal, Rp1,5 jt.'],['Minum obat warung',{h:-3},'Sakitnya balik lagi minggu depan.'],['Cabut aja',{$:-.5,l:-3},'Ompong satu. Senyumnya berubah.']]],
+['a','{n} lupa password m-banking dan akunnya keblokir.',[['Antre ke bank',{b:-3},'Antre 3 jam, beres.'],['Telepon call center',{p:.5,y:{b:2},yt:'Beres lewat telepon!',n:{b:-6},nt:'Dioper-oper 5 kali, tetap nggak beres.'}]]],
+['a','Ada penipuan telepon: "Anak Ibu kecelakaan, transfer Rp10 jt sekarang!"',[['Transfer, panik',{$:-10,b:-10},'Ternyata penipu. Rp10 jt hilang.'],['Cek dulu ke anggota keluarga',{s:2},'Semua aman. Nomor penipunya diblokir.'],['Kerjain balik penipunya',{b:6},'Penipunya malah emosi dan nutup telepon.']]],
+['a','{n} dapat SMS menang undian mobil, tinggal bayar pajak Rp5 jt.',[['Bayar',{$:-5,b:-8},'Mobilnya nggak pernah datang.'],['Abaikan',{},'Jelas penipuan.']]],
+['a','Kucing liar melahirkan di teras rumah.',[['Rawat anak-anaknya',{$:-.5,b:6,k:4},'Rumah jadi rame meong.'],['Bawa ke shelter',{k:3},'Semoga dapat rumah baru.'],['Usir',{k:-4},'Induknya ngeong semalaman.']]],
+['a','{n} diajak naik gunung sama teman kantor.',[['Ikut',{p:.85,y:{h:5,b:10},yt:'Sunrise di puncak bikin lupa semua masalah.',n:{h:-20,b:-5},nt:'{n} hipotermia dan harus dievakuasi tim SAR.'}],['Nggak ikut',{},'Lihat fotonya aja di story.']]],
+['a','Banjir masuk rumah setinggi lutut!',[['Angkat barang ke atas',{h:-4,$:-2},'Sebagian barang selamat.'],['Ngungsi ke masjid',{b:-6},'Tidur bareng warga sekampung.'],['Bikin konten banjir',{b:2,$:.5},'Videonya FYP, dapat saweran.']]],
+['a','{n} kebagian giliran ronda malam.',[['Ronda beneran',{h:-2,k:3},'Ngopi sampai subuh, kampung aman.'],['Bayar pengganti',{$:-.1},'Rp100 rb melayang.'],['Ronda sambil tidur di pos',{k:-2},'Ditegur Pak RT.']]],
+['a','Ada kurir salah kirim paket mahal ke rumah {n}.',[['Hubungi kurirnya',{k:6},'Kurirnya berterima kasih banget.'],['Simpan aja',{$:3,k:-10},'Isinya headphone mahal. Tapi deg-degan tiap ada kurir lewat.']]],
+['a','{n} pengen ganti gaya rambut.',[['Potong di barbershop mahal',{$:-.3,l:4},'Ganteng/cantik maksimal.'],['Potong sendiri',{p:.3,y:{l:2},yt:'Lumayan juga!',n:{l:-5,b:-4},nt:'Hasilnya pitak. Pakai topi sebulan.'}]]],
+['a','Saudara jauh minta {n} jadi penjamin kredit motor.',[['Mau jadi penjamin',{p:.5,y:{k:3},yt:'Cicilannya lancar. Aman.',n:{$:-12,b:-8},nt:'Dia kabur. {n} yang harus bayar Rp12 jt.'}],['Tolak',{b:-2},'Dibilang sombong di grup keluarga.']]],
+['a','{n} ikut lomba mancing berhadiah.',[['Mancing serius',{p:.25,y:{$:5,b:8},yt:'Dapat ikan terbesar! Hadiah Rp5 jt.',n:{b:2},nt:'Cuma dapat sandal jepit. Tapi seru.'}],['Nongkrong aja',{b:3},'Ngopi di pinggir kolam.']]],
+['a','Tetangga baru suka nyetel musik keras tiap malam.',[['Tegur baik-baik',{p:.6,y:{b:4},yt:'Dia minta maaf, sekarang lebih pelan.',n:{b:-5},nt:'Malah dibesarin volumenya.'}],['Lapor RT',{},'Pak RT turun tangan.'],['Balas nyetel dangdut koplo',{b:3,k:-2},'Perang sound system. Satu gang ikut joget.']]],
+['a','{n} lagi pengen hidup sehat.',[['Daftar gym (Rp3 jt/thn)',{$:-3,h:8,l:3},'Badan makin fit.'],['Jogging pagi gratis',{h:5},'Tiga hari jalan, hari keempat hujan.'],['Besok aja',{h:-1},'Besok nggak pernah datang.']]],
+['a','{n} ketiduran di KRL dan kebawa sampai stasiun terakhir.',[['Balik naik kereta lagi',{b:-3},'Telat 2 jam.'],['Pesan ojol',{$:-.2},'Rp200 rb buat pulang.']]],
+['a','Ada pengamen anak kecil di lampu merah ngetok kaca mobil {n}.',[['Kasih uang',{$:-.02,k:2},'Anaknya senyum.'],['Kasih makanan',{k:4},'Dia langsung bagi ke adiknya.'],['Cuek',{},'Lampu hijau.']]],
+['a','{n} ditawari ikut MLM produk kesehatan.',[['Ikut, beli paket Rp8 jt',{p:.15,y:{$:20},yt:'Ternyata jago jualan! Untung Rp20 jt.',n:{$:-8,b:-6},nt:'Barang numpuk di kamar, teman-teman menjauh.'}],['Tolak',{},'Diundang "seminar gratis" tiap minggu.']]],
+['a','{n} kehilangan motor di parkiran minimarket!',[['Lapor polisi',{p:.25,y:{b:8},yt:'Motornya ketemu di gudang penadah!',n:{$:-15,b:-10},nt:'Nggak ketemu. Rugi Rp15 jt.'}],['Ikhlasin',{$:-15,k:3},'Beli motor bekas Rp15 jt.']]],
+['a','Ada tukang servis AC keliling nawarin "promo cuci AC".',[['Coba',{p:.6,y:{b:2},yt:'Bersih dan dingin.',n:{$:-2},nt:'Malah dibilang freon habis, kena Rp2 jt.'}],['Nggak usah',{},'AC tetap berdebu.']]],
+['a','{n} kena diare habis makan seblak level 5.',[['Ke dokter',{$:-.3,h:2},'Dikasih obat, besoknya sembuh.'],['Minum teh pahit',{h:-4},'Bolak-balik WC seharian.']]],
+['a','Hari ini ulang tahun {n}.',[['Rayain di restoran',{$:-2,b:10},'Makan enak bareng orang tersayang.'],['Syukuran nasi kuning',{$:-.5,k:3,b:5},'Bagi-bagi ke tetangga.'],['Biasa aja',{b:-1},'Umur cuma angka.']]],
+['a','{n} lihat ada lowongan kursus gratis dari pemerintah.',[['Daftar',{s:4},'Dapat sertifikat dan ilmu baru.'],['Males',{},'Kesempatan lewat.']]],
+['a','Grup WA keluarga ribut soal politik.',[['Ikut debat',{b:-6},'Dikeluarin dari grup sama admin.'],['Kirim stiker damai',{k:2},'Suasana mendingin.'],['Mute grup',{b:2},'Hidup tenang.']]],
+['a','{n} pengen beli barang branded yang lagi diskon.',[['Beli (Rp6 jt)',{$:-6,b:8,l:2},'Gaya parah.'],['Beli KW-nya',{$:-.5,b:3},'Mirip 90%.'],['Tahan diri',{b:-2},'Dompet selamat.']]],
+['a','Ada orang ngaku saudara jauh datang minta numpang makan.',[['Ajak makan',{k:4,$:-.1},'Ternyata beneran saudara dari kampung.'],['Kasih uang jalan',{$:-.5,k:3},'Dia pamit sambil doain.'],['Tolak',{k:-3},'Pintu ditutup pelan.']]],
+['a','{n} dapat tawaran kerja sampingan jadi MC nikahan.',[['Ambil',{p:.7,y:{$:3,b:5},yt:'Acaranya lancar, dapat Rp3 jt.',n:{b:-8},nt:'Salah sebut nama pengantin. Malu banget.'}],['Tolak',{},'Grogi ngomong di depan umum.']]],
+['a','Pas belanja, kembalian {n} kelebihan Rp500 rb.',[['Balikin',{k:6},'Kasirnya lega, hampir dipotong gaji.'],['Ambil',{$:.5,k:-6},'Lumayan. Tapi kasihan kasirnya.']]],
+['a','{n} dikirimin paket COD yang nggak pernah dipesan.',[['Tolak',{},'Kurirnya pergi.'],['Bayar, penasaran',{$:-.3,b:-3},'Isinya kerikil. Penipuan.']]],
+['a','Jalan depan rumah rusak parah, warga patungan.',[['Ikut patungan Rp1 jt',{$:-1,k:5},'Jalannya dicor rapi.'],['Bantu tenaga aja',{h:-3,k:4},'Ikut ngecor sampai sore.'],['Nggak ikut',{k:-4},'Namanya disebut di pengumuman masjid.']]],
+['a','{n} ketemu teman lama yang sekarang sukses banget.',[['Minta tips',{s:2,b:3},'Dapat banyak insight.'],['Minta dicariin kerjaan',{p:.3,y:{b:6},yt:'Dia janji bantu, beneran dikabarin!',n:{b:-3},nt:'"Nanti gw kabarin ya." Nggak pernah.'}],['Iri diam-diam',{b:-5},'Pulang-pulang overthinking.']]],
+['a','Ada pemadaman listrik seharian.',[['Main kartu bareng keluarga',{F:4,b:4},'Malah jadi momen hangat.'],['Ke mall numpang AC',{$:-.2},'Ngadem sampai malam.']]],
+['a','{n} pengen belajar skill baru di internet.',[['Belajar coding gratis',{s:3},'Bikin "Hello World" pertama.'],['Belajar masak dari YouTube',{b:4},'Rendangnya lumayan.'],['Nonton video kucing aja',{b:2},'Waktu habis 4 jam.']]],
+['a','Ada operasi pasar murah di kelurahan.',[['Antre beli sembako',{$:.5,h:-1},'Hemat Rp500 rb.'],['Males antre',{},'Beli di warung aja.']]],
+['a','Ban mobil/motor {n} kempes kena paku di jalan.',[['Tambal ban pinggir jalan',{$:-.05},'Rp50 rb, beres.'],['Curiga paku sengaja ditebar',{b:-3},'Tukang tambal pura-pura nggak dengar.']]],
+['a','{n} diajak teman buka usaha patungan.',[['Ikut modal Rp30 jt',{p:.4,y:{$:50},yt:'Usahanya laris! Balik modal plus untung.',n:{$:-30,b:-8},nt:'Usahanya bangkrut, temannya hilang kontak.'}],['Tolak',{},'Fokus kerja sendiri.']]],
+['a','Dokter bilang {n} harus kurangin gula.',[['Diet serius',{h:8,b:-3},'Badan lebih enteng.'],['Cuek, minum es teh tiap hari',{h:-6,b:3},'Manis di lidah, pahit di lab.']]],
+/* ---- kerja (umum) ---- */
+['w','Kantor/tempat kerja {n} kena efisiensi. Ada PHK massal!',[['Pasrah nunggu keputusan',{p:.55,y:{b:-3},yt:'Selamat, {n} nggak kena PHK. Kali ini.',n:{PHK:1},nt:'{n} kena PHK. Dapat pesangon kecil.'}],['Kerja ekstra keras biar dipertahankan',{p:.7,y:{h:-4},yt:'Lolos PHK karena kinerjanya bagus.',n:{PHK:1,h:-4},nt:'Tetap kena PHK. Usaha nggak dihargai.'}],['Ambil pesangon sukarela',{PHK:1,$:10},'{n} mundur dengan pesangon Rp10 jt.']]],
+['w','Gaji {n} telat dibayar 2 bulan.',[['Sabar nunggu',{b:-6},'Akhirnya cair, tapi sempat ngutang ke warung.'],['Demo bareng rekan',{p:.5,y:{$:2},yt:'Gaji cair plus kompensasi.',n:{PHK:1},nt:'{n} dianggap provokator dan dipecat.'}],['Cari kerjaan lain',{b:-2},'Mulai buka-buka lowongan.']]],
+['w','{n} dituduh ngilangin barang di tempat kerja.',[['Buktiin nggak salah',{p:.6,y:{k:3},yt:'CCTV ngebuktiin {n} nggak salah.',n:{PHK:1,b:-10},nt:'Nggak ada bukti. {n} dipecat.'}],['Ganti rugi biar cepat',{$:-5},'Bayar Rp5 jt walaupun bukan salah {n}.']]],
+['w','Rekan kerja {n} ngambil kredit atas kerjaan {n}.',[['Konfrontasi langsung',{p:.5,y:{b:6},yt:'Bos akhirnya tahu siapa yang kerja.',n:{b:-6},nt:'Malah dianggap baper.'}],['Diam, kerja lebih keras',{b:-3},'Nyesek, tapi sabar.'],['Laporin ke HRD',{p:.4,y:{b:4},yt:'HRD percaya sama {n}.',n:{b:-4},nt:'HRD nggak peduli.'}]]],
+['w','{n} sakit tapi besok ada kerjaan penting.',[['Paksa masuk',{h:-8},'Kerjaan beres, badan tumbang seminggu.'],['Izin sakit',{b:2},'Istirahat dulu.']]],
+['w','Ada lomba karyawan teladan di tempat kerja {n}.',[['Ikut serius',{p:.3,y:{$:5,b:10},yt:'{n} jadi karyawan teladan! Bonus Rp5 jt.',n:{b:-2},nt:'Kalah sama anak bos.'}],['Nggak tertarik',{},'Biarin yang ambis.']]],
+['w','Bos {n} ultah. Satu kantor patungan kado.',[['Ikut patungan',{$:-.2},'Kado jam tangan, bos senang.'],['Nggak ikut',{b:-2},'Namanya nggak ada di kartu ucapan.']]],
+['w','{n} ketahuan main HP pas jam kerja.',[['Minta maaf',{b:-2},'Ditegur keras.'],['Alasan lagi cek kerjaan',{p:.5,y:{},yt:'Lolos.',n:{b:-5},nt:'Bos lihat layarnya: lagi main game.'}]]],
+['w','Ada pelatihan kerja ke luar kota, dibayarin kantor.',[['Ikut',{s:4,b:3},'Ilmu nambah, jalan-jalan gratis.'],['Nggak ikut',{},'Kesempatan dikasih ke orang lain.']]],
+['w','Tempat kerja {n} kebakaran!',[['Selamatin dokumen penting',{p:.6,y:{k:5,b:4},yt:'{n} jadi pahlawan kantor.',n:{h:-25},nt:'{n} kena luka bakar.'}],['Langsung keluar',{},'Selamat. Kantor tutup sebulan.']]],
+['w','{n} dapat tawaran kerja dari perusahaan saingan dengan gaji 30% lebih tinggi.',[['Pakai buat nego gaji',{p:.5,y:{b:6},yt:'Bos naikin gaji biar {n} nggak pindah.',n:{b:-4},nt:'Bos bilang: "Silakan kalau mau pindah."'}],['Tetap setia',{k:2},'Loyalitas dicatat.']]],
+['w','Ada gosip {n} pacaran sama rekan kerja.',[['Klarifikasi',{b:-2},'Gosip mereda.'],['Cuekin',{},'Makin digosipin.']]],
+['w','Target kerja {n} naik dua kali lipat tanpa naik gaji.',[['Terima',{h:-5},'Lembur terus.'],['Protes',{p:.4,y:{b:5},yt:'Target diturunin dikit.',n:{b:-6},nt:'Dicap pembangkang.'}]]],
+['w','{n} kena potong gaji karena sering telat.',[['Mulai bangun lebih pagi',{h:2},'Nggak telat lagi.'],['Cari alasan macet',{},'Bos udah hafal alasannya.']]],
+['w','Kantor ngadain outing ke pantai.',[['Ikut seru-seruan',{b:8},'Menang lomba tarik tambang.'],['Di pojokan aja',{b:1},'Main HP di bawah pohon kelapa.']]],
+['w','{n} nemu kesalahan fatal di kerjaan bos.',[['Kasih tahu sopan',{p:.6,y:{b:5},yt:'Bos berterima kasih.',n:{b:-5},nt:'Bos malu dan jadi sinis.'}],['Diam aja',{},'Proyeknya gagal bulan depan.']]],
+/* ---- nganggur ---- */
+['u','{n} udah lama nganggur, tabungan makin tipis.',[['Kerja serabutan',{$:3,h:-3},'Jadi kuli angkut, dapat Rp3 jt.'],['Jualan online kecil-kecilan',{p:.4,y:{$:6},yt:'Laku! Dapat Rp6 jt.',n:{$:-1},nt:'Nggak laku, modal hilang.'}],['Rebahan',{b:-5},'Makin overthinking.']]],
+['u','{n} dapat panggilan interview, tapi lokasinya jauh banget.',[['Berangkat subuh',{p:.35,y:{b:6},yt:'Interviewnya lancar! Tinggal tunggu kabar.',n:{b:-3},nt:'Ternyata cuma rekrut sales asuransi.'}],['Skip',{},'Jauh banget.']]],
+['u','Orang-orang mulai nanya "{n} kerja di mana sekarang?"',[['Jujur nganggur',{b:-4},'Dapat ceramah gratis.'],['"Freelance"',{},'Kata sakti pengangguran.']]],
+['u','Ada job fair di gedung kota.',[['Datang bawa 20 CV',{h:-2,s:1},'Antre panjang, CV disebar.'],['Daftar online aja',{},'Klik apply 50 lowongan.']]],
+/* ---- muda / jomblo ---- */
+['j','Teman {n} mau ngenalin sama "temennya yang baik banget".',[['Mau dikenalin',{p:.5,y:{b:8},yt:'Ngobrolnya nyambung!',n:{b:-3},nt:'Orangnya baik... tapi nggak nyambung sama sekali.'}],['Nggak dulu',{},'Masih nyaman sendiri.']]],
+['j','{n} ditanya "Kapan nikah?" untuk ke-100 kalinya bulan ini.',[['Jawab "Doain aja"',{},'Jawaban template.'],['Pasang status "Jodoh di tangan Tuhan"',{b:-2},'Dapat 47 like dan 3 nomor dikenalin.']]],
+['j','Mantan {n} nikah dan undangannya nyampe.',[['Datang dengan percaya diri',{p:.6,y:{b:5,l:1},yt:'{n} tampil memukau. Move on total.',n:{b:-8},nt:'Nangis di parkiran.'}],['Kirim kado aja',{$:-.5},'Kado blender.'],['Block semua akun',{b:-2},'Hidup baru.']]],
+['y','{n} nekat nembak gebetan di depan umum.',[['Bawa bunga',{p:.45,y:{b:15},yt:'DITERIMA! Penonton tepuk tangan.',n:{b:-12},nt:'Ditolak. Videonya masuk akun gosip kampus.'}],['Lewat chat aja',{p:.35,y:{b:10},yt:'Diterima, walaupun cuma dibalas "iya".',n:{b:-6},nt:'Cuma di-read.'}]]],
+['y','{n} diajak nonton konser band favorit.',[['Beli tiket VIP Rp3 jt',{$:-3,b:12},'Konser terbaik seumur hidup.'],['Tiket festival Rp800 rb',{$:-.8,b:8,h:-2},'Desak-desakan tapi puas.'],['Nonton live stream',{b:2},'Sinyal putus-putus.']]],
+['y','Teman-teman {n} ngajak road trip ke Bali.',[['Ikut',{$:-5,b:12},'Trip legendaris.'],['Nabung aja',{},'Lihat story mereka sambil sedih.']]],
+['y','{n} pengen bikin tato.',[['Bikin tato kecil',{$:-1,l:1,b:4},'Keren. Belum ketahuan keluarga.'],['Tato temporer aja',{b:2},'Hilang seminggu.'],['Nggak jadi',{},'Takut jarum.']]],
+['y','{n} viral karena video jogetnya.',[['Manfaatin, bikin konten terus',{p:.3,y:{$:8,b:8},yt:'Dapat endorse Rp8 jt!',n:{b:-4},nt:'Viralnya cuma sehari.'}],['Take down videonya',{b:-2},'Malu.']]],
+/* ---- nikah ---- */
+['n','Anniversary pernikahan {n} dan {sp}.',[['Makan malam romantis',{$:-2,b:8,B:10},'Romantis kayak baru pacaran.'],['Kasih hadiah',{$:-3,B:12},'{sp} terharu.'],['Lupa',{B:-15},'{sp} diam seminggu.']]],
+['n','{sp} pengen beli mobil baru, padahal mobil lama masih bagus.',[['Beli (Rp250 jt)',{$:-250,B:15},'{sp} senang banget.'],['Tolak',{B:-10},'Debat panjang.'],['Kompromi: servis mobil lama',{$:-5,B:-3},'{sp} setengah puas.']]],
+['n','{n} dan {sp} beda pendapat soal liburan: gunung atau pantai.',[['Gunung (ikut {n})',{$:-5,b:6,B:-3},'Dingin, tapi indah.'],['Pantai (ikut {sp})',{$:-5,b:3,B:8},'{sp} bahagia di pinggir laut.'],['Di rumah aja',{B:-5},'Liburan di sofa.']]],
+['n','{sp} ngerasa {n} kebanyakan main HP.',[['Taruh HP pas di rumah',{B:8,b:-2},'Hubungan makin hangat.'],['Ngeles "lagi kerja"',{B:-6},'{sp} cek HP {n}: lagi main game.']]],
+['n','Mertua {n} sakit dan butuh biaya rumah sakit Rp30 jt.',[['Bayarin semua',{$:-30,B:15,k:8},'{sp} sangat berterima kasih.'],['Bayar setengah',{$:-15,B:5},'Sisanya patungan saudara.'],['Bilang nggak ada uang',{B:-15},'{sp} kecewa berat.']]],
+['n','{sp} ketahuan chat-an mesra sama orang lain!',[['Konfrontasi',{p:.5,y:{B:-5,b:-5},yt:'Cuma salah paham, itu chat sama sepupu.',n:{CERAI:1},nt:'Ternyata beneran selingkuh. Cerai.'}],['Pura-pura nggak tahu',{b:-10},'Dipendam sendiri.'],['Maafin',{B:10,b:-6,k:4},'Mulai dari awal lagi.']]],
+['n','{n} dan {sp} ribut gara-gara cucian piring.',[['Minta maaf duluan',{B:6,k:2},'Damai dalam 5 menit.'],['Ngotot',{B:-8,b:-4},'Perang dingin 3 hari.'],['Beli mesin cuci piring',{$:-7,B:10},'Masalah selesai pakai duit.']]],
+['n','{sp} pengen lanjut kuliah lagi.',[['Dukung, bayarin',{$:-30,B:15},'{sp} semangat kuliah.'],['Nanti aja',{B:-8},'{sp} kecewa.']]],
+['n','{sp} dapat tawaran kerja di luar kota.',[['Dukung LDR',{B:10,b:-5},'Ketemu tiap akhir pekan.'],['Larang',{B:-15},'{sp} ngerasa dikekang.']]],
+['n','Keluarga {sp} datang nginep seminggu tanpa kabar.',[['Sambut hangat',{$:-3,B:10,b:-4},'Rumah rame, kulkas kosong.'],['Kasih kode biar pulang',{B:-8},'Mertua tersinggung.']]],
+/* ---- punya anak ---- */
+['p','Anak {n}, {k}, minta dibeliin HP baru kayak temannya.',[['Beliin (Rp5 jt)',{$:-5,K1:8},'{k} senang banget.'],['Beliin yang murah',{$:-1.5,K1:2},'{k} manyun dikit.'],['Tolak, belum waktunya',{K1:-6},'{k} ngambek seharian.']]],
+['p','{k} ketahuan bolos sekolah.',[['Marahin',{K1:-5},'{k} nangis dan janji nggak bolos lagi.'],['Ajak ngobrol baik-baik',{K1:3,s:1},'Ternyata {k} di-bully di sekolah.'],['Laporin ke guru BK',{K1:-2},'Guru BK bantu awasi.']]],
+['p','{k} sakit demam tinggi tengah malam.',[['Langsung ke IGD',{$:-2,KH:10},'Ditangani cepat, {k} membaik.'],['Kompres dan pantau',{p:.7,y:{KH:3},yt:'Pagi demamnya turun.',n:{KH:-15},nt:'Makin parah, akhirnya dirawat.'}]]],
+['p','{k} dapat ranking 1 di kelas!',[['Kasih hadiah',{$:-1,K1:10},'{k} makin semangat belajar.'],['Pamer di grup keluarga',{b:5},'Tante-tante kirim jempol.']]],
+['p','{k} pengen ikut les musik.',[['Daftarin (Rp6 jt/thn)',{$:-6,K1:8},'{k} jago main piano.'],['Belajar dari YouTube aja',{K1:2},'Lagu pertama: Balonku.']]],
+['p','{k} nggak sengaja mecahin TV.',[['Marahin',{K1:-6},'{k} takut.'],['Maafin',{K1:4,$:-5},'Beli TV baru Rp5 jt.'],['Suruh nabung buat ganti',{K1:-2,KS:1},'{k} belajar tanggung jawab.']]],
+['p','Ada pentas seni di sekolah {k}.',[['Datang nonton',{K1:10,b:5},'{k} senang lihat orang tuanya datang.'],['Nggak sempat',{K1:-8},'{k} nyari-nyari di bangku penonton.']]],
+['p','Guru {k} nelepon: nilai matematikanya merah.',[['Les tambahan (Rp4 jt)',{$:-4,KS:6},'Nilainya naik.'],['Ajarin sendiri',{p:.5,y:{KS:4,b:3},yt:'Berhasil! {k} paham.',n:{b:-5},nt:'Malah ribut. Matematikanya beda zaman.'}]]],
+['p','{k} pengen pelihara kucing.',[['Boleh',{$:-1,K1:10},'{k} punya sahabat baru.'],['Ikan aja',{K1:2},'Ikannya mati seminggu.'],['Nggak boleh',{K1:-5},'{k} sedih.']]],
+['p','{k} berantem sama teman di sekolah.',[['Bela anak sendiri',{K1:4},'Orang tua temannya ikut emosi.'],['Ajak minta maaf',{K1:-2,k:4},'Damai lagi.']]],
+['p','Libur sekolah panjang. {k} bosan di rumah.',[['Liburan ke kampung',{$:-3,K1:8,b:5},'{k} main di sawah seharian.'],['Liburan ke Dufan',{$:-4,K1:12},'Seru banget!'],['Kasih HP aja',{K1:2,KS:-1},'{k} main game seharian.']]],
+/* ---- sekolah ---- */
+['s','Ada ujian besok. {n} belum belajar sama sekali.',[['SKS: belajar semalam',{p:.5,y:{s:2},yt:'Nilainya lumayan!',n:{h:-3},nt:'Ketiduran pas ujian.'}],['Nyontek',{p:.5,y:{k:-3},yt:'Lolos. Nilai aman.',n:{k:-5,b:-8},nt:'Ketahuan! Dipanggil ke ruang BK.'}],['Pasrah',{b:-3},'Nilainya pas-pasan.']]],
+['s','{n} dipilih ikut olimpiade sains.',[['Belajar mati-matian',{p:.3,y:{s:8,b:10},yt:'Juara! Masuk koran lokal.',n:{s:3},nt:'Nggak juara, tapi ilmunya nambah.'}],['Nolak',{},'Diganti teman lain.']]],
+['s','Ada kakak kelas yang suka malakin {n}.',[['Lapor guru',{p:.6,y:{b:4},yt:'Kakak kelasnya dihukum.',n:{b:-5},nt:'Malah makin dibully.'}],['Lawan',{p:.4,y:{b:6},yt:'Kakak kelas mundur!',n:{h:-10},nt:'{n} babak belur.'}],['Kasih aja',{$:-.1,b:-5},'Uang jajan habis.']]],
+['s','{n} lupa ngerjain PR.',[['Ngerjain di kelas buru-buru',{},'Selesai pas bel bunyi.'],['Ngaku',{k:2},'Disuruh berdiri di depan kelas.']]],
+['s','Ada study tour ke Jogja.',[['Ikut (Rp2 jt)',{$:-2,b:8},'Foto di Malioboro.'],['Nggak ikut',{b:-4},'Teman-teman bawa oleh-oleh bakpia.']]],
+['s','{n} diajak ikut ekskul.',[['Basket',{h:4},'Badan makin tinggi (katanya).'],['Paskibra',{h:3,k:2},'Disiplin naik.'],['Rohis',{k:5},'Adem.'],['Pramuka',{s:1},'Jago tali-temali.']]],
+['r','{n} pertama kali jatuh cinta sama teman sekelas.',[['Tulis surat',{p:.4,y:{b:12},yt:'Suratnya dibalas!',n:{b:-6},nt:'Suratnya dibacain di depan kelas.'}],['Diam-diam suka',{b:2},'Cinta dalam hati.']]],
+['r','{n} pengen nongkrong sampai malam bareng teman.',[['Izinin, pulang jam 9',{b:5},'Pulang tepat waktu.'],['Larang',{b:-6},'{n} manyun.']]],
+['r','{n} ketahuan merokok sama teman-temannya.',[['Marahin',{b:-6,h:2},'{n} janji berhenti.'],['Ajak ngobrol soal bahaya rokok',{h:3,s:1},'{n} mulai mikir.']]],
+['r','{n} pengen jadi gamer profesional.',[['Dukung',{b:8,s:-1},'Ikut turnamen lokal.'],['Suruh fokus sekolah',{b:-5,s:1},'{n} nurut, tapi sedih.']]],
+['k','{n} hilang di mall!',[['Lapor satpam',{b:-3},'Ketemu di toko mainan.'],['Cari sendiri',{p:.7,y:{},yt:'Ketemu di depan es krim.',n:{b:-10},nt:'Lama baru ketemu. Semua panik.'}]]],
+['k','{n} pengen ikut lomba mewarnai.',[['Ikut',{p:.3,y:{b:10},yt:'Juara 1!',n:{b:3},nt:'Dapat piala partisipasi.'}],['Nggak',{},'Main di rumah.']]],
+['k','{n} nangis karena takut sama badut.',[['Peluk',{b:5},'Tenang lagi.'],['Ketawain',{b:-5},'Trauma badut.']]],
+/* ---- kuliah ---- */
+['c','Dosen pembimbing {n} susah ditemui.',[['Tungguin di depan ruangan',{b:-3,s:1},'Nunggu 6 jam, ketemu 5 menit.'],['Ganti dosen pembimbing',{p:.5,y:{b:4},yt:'Dosen baru lebih santai.',n:{b:-6},nt:'Ditolak, malah dibilang nggak sabar.'}]]],
+['c','{n} ditawari kerja part-time di kafe dekat kampus.',[['Ambil',{$:2,s:-1},'Duit nambah, nilai turun dikit.'],['Fokus kuliah',{s:2},'IPK aman.']]],
+['c','Ada demo mahasiswa besar-besaran.',[['Ikut turun ke jalan',{p:.8,y:{k:3,b:4},yt:'Bangga ikut bersuara.',n:{h:-12},nt:'Kena gas air mata.'}],['Bantu logistik',{k:2},'Bagi-bagi air minum.'],['Di kos aja',{},'Nonton live streaming.']]],
+['c','{n} ditawari jadi asisten dosen.',[['Terima',{s:4,$:1},'Pinter nambah, dapat honor.'],['Tolak',{},'Sibuk organisasi.']]],
+['c','Laptop {n} rusak pas lagi nyusun skripsi!',[['Servis (Rp2 jt)',{$:-2,b:-3},'Data selamat.'],['Beli baru (Rp10 jt)',{$:-10},'Skripsi lanjut.'],['Pinjam laptop teman',{b:-4},'Ngerjain jam 2 pagi pas temannya tidur.']]],
+/* ---- tua ---- */
+['t','Lutut {n} mulai sering sakit.',[['Terapi rutin (Rp3 jt)',{$:-3,h:6},'Jalan lebih enak.'],['Pijat tradisional',{$:-.2,h:2},'Enakan sedikit.'],['Cuekin',{h:-5},'Makin parah.']]],
+['t','{n} diajak teman seumuran ikut senam lansia.',[['Ikut',{h:5,b:6},'Dapat teman baru.'],['Males',{h:-1},'Nonton sinetron aja.']]],
+['t','{n} pengen naik haji.',[['Daftar (Rp50 jt)',{$:-50,k:15,b:10},'Masuk daftar tunggu haji.'],['Umroh dulu (Rp35 jt)',{$:-35,k:10,b:10},'Berangkat umroh bulan depan.'],['Nanti aja',{},'Masih nabung.']]],
+['t','Cucu-cucu datang main ke rumah {n}.',[['Ajak main seharian',{b:10,h:-2},'Capek tapi bahagia.'],['Kasih uang jajan',{$:-.5,b:5},'Cucu-cucu girang.']]],
+['t','{n} mulai pikun, lupa naruh kunci.',[['Pasang gantungan kunci',{s:1},'Masalah teratasi.'],['Cek ke dokter',{$:-1,h:3},'Dikasih vitamin otak.']]],
+/* ---- kaya / miskin ---- */
+['aK','Ada yang ngajak {n} beli tanah kavling di pinggir kota.',[['Beli (Rp200 jt)',{p:.55,y:{$:300},yt:'Harga tanah naik! Untung Rp100 jt.',n:{$:-200},nt:'Ternyata tanah sengketa. Duit hilang.'}],['Cek legalitas dulu',{s:2},'Sertifikatnya bermasalah. Batal.']]],
+['aK','Banyak saudara jauh tiba-tiba sering main ke rumah {n}.',[['Sambut semua',{$:-10,k:4},'Semua pulang bawa amplop.'],['Pura-pura nggak di rumah',{k:-3},'Dibilang sombong.']]],
+['aK','{n} diincar maling karena kelihatan kaya.',[['Pasang CCTV & satpam (Rp20 jt)',{$:-20},'Rumah aman.'],['Biasa aja',{p:.5,y:{},yt:'Aman.',n:{$:-60,b:-10},nt:'Rumah kemalingan! Rugi Rp60 jt.'}]]],
+['aK','Ada pajak tahunan yang belum dibayar.',[['Bayar semua',{$:-30},'Lunas Rp30 jt.'],['Akalin',{p:.5,y:{},yt:'Lolos.',n:{$:-90},nt:'Kena audit. Denda Rp90 jt.'}]]],
+['aM','Kas keluarga lagi tipis. {n} harus putar otak.',[['Jual barang bekas',{$:3},'Laku Rp3 jt.'],['Pinjam ke teman',{$:5,b:-4},'Dapat Rp5 jt. Malu dikit.'],['Puasa Senin-Kamis biar hemat',{k:4,h:-2,$:1},'Hemat Rp1 jt.']]],
+['aM','Warung langganan udah nggak mau ngasih utang ke {n}.',[['Bayar sebagian',{$:-1},'Hubungan baik lagi.'],['Pindah warung',{k:-2},'Warung baru belum kenal.']]],
+['aM','Debt collector nanyain {n} di depan rumah.',[['Temui',{b:-6},'Diomelin depan tetangga.'],['Kabur lewat belakang',{b:-3,k:-2},'Ketahuan lewat jendela.']]],
+/* ---- random seru ---- */
+['x','{n} nemu kucing hitam di depan pintu tiap malam.',[['Kasih makan',{k:3,b:3},'Kucingnya jadi penjaga rumah.'],['Usir',{},'Besok datang lagi.']]],
+['x','{n} mimpi aneh dikejar bebek raksasa.',[['Cari arti mimpi di internet',{b:-1},'Katanya bakal dapat rezeki.'],['Lupakan',{},'Cuma mimpi.']]],
+['x','Ada pasar malam di lapangan dekat rumah.',[['Naik bianglala',{$:-.05,b:6},'Lihat kota dari atas.'],['Main lempar gelang',{p:.2,y:{b:8},yt:'Dapat boneka gede!',n:{$:-.2},nt:'Habis Rp200 rb, dapat gantungan kunci.'}],['Jajan kerak telor',{b:4},'Enak.']]],
+['x','{n} lihat bintang jatuh.',[['Bikin permohonan',{b:4},'Semoga terkabul.'],['Foto',{b:2},'Fotonya blur.']]],
+['x','Ada kakek-kakek tersesat di depan rumah.',[['Anterin pulang',{k:8},'Keluarganya udah nyari dari pagi.'],['Lapor RT',{k:4},'RT bantu cari keluarganya.']]],
+['x','{n} ketemu artis di bandara!',[['Minta foto',{b:8},'Fotonya jadi profil WA.'],['Pura-pura cool',{b:2},'Nyesel nggak foto.']]],
+['x','Gempa kecil terasa di rumah.',[['Lari keluar',{b:-3},'Semua aman.'],['Lindungi kepala di bawah meja',{s:1},'Prosedur yang benar.']]],
+['x','{n} ikut kuis di TV dan masuk babak final!',[['Jawab yakin',{p:.35,y:{$:25,b:12},yt:'MENANG Rp25 jt!',n:{b:-4},nt:'Salah di soal terakhir.'}],['Ambil hadiah hiburan',{$:2},'Pulang bawa Rp2 jt.']]]
+];
+function gTxt(t,m){const sp=spOf(m);const ks=kidsOf(m).filter(k=>k.alive&&!k.hide&&!k.out&&!k.ln&&age(k)<18);const k=ks.length?ks[0]:null;return t.replace(/\{n\}/g,m.first).replace(/\{sp\}/g,sp?sp.first:'pasangan').replace(/\{k\}/g,k?k.first:'si kecil')}
+function gEff(m,o){const sp=spOf(m);const ks=kidsOf(m).filter(k=>k.alive&&!k.hide&&!k.out&&!k.ln&&age(k)<18);const k=ks[0];
+ ST(m,o);if(o.B&&sp)B(sp,o.B);if(o.F)home().forEach(x=>{if(x!==m)B(x,o.F)});if(k){if(o.K1)B(k,o.K1);if(o.KH)k.s.h=cl(k.s.h+o.KH);if(o.KS)k.s.s=clS(k.s.s+o.KS)}
+ let extra='';if(o.PHK&&m.job){const t=jobTitle(m,true);const ps=Math.round(salary(m)*.15);S.money+=ps;m.job=null;B(m,-15);extra=` (${t}, pesangon ${rp(ps)})`}else if(o.PHK&&m.wk){m.wk=null;B(m,-10)}
+ if(o.CERAI&&sp){extra=' '+divorce(m,'Cerai karena selingkuh')}
+ if(m.s.h<=0){die(m,'kecelakaan');return null}return extra}
+function gBuild(e,m){const [,t,ch]=e;return {t:pick(['Kejadian','Hari ini','Hmm...','Kabar','Kejutan']),p:[m].concat(spOf(m)&&/\{sp\}/.test(t)?[spOf(m)]:[]),b:gTxt(t,m),
+ c:ch.map(([lb,o,r])=>{if(o.p!=null)return [gTxt(lb,m),()=>{const ok=rnd()<o.p;const ex=gEff(m,ok?o.y:o.n);if(ex===null)return null;return gTxt(ok?o.yt:o.nt,m)+ex},pct(o.p)];return [gTxt(lb,m),()=>{const ex=gEff(m,o);if(ex===null)return null;return gTxt(r,m)+ex}]})}}
+GEV.forEach((e,i)=>EV.push({id:'g'+i,w:.6,cd:14,f:()=>anyOf(m=>e[0].split('').every(ch=>GC[ch](m))),g:m=>gBuild(e,m)}));
+
+/* ---- ramadhan / 17an / lebaran bervariasi ---- */
+const RAM=[
+ [m=>`Sahur pertama, ${m.first} kesiangan bangun.`,[['Langsung minum air segalon',m=>{m.s.h=cl(m.s.h-2);return 'Puasa jalan, perut kembung.'}],['Tetap puasa tanpa sahur',m=>{m.karma=cl(m.karma+3);m.s.h=cl(m.s.h-3);return 'Lemas, tapi kuat sampai magrib.'}],['Pasang 5 alarm buat besok',m=>{B(m,2);return 'Besoknya bangun tepat waktu.'}]]],
+ [m=>`${m.first} diajak bukber sama teman lama.`,[['Datang (Rp300 rb)',m=>{S.money-=3e5;B(m,6);return 'Reuni seru, ketawa sampai tarawih kelewat.'}],['Bukber di rumah aja',m=>{B(m,2);return 'Buka puasa sama keluarga.'}],['Datang, tapi telat',m=>{S.money-=3e5;B(m,-2);return 'Kebagian kolak sisa.'}]]],
+ [m=>`Masjid dekat rumah minta sumbangan takjil.`,[['Sumbang Rp1 jt',m=>{S.money-=JT;m.karma=cl(m.karma+6);return 'Nama keluarga disebut di pengeras suara.'}],['Sumbang tenaga, bagi takjil',m=>{m.karma=cl(m.karma+4);return 'Seru bagi-bagi kolak ke jamaah.'}],['Belum bisa',m=>'Semoga tahun depan.']]],
+ [m=>`${m.first} kepergok minum diam-diam siang-siang.`,[['Ngaku lupa',m=>{B(m,-2);return 'Katanya kalau lupa nggak batal.'}],['Ngaku haus banget',m=>{m.karma=cl(m.karma-3);return 'Diceramahin satu rumah.'}]]],
+ [m=>`Harga kebutuhan pokok naik menjelang Lebaran.`,[['Borong sekarang sebelum naik lagi',m=>{S.money-=3*JT;return 'Gudang penuh minyak goreng.'}],['Belanja secukupnya',m=>'Hemat.']]],
+ [m=>`${m.first} ditawari jadi panitia zakat di masjid.`,[['Terima',m=>{m.karma=cl(m.karma+8);B(m,3);return 'Bagi beras ke 200 warga.'}],['Tolak halus',m=>'Sibuk kerja.']]],
+ [m=>`Ada pengamen dan pengemis tiap sore ngetok pintu bulan puasa.`,[['Kasih sedikit tiap hari',m=>{S.money-=5e5;m.karma=cl(m.karma+4);return 'Berkah Ramadhan.'}],['Kasih sekali gede',m=>{S.money-=JT;m.karma=cl(m.karma+5);return 'Mereka doain keluarga lu.'}],['Tutup pintu',m=>'Rumah sepi.']]],
+ [m=>`Malam ke-27 Ramadhan. ${m.first} diajak itikaf di masjid.`,[['Itikaf semalaman',m=>{m.karma=cl(m.karma+8);m.s.h=cl(m.s.h-2);return 'Hati adem banget.'}],['Tidur aja',m=>'Ngantuk berat.']]],
+ [m=>`Kue lebaran pesanan buat dijual numpuk di rumah. ${m.first} mau bantu jualan?`,[['Jual online',m=>{const ok=rnd()<.6;S.money+=ok?4*JT:-JT;return ok?'Laku semua! Untung Rp4 jt.':'Banyak yang retur. Rugi.'}],['Bagi ke tetangga',m=>{m.karma=cl(m.karma+5);return 'Tetangga senang.'}]]],
+ [m=>`Ngabuburit, ${m.first} lihat jajanan takjil berjejer di pinggir jalan.`,[['Borong semua',m=>{S.money-=3e5;B(m,4);m.s.h=cl(m.s.h-1);return 'Buka puasa kayak raja.'}],['Beli es buah satu aja',m=>{B(m,2);return 'Seger.'}]]]];
+const AGU=[
+ [k=>`Lomba 17-an di kampung! ${k.first} mau ikut lomba apa?`,[['Panjat pinang',k=>{if(rnd()<k.s.h/180){S.money+=JT;B(k,8);return 'Sampai puncak! Dapat sepeda dan Rp1 jt.'}return 'Licin, merosot terus. Seru!'}],['Makan kerupuk',k=>{B(k,5);return 'Juara 2 lomba makan kerupuk!'}],['Balap karung',k=>{B(k,4);return 'Jatuh tiga kali, tetap ketawa.'}]]],
+ [k=>`${k.first} dipilih jadi pembaca teks Pancasila di upacara.`,[['Latihan serius',k=>{B(k,6);k.s.s=clS(k.s.s+1);return 'Lancar! Dipuji kepala sekolah.'}],['Santai aja',k=>{B(k,rnd()<.5?4:-6);return rnd()<.5?'Lancar walau grogi.':'Lupa sila keempat. Ditertawakan.'}]]],
+ [k=>`Ada karnaval 17-an. ${k.first} mau pakai kostum apa?`,[['Pahlawan',k=>{B(k,6);return 'Jadi Pangeran Diponegoro. Keren!'}],['Pakaian adat',k=>{S.money-=3e5;B(k,5);return 'Sewa baju adat Rp300 rb.'}],['Nggak ikut',k=>'Nonton dari pinggir jalan.']]],
+ [k=>`Warga patungan buat lomba 17-an. Keluarga lu diminta sumbang.`,[['Sumbang Rp1 jt',k=>{S.money-=JT;k.karma=cl(k.karma+4);return 'Hadiah lomba jadi meriah.'}],['Sumbang Rp200 rb',k=>{S.money-=2e5;return 'Secukupnya.'}]]],
+ [k=>`Lomba tarik tambang antar-RT! ${k.first} jadi anggota tim.`,[['Tarik sekuat tenaga',k=>{if(rnd()<.5){B(k,8);return 'RT kita menang!'}k.s.h=cl(k.s.h-3);return 'Kalah dan jatuh ke lumpur.'}],['Jadi suporter',k=>{B(k,3);return 'Teriak sampai serak.'}]]]];
+const LEB=[
+ H=>[`Selamat Idul Fitri! ${H.length} orang di rumah mau lebaran gimana?`,'mudik'],
+ H=>[`Lebaran tiba. Tahun ini keluarga kepikiran lebaran di kampung halaman pasangan.`,'mudik'],
+ H=>[`Takbiran semalam suntuk. Besok lebaran, mau ke mana?`,'mudik'],
+ H=>[`Lebaran tahun ini jatuh pas musim hujan. Jalanan banjir di mana-mana.`,'hujan'],
+ H=>[`Tiket mudik tahun ini mahal banget, naik 3 kali lipat.`,'mahal']];
+
 function randomEvent(){
  if(!fam().length)return;
  let tot=EV.reduce((s,e)=>s+e.w,0);
  for(let tries=0;tries<14;tries++){let r=rnd()*tot,e=EV[0];for(const x of EV){r-=x.w;if(r<=0){e=x;break}}
-  if(e.id&&S.evc&&S.evc[e.id]!=null&&year()-S.evc[e.id]<4)continue;const m=e.f();if(!m)continue;m.ask=S.t;const d=e.g(m);if(e.id){S.evc=S.evc||{};S.evc[e.id]=year()}fireEv(d,d.p||[m]);return}
+  if(e.id&&S.evc&&S.evc[e.id]!=null&&year()-S.evc[e.id]<(e.cd||4))continue;const m=e.f();if(!m)continue;m.ask=S.t;const d=e.g(m);if(e.id){S.evc=S.evc||{};S.evc[e.id]=year()}fireEv(d,d.p||[m]);return}
 }
-function fireEv(d,p){sfx('event');modal({t:d.t,p,b:d.b,c:d.c.map(([t,f])=>({t,f}))})}
+function fireEv(d,p){sfx('event');modal({t:d.t,p,b:d.b,c:d.c.map(([t,f,pc])=>({t,f,pc}))})}
 
 /* ================= seasonal ================= */
 function seasonal(k){
  if(!famAll().length)return;if(k!=='lebaran'&&!home().length)return;
- if(k==='ramadhan'){const m=wP(adults().length?adults():home());
-  fireEv({t:'Ramadhan',b:pick([`Bulan puasa! ${m.first} diajak bukber sama temen kantor/sekolah.`,`Sahur pertama, ${m.first} kesiangan bangun.`,`Masjid deket rumah minta sumbangan takjil.`]),c:[['Ikutan / sumbang',()=>{S.money-=R(2,10)*1e5;B(m,5);m.karma=cl(m.karma+3);return 'Berkah Ramadhan.'}],['Di rumah aja',()=>{B(m,1);return 'Buka puasa sama keluarga di rumah.'}],['Tarawih full sebulan',()=>{famAll().forEach(x=>x.karma=cl(x.karma+2));return 'Keluarga makin adem.'}]]},[m]);return}
- if(k==='agustus'){const kid=anyOf(m=>age(m)>=6&&age(m)<=16)||pick(home());
-  fireEv({t:'17 Agustus',b:`Lomba 17-an di kampung! ${kid.first} mau ikut lomba apa?`,c:[['Panjat pinang',()=>{if(rnd()<kid.s.h/180){S.money+=1e6;B(kid,8);return 'Sampai puncak! Dapat sepeda dan Rp1 jt.'}return 'Licin, merosot terus. Seru!'}],['Makan kerupuk',()=>{B(kid,5);return 'Juara 2 lomba makan kerupuk!'}],['Balap karung',()=>{B(kid,4);return 'Jatuh tiga kali, tetap ketawa.'}],['Nonton aja',()=>'Nonton sambil makan es.']]},[kid]);return}
+ if(k==='ramadhan'){const m=wP(adults().length?adults():home());S.ramU=S.ramU||[];let op=RAM.map((x,i)=>i).filter(i=>!S.ramU.includes(i));if(!op.length){S.ramU=[];op=RAM.map((x,i)=>i)}const i=pick(op);S.ramU.push(i);const [tf,ch]=RAM[i];
+  fireEv({t:'Ramadhan',b:tf(m),c:ch.map(([t,f])=>[t,()=>f(m)])},[m]);return}
+ if(k==='agustus'){const kid=anyOf(m=>age(m)>=6&&age(m)<=16)||wP(home());S.aguU=S.aguU||[];let op=AGU.map((x,i)=>i).filter(i=>!S.aguU.includes(i));if(!op.length){S.aguU=[];op=AGU.map((x,i)=>i)}const i=pick(op);S.aguU.push(i);const [tf,ch]=AGU[i];
+  fireEv({t:'17 Agustus',b:tf(kid),c:ch.map(([t,f])=>[t,()=>f(kid)])},[kid]);return}
  // lebaran
  const ws=home().filter(m=>m.job);let thr=0;ws.forEach(m=>{if(!JOB[m.job.id].sec)thr+=salary(m)/12});S.money+=thr;
  if(thr)logS(`🌙 Lebaran! THR keluarga cair ${rp(thr)}.`,'good');
- const H=home();if(H.length){const mc=Math.round(R(3,6)*JT*Math.max(1,H.length/3));fireEv({t:'Lebaran',b:`Selamat Idul Fitri! ${H.length} orang di rumah keluarga ${S.name} mau lebaran gimana?`,c:[[`Mudik ke kampung (${rp(mc)})`,()=>{S.money-=mc;H.forEach(x=>{B(x,10);x.s.h=cl(x.s.h-2)});return `Mudik macet 18 jam, ongkos ${rp(mc)}. Capek, tapi ketemu keluarga besar.`}],['Open house di rumah (Rp5 jt)',()=>{S.money-=5*JT;H.forEach(x=>B(x,6));return 'Rumah penuh tamu, opor ludes.'}],['Lebaran di rumah aja',()=>{H.forEach(x=>B(x,2));return 'Sholat Id, makan ketupat, rebahan.'}]]},H.slice(0,3))}
+ const H=home();if(H.length){const [txt,kind]=pick(LEB)(H);const mc=Math.round(R(3,6)*JT*Math.max(1,H.length/3)*(kind==='mahal'?3:1));fireEv({t:'Lebaran '+year(),b:txt,c:[[`Mudik ke kampung (${rp(mc)})`,()=>{S.money-=mc;H.forEach(x=>{B(x,10);x.s.h=cl(x.s.h-(kind==='hujan'?6:2))});return kind==='hujan'?`Mudik nembus banjir, mobil mogok dua kali. Ongkos ${rp(mc)}.`:pick([`Mudik macet 18 jam, ongkos ${rp(mc)}. Capek, tapi ketemu keluarga besar.`,`Mudik lancar lewat tol baru! Ongkos ${rp(mc)}.`,`Mudik naik kapal laut, ongkos ${rp(mc)}. Ada yang mabuk laut.`])}],['Open house di rumah (Rp5 jt)',()=>{S.money-=5*JT;H.forEach(x=>B(x,6));return pick(['Rumah penuh tamu, opor ludes.','Tetangga satu gang datang. Nastar habis dalam 2 jam.','Tamunya banyak banget, sampai ada yang nggak dikenal.'])}],['Lebaran di rumah aja',()=>{H.forEach(x=>B(x,2));return pick(['Sholat Id, makan ketupat, rebahan.','Video call keluarga besar, sinyal putus-putus.','Nonton film lebaran di TV sampai ketiduran.'])}],['Liburan ke tempat wisata (Rp8 jt)',()=>{S.money-=8*JT;H.forEach(x=>B(x,9));return pick(['Pantai penuh orang, tapi seru.','Ke kebun binatang, macet parah, tapi anak-anak senang.','Ke puncak, kabutnya bikin adem.'])}]]},H.slice(0,3))}
  famAll().filter(m=>m.ln).forEach(m=>lebaranLN(m));
  // pertanyaan keluarga besar
  const q=home().filter(m=>age(m)>=20);
  const t1=pick(q.filter(m=>m.job&&JOB[m.job.id].sec&&prio(m)))||wP(q);
- if(t1&&rnd()<.5)askKerja(t1);else if(rnd()<.7)lebaranQ();
- const kc=home().filter(m=>age(m)>=4&&age(m)<=14);if(kc.length&&rnd()<.5)fireEv({t:'Lebaran',b:`Ponakan-ponakan (${kc.length} bocil) antre minta THR.`,c:[['Kasih Rp50 rb/anak',()=>{S.money-=5e4*kc.length*3;return 'Bocil pada girang.'}],['Kasih Rp10 rb/anak',()=>{S.money-=1e4*kc.length*3;return 'Ada yang protes "kok goceng?"'}],['Pura-pura tidur',()=>'Ketahuan pas ngintip dari jendela.']]},kc.slice(0,3));
+ if(t1&&rnd()<.35)askKerja(t1);else if(rnd()<.55)lebaranQ();
+ const kc=home().filter(m=>age(m)>=4&&age(m)<=14);if(kc.length&&rnd()<.3)fireEv({t:'Lebaran',b:`Ponakan-ponakan (${kc.length} bocil) antre minta THR.`,c:[['Kasih Rp50 rb/anak',()=>{S.money-=5e4*kc.length*3;return 'Bocil pada girang.'}],['Kasih Rp10 rb/anak',()=>{S.money-=1e4*kc.length*3;return 'Ada yang protes "kok goceng?"'}],['Pura-pura tidur',()=>'Ketahuan pas ngintip dari jendela.']]},kc.slice(0,3));
 }
 function lebaranQ(){const tt=()=>pick(['Tante Ros','Om Bambang','Bude Sri','Pakde Joko','Tante Lina','Nenek','Om Heru','Bulik Yanti']);
  const Qs=[
