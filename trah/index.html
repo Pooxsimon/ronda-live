@@ -414,8 +414,11 @@ function yearly(m){ // net per year, rupiah
  if(m.pens)v+=m.pens;
  if(m.wk){const l=S.lots.find(x=>x.id===m.wk);if(!l||!l.own)m.wk=null}
  return v}
-function bizInc(l){if(!l.own||l.t!=='b')return 0;const b=BZ(l.k);const slots=[1,2,3,4,6][l.lv-1];const w=S.mem.filter(m=>m.wk===l.id&&m.alive&&!m.out&&!m.jail).length;
- return b.i*JT*Math.pow(2.6,l.lv-1)*(.3+.7*Math.min(1,w/slots))*cityMx()*(l.boost||1)}
+function bizInc(l){if(!l.own||l.t!=='b')return 0;const b=BZ(l.k);const slots=[1,2,3,4,6][l.lv-1];const w=S.mem.filter(m=>m.wk===l.id&&m.alive&&!m.out&&!m.jail).reduce((s,m)=>s+1+.12*((m.wkL||1)-1),0);
+ return b.i*JT*Math.pow(2.6,l.lv-1)*(.3+.7*Math.min(1.25,w/slots))*cityMx()*(l.boost||1)}
+const WKT=['Karyawan','Kepala bagian','Supervisor','Manajer','Direktur'];
+function wkLot(m){return m.wk&&S.lots.find(x=>x.id===m.wk)}
+function bizShare(m){const l=wkLot(m);if(!l||!l.own||!m.alive||m.out||m.jail)return 0;const ws=S.mem.filter(x=>x.wk===l.id&&x.alive&&!x.out&&!x.jail);const wt=x=>1+.5*((x.wkL||1)-1);const tot=ws.reduce((s,x)=>s+wt(x),0);return tot?bizInc(l)*wt(m)/tot:0}
 function BZ(k){return BIZ.find(b=>b.k===k)||{k,n:(KOTA[S.city]||{}).n||k,p:20,i:40}}
 function calcIps(){let y=0;for(const m of S.mem)y+=yearly(m);for(const l of S.lots)y+=bizInc(l);
  for(const L of S.loans||[])y-=L.t==='bank'?L.s*.12+L.s*.25:0;
@@ -430,7 +433,8 @@ function totalDebt(){return Math.max(0,-S.money)+(S.loans||[]).reduce((s,l)=>s+l
 const Q=[];let cur=null;const A=new Map();let aid=0;
 function act(fn){A.set(++aid,fn);if(A.size>3000){let i=0;for(const k of A.keys()){A.delete(k);if(++i>1500)break}}return aid}
 let moT=0;document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.closest('#mo')&&performance.now()-moT<350)return;sfx('tap');const f=A.get(+b.dataset.a);if(f)f()});
-function modal(m){Q.push(m);if(!cur)nextModal()}
+let evMode=0;const DQ=[];
+function modal(m){if(evMode&&typeof view!=='undefined'&&view!=='tree'){if(DQ.length<6)DQ.push(m);return}Q.push(m);if(!cur)nextModal()}
 function busy(){return !!cur||Q.length>0}
 function ppl(list){return list&&list.length?`<div class="pp">${list.map(m=>`<div><span class="ph ${m.g==='P'?'f':''}"><span>${fc(m,50)}</span></span>${esc(m.first)}</div>`).join('')}</div>`:''}
 function nextModal(){cur=Q.shift()||null;const o=$('#mo');if(!cur){o.classList.remove('show');renderAll();save();return}
@@ -491,7 +495,7 @@ function drawTree(){
    lines+=`<path d="M${sx} ${sy} V${my}" stroke="#7fb0f0" stroke-width="3" fill="none"/>`;
    for(const k of ks){const kp=pos[k.id];lines+=`<path d="M${sx} ${my} H${kp.x+NW/2} V${kp.y+4}" stroke="#7fb0f0" stroke-width="3" fill="none"/>`}}
  }
- for(const m of S.mem){const p=pos[m.id];if(!p||m.hide)continue;const y=yearly(m)/YS;const a=age(m);
+ for(const m of S.mem){const p=pos[m.id];if(!p||m.hide)continue;const y=(yearly(m)+bizShare(m))/YS;const a=age(m);
   const bub=m.alive&&!m.out?(m.jail?'⛓️':m.preg?'🤰':m.job&&JOB[m.job.id].sec?'':m.s.b<25?'😢':''):'';
   nodes+=`<button class="nd ${m.g==='P'?'f':''} ${!m.alive||m.out?'dead':''} ${m.isNew?'new':''}" style="left:${p.x+4}px;top:${p.y}px" data-a="${act(()=>memMenu(m))}"><span class="ag">${a}</span><span class="ph"><div>${fc(m,48)}</div></span>${bub?`<span class="bub">${bub}</span>`:''}<span class="nm">${m.me?'⭐ ':''}${esc(m.first)}${m.out?' (diusir)':''}</span>${m.alive&&!m.out&&m.asal?`<span class="in" style="color:#8a7fb0">${m.root||(spOf(m)&&spOf(m).root)?'ortu':'saudara'}</span>`:m.alive&&!m.out&&m.ln?`<span class="in">✈️ ${esc(m.ln.n)}</span>`:m.alive&&!m.out?`<span class="in ${y<0?'neg':''}">${y>=0?'+':''}${rp(y).replace('Rp','')}/dtk</span>`:`<span class="in" style="color:#999">${m.out?'🚪':'✝ '+ymd(m.dd)[0]}</span>`}</button>`;
   m.isNew=false}
@@ -639,7 +643,7 @@ function status(m,real){if(!m.alive)return 'Almarhum'+(m.g==='P'?'ah':'')+(m.dc?
  const a=age(m),E=m.edu;
  if(E.st==='SD'||E.st==='SMP'||E.st==='SMA')return `Kelas ${E.st==='SD'?E.yr:E.st==='SMP'?E.yr+6:E.yr+9} ${E.st} ${SCH[E.sch||'negeri'].n}`;
  if(E.st){const cj=E.st==='S2'?E.jur2:E.st==='S3'?(E.jur3||E.jur2):E.jur;return `Kuliah ${E.st}${cj?' '+cj:''} tahun ke-${E.yr}`}
- if(m.job)return jobTitle(m,real);if(m.wk){const l=S.lots.find(x=>x.id===m.wk);return l?'Ngurus '+lotName(l):'Usaha keluarga'}
+ if(m.job)return jobTitle(m,real);if(m.wk){const l=S.lots.find(x=>x.id===m.wk);return l?`${WKT[(m.wkL||1)-1]} ${lotName(l)}`:'Usaha keluarga'}
  if(m.pens)return 'Pensiunan';if(a<6)return 'Bocil';return a>=18?'Nganggur':'Belum sekolah'}
 function lotName(l){if(l.t==='h')return HOUSE.find(h=>h.k===l.k).n;const n=lvName(l.k,l.lv),b=BZ(l.k).n;return ['Cabang','Franchise','Gerobak','Warung','Ruko','Gerobak dorong','Lapak martabak','Toko martabak'].includes(n)||n.startsWith('Gerobak')&&!n.includes(' ')?`${n} ${b}`:n}
 function canWork(m){return m.alive&&!m.out&&!m.jail&&!m.asal&&!m.ln&&age(m)>=17&&!m.edu.st}
@@ -672,13 +676,14 @@ function lotMenu(l){
  const c=[];
  if(l.lv<5)c.push({t:`Naik level jadi ${lvName(l.k,l.lv+1)}`,s:rp(up),x:S.money<up&&'Duit kurang',f:()=>{S.money-=up;l.lv++;sfx('good');return `${b.n} naik jadi ${lvName(l.k,l.lv)}! Slot pegawai jadi ${[1,2,3,4,6][l.lv-1]}.`}});
  if(ws.length<slots)c.push({t:'Tambah anggota buat jaga',s:'Pilih anggota keluarga yang nganggur atau mau pindah kerja',f:()=>{pickWorker(l);return null},noRes:1});
+ ws.forEach(m=>{const mx=Math.min(5,l.lv+1);if((m.wkL||1)<mx)c.push({t:`Angkat ${m.first} jadi ${WKT[m.wkL||1]}`,s:`Sekarang ${WKT[(m.wkL||1)-1]}. Usaha makin cuan, jatah dia naik`,x:(m.wkY||0)<1&&'Baru setahun di posisi ini',f:()=>{m.wkL=(m.wkL||1)+1;m.wkY=0;B(m,8);return `${m.first} sekarang ${WKT[m.wkL-1]} ${b.n}!`}})});
  ws.forEach(m=>c.push({t:'Tarik '+m.first,s:'Berhenti jaga usaha',alt:1,f:()=>{m.wk=null;return `${m.first} berhenti jaga ${b.n}.`}}));
  c.push({t:'Jual usaha',s:'Dapat '+rp(price*Math.pow(3.2,l.lv-1)*.5),alt:1,f:()=>{S.mem.forEach(m=>{if(m.wk===l.id)m.wk=null});const v=price*Math.pow(3.2,l.lv-1)*.5;l.own=false;l.lv=1;S.money+=v;return `${b.n} dijual ${rp(v)}.`}});
  c.push({t:'Tutup',alt:1});
- modal({t:lotName(l),html:`<div style="text-align:center">${bld('b',l.k,l.lv,b.n)}</div>`,p:ws,b:`Pegawai keluarga ${ws.length}/${slots}. Untung ${rp(bizInc(l)/YS)}/dtk.`,sub:ws.length<slots?'Slot kosong diisi orang luar, untungnya lebih kecil.':'',c});
+ modal({t:lotName(l),html:`<div style="text-align:center">${bld('b',l.k,l.lv,b.n)}</div>`,p:ws,b:`Pegawai keluarga ${ws.length}/${slots}: ${ws.map(m=>m.first+' ('+WKT[(m.wkL||1)-1]+')').join(', ')||'belum ada'}. Untung ${rp(bizInc(l)/YS)}/dtk.`,sub:ws.length<slots?'Slot kosong diisi orang luar, untungnya lebih kecil.':'',c});
 }
 function pickWorker(l){const el=S.mem.filter(m=>canWork(m)&&m.wk!==l.id&&!(m.job&&JOB[m.job.id].sec));
- modal({t:'Siapa yang jaga?',c:el.length?el.slice(0,12).map(m=>({t:m.first+' ('+age(m)+' th)',s:status(m),f:()=>{if(m.job){m.job=null}m.wk=l.id;m.s.b=cl(m.s.b+(m.job?-3:3));return `${m.first} sekarang jaga ${BZ(l.k).n}.`}})).concat([{t:'Batal',alt:1}]):[{t:'Nggak ada yang bisa',alt:1}]});}
+ modal({t:'Siapa yang jaga?',c:el.length?el.slice(0,12).map(m=>({t:m.first+' ('+age(m)+' th)',s:status(m),f:()=>{if(m.job){m.job=null}m.wk=l.id,m.wkL=1,m.wkY=0;m.s.b=cl(m.s.b+(m.job?-3:3));return `${m.first} sekarang jaga ${BZ(l.k).n}.`}})).concat([{t:'Batal',alt:1}]):[{t:'Nggak ada yang bisa',alt:1}]});}
 
 /* ================= member menu ================= */
 function bars(m){const B=[['😊 Bahagia',m.s.b,'#facc15'],['❤️ Sehat',m.s.h,'#ef4444'],['🧠 Pintar',IQ(m.s.s),'#3b82f6'],['✨ Tampang',m.s.l,'#ec4899']];
@@ -689,7 +694,7 @@ function memMenu(m){
  const a=age(m),c=[];const sp=spOf(m);
  const info=[`${a} tahun · ${status(m)}`];
  if(m.alive&&!m.out){if(m.job&&JOB[m.job.id].sec)info.push(`🕶️ Sebenarnya: ${jobTitle(m,true)} ${JOB[m.job.id].n.toLowerCase()} · Kecurigaan keluarga ${cl(m.sus||0)}%`);
-  info.push(`Pendidikan: ${eduStr(m)}${m.job?' · Gaji '+rp(salary(m))+'/thn':''}`);
+  info.push(`Pendidikan: ${eduStr(m)}${m.job?' · Gaji '+rp(salary(m))+'/thn':''}${m.wk?' · Hasil usaha '+rp(bizShare(m))+'/thn':''}`);
   if(sp&&sp.alive&&!sp.out)info.push(`${m.g==='L'?'Istri':'Suami'}: ${sp.first}`);else if(m.pacar)info.push(`Pacar: ${m.pacar.first} (${m.pacar.sf})`)}
  if(m.skl&&m.skl.length)info.push('Skill: '+m.skl.map(x=>SKL[x][2]+' '+SKL[x][0].replace(/^(Kursus|Les|Kelas|Bootcamp) /,'')).join(', '));
  const html=`<div class="info">${info.map(esc).join('<br>')}</div>`+(m.alive?bars(m)+kBar(m):'')+(m.hist&&m.hist.length?`<div class="info" style="text-align:left;margin-top:8px"><b>🎓 Riwayat pendidikan</b><br>${m.hist.map(esc).join('<br>')}</div>`:'');
@@ -715,11 +720,11 @@ function memMenu(m){
  }
  // kerja
  if(canWork(m)){
-  if(!m.job&&!m.wk)c.push({t:'Cari kerja',s:'3 rekomendasi + pekerjaan lain',noRes:1,f:()=>{jobList(m);return null}});
+  if(!m.job)c.push({t:'Cari kerja',s:m.wk?'Kalau keterima, otomatis keluar dari usaha':'3 rekomendasi + pekerjaan lain',noRes:1,f:()=>{jobList(m);return null}});
   if(m.job&&JOB[m.job.id].pol&&m.job.lv<5)c.push({t:['','Nyaleg DPRD','Nyaleg DPR','Lobi jadi menteri','Nyapres'][m.job.lv],s:['','Kampanye Rp200 jt','Kampanye Rp1 M','Butuh koneksi','Kampanye Rp5 M'][m.job.lv],x:(m.polY&&y-m.polY<5&&`Tunggu pemilu ${m.polY+5}`),noRes:1,f:()=>{pemilu(m);return null}});
   if(m.job&&JOB[m.job.id].pol&&m.job.lv<4){const pp=Math.min(.06,(.004+(m.s.l+m.s.s)/12000+Math.max(0,m.karma)/8000)*m.job.lv);c.push({t:'🎲 Nekat nyapres langsung',s:'Kampanye Rp5 M, hoki-hokian',pc:pct(pp),x:(S.money<5000*JT&&'Duit kurang Rp5 M')||(m.polY&&y-m.polY<5&&`Tunggu pemilu ${m.polY+5}`),f:()=>{S.money-=5000*JT;m.polY=y;if(rnd()<pp){m.job.lv=5;m.presY=0;sfx('good');return `KEAJAIBAN POLITIK! ${m.first} langsung menang pilpres dan jadi Presiden RI!`}B(m,-20);sfx('bad');return `${m.first} kalah telak. Rp5 M lenyap, jadi bahan meme.`}})}
   if(!m.job&&!m.wk)c.push({t:'Gabung partai politik',s:'Mulai karier politik dari kader',x:m.edu.lv<3&&'Minimal lulus SMA',f:()=>{m.job={id:'politik',lv:1,p:60,y:0};m.wk=null;return `${m.first} resmi jadi kader partai. Langkah pertama menuju istana!`}});
-  if(!m.job&&!m.wk&&S.lots.some(l=>l.t==='b'&&l.own))c.push({t:'Jaga usaha keluarga',s:'Nggak digaji, tapi usaha lebih cuan',noRes:1,f:()=>{const ls=S.lots.filter(l=>l.t==='b'&&l.own);modal({t:'Jaga usaha mana?',p:[m],c:ls.map(l=>{const sl=[1,2,3,4,6][l.lv-1],w=S.mem.filter(x=>x.wk===l.id&&x.alive&&!x.out).length;return {t:lotName(l),s:`${w}/${sl} orang`,x:w>=sl&&'Penuh',f:()=>{m.job=null;m.wk=l.id;return `${m.first} sekarang jaga ${lotName(l)}.`}}}).concat([{t:'Batal',alt:1}])});return null}});
+  if(!m.job&&!m.wk&&S.lots.some(l=>l.t==='b'&&l.own))c.push({t:'Jaga usaha keluarga',s:'Nggak digaji, tapi usaha lebih cuan',noRes:1,f:()=>{const ls=S.lots.filter(l=>l.t==='b'&&l.own);modal({t:'Jaga usaha mana?',p:[m],c:ls.map(l=>{const sl=[1,2,3,4,6][l.lv-1],w=S.mem.filter(x=>x.wk===l.id&&x.alive&&!x.out).length;return {t:lotName(l),s:`${w}/${sl} orang`,x:w>=sl&&'Penuh',f:()=>{m.job=null;m.wk=l.id,m.wkL=1,m.wkY=0;return `${m.first} sekarang jaga ${lotName(l)}.`}}}).concat([{t:'Batal',alt:1}])});return null}});
   if(m.job&&!JOB[m.job.id].pol){const k=m.job.k==null?40:m.job.k,rs=m.job.rs||0;const pg=Math.max(.03,Math.min(.85,.12+(k-30)/150+((m.job.p||60)-50)/200-rs*1.5+(m.skl||[]).includes('bicara')*.08));
    c.push({t:'💸 Minta naik gaji',s:'Sekali setahun. Ditolak = kinerja turun',pc:pct(pg),x:once('gaji')&&'Udah tahun ini',f:()=>{mark('gaji');if(rnd()<pg){const n=R(5,15);m.job.rs=rs+n/100;B(m,10);sfx('good');return `Bos setuju! Gaji ${m.first} naik ${n}%. Sekarang ${rp(salary(m))}/thn.`}m.job.p=cl(m.job.p-8);B(m,-6);sfx('bad');return pick([`Bos: "Kerja dulu yang bener, baru minta naik."`,`Bos: "Perusahaan lagi efisiensi." Padahal baru beli mobil baru.`,`Ditolak. Suasana kantor jadi canggung.`])}})}
   if(m.job)c.push({t:'Resign',alt:1,f:()=>{const t=jobTitle(m);m.job=null;m.s.b=cl(m.s.b+3);return `${m.first} resign dari ${t}.`}});
@@ -837,9 +842,9 @@ function adv(sec){
  const t0=S.t;S.t+=sec*365/YS;
  const y0=Math.floor(t0/365),y1=Math.floor(S.t/365);
  for(let y=y0;y<=y1;y++){const yy=2025+y,base=y*365,lt=base+lebDoy(yy),rt=lt-30,ag=base+228;
-  if(t0<rt&&S.t>=rt&&rnd()<.7)seasonal('ramadhan');if(t0<lt&&S.t>=lt)seasonal('lebaran');if(t0<ag&&S.t>=ag&&rnd()<.5)seasonal('agustus')}
- if(y1>y0)newYear();
- evT-=sec;if(evT<=0){evT=R(5,10);if(!busy())randomEvent()}
+  evMode=1;try{if(t0<rt&&S.t>=rt&&rnd()<.7)seasonal('ramadhan');if(t0<lt&&S.t>=lt)seasonal('lebaran');if(t0<ag&&S.t>=ag&&rnd()<.5)seasonal('agustus')}finally{evMode=0}}
+ evMode=1;try{if(y1>y0)newYear()}finally{evMode=0}
+ evT-=sec;if(evT<=0){evT=R(5,10);if(!busy()&&view==='tree'&&!DQ.length)randomEvent()}
  renderHud();lastSec+=sec;if(lastSec>=1&&view==='tree'){if(!window.__drag){lastSec=0;drawTree()}}else if(lastSec>=1){lastSec=0;drawCity()}
 }
 function die(m,cause){if(!m.alive)return;m.alive=false;m.dd=S.t;m.dc=cause;m.job=null;m.wk=null;
@@ -868,6 +873,7 @@ function newYear(){
      if(s0==='SD'){E.st='SMP';E.yr=1;histPush(m,SCHN.SMP(E.sch||'negeri'))}else if(s0==='SMP'){E.st='SMA';E.yr=1;histPush(m,SCHN.SMA(E.sch||'negeri'))}
      else if(s0==='SMA'){logS(`🎓 ${m.first} lulus SMA.`);if(prompts.length<4)prompts.push(()=>lulusSMA(m));else E.lv=3}
      else{logS(`🎓 ${m.first} wisuda ${s0} ${s0==='S1'?E.jur:s0==='S2'?E.jur2||'':E.jur3||''}! ${s0==='S3'?'Sekarang bergelar Doktor.':''}`,'good');m.s.b=cl(m.s.b+12)}}}}
+  if(m.wk){const l=wkLot(m);if(l&&l.own){m.wkY=(m.wkY||0)+1;const mx=Math.min(5,l.lv+1);if((m.wkL||1)<mx&&m.wkY>=2&&rnd()<.3){m.wkL=(m.wkL||1)+1;m.wkY=0;B(m,6);logS(`⬆️ ${m.first} naik jadi ${WKT[m.wkL-1]} di ${lotName(l)}.`,'good')}}}
   // job
   if(m.job){const j=JOB[m.job.id];m.job.y++;m.wy=(m.wy||0)+1;m.job.p=cl(m.job.p+R(-8,6));
    if(m.job.k==null)m.job.k=Math.min(100,KTH[m.job.lv-1]+R(5,15));const ft=jobFit(m,j);m.job.k=Math.min(100,m.job.k+R(2,4)+(m.s.s>=100?1:0)+(ft&&ft!=='Beda bidang'?1:0)+(m.job.p>70?1:0));
@@ -1136,7 +1142,7 @@ setInterval(()=>{if(S)save()},5000);
 $('#bSpd').onclick=()=>{if(!S)return;S.spd=(S.spd+1)%4;renderHud();toast(S.spd?'Kecepatan '+['','1x','2x','4x'][S.spd]:'Waktu dihentikan')};
 $('#bSet').onclick=()=>S&&setMenu();$('#bProf').onclick=()=>S&&famMenu();$('#bStory').onclick=()=>S&&storyMenu();$('#bGoal').onclick=()=>S&&goalMenu();
 $('#bName').onclick=()=>S&&rename();$('#bAdd').onclick=()=>S&&famMenu();
-$('#tTree').onclick=()=>{view='tree';$('#app').classList.remove('cv');$('#tree').style.display='';$('#city').style.display='none';$('#tTree').classList.add('on');$('#tCity').classList.remove('on');$('.zoom').style.display='';renderAll()};
+$('#tTree').onclick=()=>{view='tree';setTimeout(()=>{DQ.splice(0).forEach(x=>modal(x))},50);$('#app').classList.remove('cv');$('#tree').style.display='';$('#city').style.display='none';$('#tTree').classList.add('on');$('#tCity').classList.remove('on');$('.zoom').style.display='';renderAll()};
 $('#tCity').onclick=()=>{view='city';$('#app').classList.add('cv');$('#tree').style.display='none';$('#city').style.display='block';$('#tCity').classList.add('on');$('#tTree').classList.remove('on');$('.zoom').style.display='none';renderAll()};
 $('#zr').oninput=e=>{const el=$('#tree');const ns=e.target.value/100;const mx=el.clientWidth/2,my=el.clientHeight/2;Z.x=mx-(mx-Z.x)*ns/Z.s;Z.y=my-(my-Z.y)*ns/Z.s;Z.s=ns;applyZ()};
 $('#zLoc').onclick=()=>centerTree();
