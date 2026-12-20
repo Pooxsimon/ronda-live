@@ -349,20 +349,23 @@ function auInit(){if(AU.ctx)return true;try{const C=window.AudioContext||window.
  return true}catch(e){return false}}
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function tone(f,t,d,type,vol,dest,at){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(at||.015));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05);return o}
-const CH=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];
-const MEL=[72,74,76,79,81,84];
+const CH=[[60,64,67],[55,59,62],[57,60,64],[53,57,60]];
+const MELS=[[76,0,79,76,74,0,72,74],[74,0,74,76,79,0,76,0],[72,0,76,0,79,81,79,76],[77,76,74,0,72,0,74,0],[79,0,81,79,76,0,74,76],[74,76,79,0,81,0,79,0],[76,0,72,76,79,0,84,0],[81,79,77,76,74,0,72,0]];
+function hat(t,v,f){const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain(),hp=AU.ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=f||7000;s.buffer=AU.noise;g.gain.value=v;s.connect(hp);hp.connect(g);g.connect(AU.mus);s.start(t)}
+function kick(t){const k=AU.ctx.createOscillator(),kg=AU.ctx.createGain();k.frequency.setValueAtTime(150,t);k.frequency.exponentialRampToValueAtTime(45,t+.12);kg.gain.setValueAtTime(.32,t);kg.gain.exponentialRampToValueAtTime(.001,t+.2);k.connect(kg);kg.connect(AU.mus);k.start(t);k.stop(t+.22)}
 function musStep(t){
- const st=AU.step%32,bar=Math.floor(st/8),b=st%8,ch=CH[bar];
- if(b===0)ch.forEach((n,i)=>tone(mf(n),t+i*.012,2.6,'triangle',.035,AU.mus,.25));
- if(b===0||b===4){tone(mf(ch[0]-12),t,.55,'sine',.16,AU.mus);const k=AU.ctx.createOscillator(),kg=AU.ctx.createGain();k.frequency.setValueAtTime(110,t);k.frequency.exponentialRampToValueAtTime(42,t+.18);kg.gain.setValueAtTime(.22,t);kg.gain.exponentialRampToValueAtTime(.001,t+.22);k.connect(kg);kg.connect(AU.mus);k.start(t);k.stop(t+.25)}
- if(b===6)tone(mf(ch[2]-12),t,.4,'sine',.1,AU.mus);
- if(b%2===1){const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain(),hp=AU.ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=6000;s.buffer=AU.noise;g.gain.value=.05;s.connect(hp);hp.connect(g);g.connect(AU.mus);s.start(t)}
- if(b===4&&bar%2===1){const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain(),bp=AU.ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;s.buffer=AU.noise;g.gain.value=.12;s.connect(bp);bp.connect(g);g.connect(AU.mus);s.start(t)}
- if(Math.random()<.38)tone(mf(pick(MEL)),t,.5,'sine',.05,AU.mus,.01);
+ const st=AU.step%64,bar=Math.floor(st/8)%4,b=st%8,ch=CH[bar],sec=Math.floor(AU.step/64)%4;
+ if(b===0||b===4)kick(t);if(sec>=1&&b===7)kick(t);
+ if(b===2||b===6){hat(t,.16,1500);tone(220,t,.08,'triangle',.05,AU.mus)}
+ hat(t,b%2?.06:.035);
+ const bn=ch[0]-24;tone(mf(b%2?bn+12:bn),t,.2,'triangle',.2,AU.mus,.005);
+ if(b===1||b===3||b===5||b===7)ch.forEach(n=>tone(mf(n),t,.14,'square',.018,AU.mus,.005));
+ if(sec!==0){const mel=MELS[(Math.floor(st/8)+(sec===3?4:0))%8];const n=mel[b];if(n)tone(mf(n),t,.22,'square',.04,AU.mus,.005)}
+ if(sec===3&&st===63){hat(t,.2,900)}
  AU.step++;
 }
 function musicStart(){if(!auInit()||AU.timer)return;if(AU.ctx.state==='suspended')AU.ctx.resume();AU.next=AU.ctx.currentTime+.1;
- AU.timer=setInterval(()=>{while(AU.next<AU.ctx.currentTime+.25){musStep(AU.next);AU.next+=60/84/2}},60)}
+ AU.timer=setInterval(()=>{while(AU.next<AU.ctx.currentTime+.25){musStep(AU.next);AU.next+=60/118/2}},60)}
 function sfx(k){if(G.sfx===false||!AU.ctx||AU.ctx.state!=='running')return;const t=AU.ctx.currentTime,d=AU.sfx;
  if(k==='tap')tone(900,t,.05,'sine',.12,d);
  else if(k==='age'){tone(mf(72),t,.14,'triangle',.25,d);tone(mf(79),t+.08,.22,'triangle',.25,d)}
@@ -409,7 +412,7 @@ function yearly(m){ // net per year, rupiah
  if(m.ln)return m.ln.g*JT*.55;
  const a=age(m),mx=cityMx();let v=0;
  if(a<6)v-=6*JT;
- else if(m.edu.st&&['SD','SMP','SMA'].includes(m.edu.st))v-=(5+SCH[m.edu.sch||'negeri'].c)*JT;
+ else if(m.edu.st&&['SD','SMP','SMA'].includes(m.edu.st))v-=(3+((SCH_COST[m.edu.st]||SCH_COST.SD)[m.edu.sch||'negeri']||3))*JT;
  else if(m.edu.st)v-=(m.edu.cost||0);
  else v-=(a>=60?14:18)*JT*mx;
  if(m.job&&!m.edu.st){const g=salary(m);v+=g-pph(g)}
@@ -443,7 +446,7 @@ function peek(m){let o=document.getElementById('pkO');if(!o){o=document.createEl
  o.innerHTML=`<div class="box" style="background:var(--blu,#2f80ed);border-radius:26px;padding:14px;width:min(360px,92vw)"><div style="color:#fff;font:900 20px Fredoka,Nunito;text-align:center;margin-bottom:8px">${esc(m.first+' '+(m.last||''))}</div><div style="background:#eaf3ff;border-radius:18px;padding:12px"><div style="display:flex;justify-content:center"><span class="ph" style="width:80px;height:80px;border-radius:50%;overflow:hidden;background:#fff;display:block">${fc(m,80)}</span></div><div class="info">${lines.map(esc).join('<br>')}</div>${bar}<div class="ch"><button class="pkx">Tutup</button></div></div></div>`;
  o.classList.add('show');o.style.display='flex'}
 const _pkHide=()=>{const o=document.getElementById('pkO');if(o){o.classList.remove('show');o.style.display='none'}};
-function modal(m){if(evMode&&typeof view!=='undefined'&&view!=='tree'){if(DQ.length<6)DQ.push(m);return}Q.push(m);if(!cur)nextModal()}
+function modal(m){if(evMode&&typeof view!=='undefined'&&view!=='tree'){if(DQ.length<10)DQ.push(m);return}Q.push(m);if(!cur)nextModal()}
 function busy(){return !!cur||Q.length>0}
 function ppl(list){return list&&list.length?`<div class="pp">${list.filter(Boolean).map(m=>`<div class="pk" data-a="${act(()=>peek(m))}"><span class="ph ${m.g==='P'?'f':''}"><span>${fc(m,50)}</span></span>${esc(m.first)}</div>`).join('')}</div>`:''}
 function nextModal(){cur=Q.shift()||null;const o=$('#mo');if(!cur){o.classList.remove('show');renderAll();save();return}
@@ -586,13 +589,13 @@ function jobChance(m,j,lv){const a=age(m);
  let p=[.75,.33,.13,.045,.012][lv-1];
  let f=.6+(m.s.s-50)/150+(m.s.l-50)/400+Math.min(.3,(m.wy||0)*.03);
  if(j.h&&m.s.h<j.h)f-=.25;if(j.l&&m.s.l<j.l)f-=.3;if(j.s&&m.s.s<j.s)f-=.3;
- const fit=jobFit(m,j);if(fit==='Punya skill yang cocok')f+=.25;
+ const fit=jobFit(m,j);if(fit==='Punya skill yang cocok')f+=.25;f+=orgBonus(m,j.id)*.06;
  let mul=1;if(fit==='Beda bidang')mul=.3;if(j.e<=2&&m.edu.lv>=4)mul*=.85;
  if(!(m.wy>0)&&lv>1)mul*=.5;if(m.job&&m.job.id===j.id&&lv<=m.job.lv)return [0,'Udah di posisi ini'];
  p*=Math.max(.2,f)*mul*Math.max(.4,1-j.b/1500);
  return [Math.max(.01,Math.min(.95,p)),fit]}
 function pct(p){return p<=0?0:p<.1?Math.round(p*1000)/10:Math.round(p*100)}
-function startJob(m,j,lv){const fit=jobFit(m,j);m.job={id:j.id,lv,p:60,y:0,k:Math.max(KTH[lv-1],R(5,15)+(fit==='Sesuai jurusan'||fit==='Sesuai bidang'?12:0)+(fit==='Punya skill yang cocok'?10:0))};m.wk=null}
+function startJob(m,j,lv){const fit=jobFit(m,j);m.job={id:j.id,lv,p:60,y:0,k:Math.max(KTH[lv-1],R(5,15)+(fit==='Sesuai jurusan'||fit==='Sesuai bidang'?12:0)+(fit==='Punya skill yang cocok'?10:0)+Math.min(15,orgBonus(m,j.id)*5))};m.wk=null}
 function recPool(m){return J.filter(j=>!j.sec&&!j.pol&&jobChance(m,j,1)[0]>0)}
 function recommend(m){const pool=recPool(m).filter(j=>!(m.job&&m.job.id===j.id));const sc=j=>{const [p]=jobChance(m,j,1);return p*(1+j.b/250)};
  const good=j=>{const f=jobChance(m,j,1)[1];return f&&f!=='Beda bidang'};const old=m.recOld||[];
@@ -796,7 +799,8 @@ function memMenu(m){
  const a=age(m),c=[];const sp=spOf(m);
  const info=[`${a} tahun · ${status(m)}`];
  if(m.alive&&!m.out){if(m.job&&JOB[m.job.id].sec)info.push(`🕶️ Sebenarnya: ${jobTitle(m,true)} ${JOB[m.job.id].n.toLowerCase()} · Kecurigaan keluarga ${cl(m.sus||0)}%`);
-  info.push(`Pendidikan: ${eduStr(m)}${m.job?' · Gaji '+rp(salary(m))+'/thn':''}${m.wk?' · Hasil usaha '+rp(bizShare(m))+'/thn':''}`);
+  if((m.org||[]).length)info.push('Organisasi: '+orgStr(m));if(orgTags(m).length)info.push('Skill organisasi: '+orgTags(m).map(t=>TAGN[t]).join(', ')+' (+5 kemampuan di kerjaan yang cocok)');
+ info.push(`Pendidikan: ${eduStr(m)}${m.job?' · Gaji '+rp(salary(m))+'/thn':''}${m.wk?' · Hasil usaha '+rp(bizShare(m))+'/thn':''}`);
   if(sp&&sp.alive&&!sp.out)info.push(`${m.g==='L'?'Istri':'Suami'}: ${sp.first}`);else if(m.pacar)info.push(`Pacar: ${m.pacar.first}, ${m.pacar.job}${candGaji(m.pacar)?' '+rp(m.pacar.gaji)+'/thn':''} (${m.pacar.sf})`)}
  if(m.skl&&m.skl.length)info.push('Skill: '+m.skl.map(x=>SKL[x][2]+' '+SKL[x][0].replace(/^(Kursus|Les|Kelas|Bootcamp) /,'')).join(', '));
  const html=`<div class="info">${info.map(esc).join('<br>')}</div>`+(m.alive?bars(m)+kBar(m):'')+(m.hist&&m.hist.length?`<div class="info" style="text-align:left;margin-top:8px"><b>🎓 Riwayat pendidikan</b><br>${m.hist.map(esc).join('<br>')}</div>`:'');
@@ -827,6 +831,8 @@ function memMenu(m){
   if(m.job&&JOB[m.job.id].pol&&m.job.lv<4){const pp=Math.min(.06,(.004+(m.s.l+m.s.s)/12000+Math.max(0,m.karma)/8000)*m.job.lv);c.push({t:'🎲 Nekat nyapres langsung',s:'Kampanye Rp5 M, hoki-hokian',pc:pct(pp),x:(S.money<5000*JT&&'Duit kurang Rp5 M')||(m.polY&&y-m.polY<5&&`Tunggu pemilu ${m.polY+5}`),f:()=>{S.money-=5000*JT;m.polY=y;if(rnd()<pp){m.job.lv=5;m.presY=0;sfx('good');return `KEAJAIBAN POLITIK! ${m.first} langsung menang pilpres dan jadi Presiden RI!`}B(m,-20);sfx('bad');return `${m.first} kalah telak. Rp5 M lenyap, jadi bahan meme.`}})}
   if(!m.job&&!m.wk)c.push({t:'Gabung partai politik',s:'Mulai karier politik dari kader',x:m.edu.lv<3&&'Minimal lulus SMA',f:()=>{m.job={id:'politik',lv:1,p:60,y:0};m.wk=null;return `${m.first} resmi jadi kader partai. Langkah pertama menuju istana!`}});
   if(!m.job&&!m.wk&&S.lots.some(l=>l.t==='b'&&l.own))c.push({t:'Jaga usaha keluarga',s:'Nggak digaji, tapi usaha lebih cuan',noRes:1,f:()=>{const ls=S.lots.filter(l=>l.t==='b'&&l.own);modal({t:'Jaga usaha mana?',p:[m],c:ls.map(l=>{const sl=[1,2,3,4,6][l.lv-1],w=S.mem.filter(x=>x.wk===l.id&&x.alive&&!x.out).length;return {t:lotName(l),s:`${w}/${sl} orang`,x:w>=sl&&'Penuh',f:()=>{m.job=null;m.wk=l.id,m.wkL=1,m.wkY=0;return `${m.first} sekarang jaga ${lotName(l)}.`}}}).concat([{t:'Batal',alt:1}])});return null}});
+  if(m.job&&!JOB[m.job.id].pol&&m.job.lv<5){const k=m.job.k==null?40:m.job.k,nd=KTH[m.job.lv],pn=Math.max(.15,Math.min(.9,.45+(m.job.p-50)/150+(m.s.s-100)/400+orgBonus(m,m.job.id)*.05));
+   c.push({t:`🚀 Minta naik jadi ${JOB[m.job.id].r[m.job.lv]}`,s:k>=nd?'Kemampuan udah cukup':`Kemampuan ${k}/${nd}`,pc:k>=nd?pct(pn):0,x:(k<nd&&`Kemampuan kurang (${k}/${nd})`)||(once('naik')&&'Udah nyoba tahun ini'),f:()=>{mark('naik');if(rnd()<pn){m.job.lv++;m.job.y=0;B(m,10);sfx('good');return `Disetujui! ${m.first} sekarang ${jobTitle(m,true)}. Gaji ${rp(salary(m))}/thn.`}m.job.p=cl(m.job.p-5);B(m,-5);return 'Ditolak. "Belum waktunya," kata atasan.'}})}
   if(m.job&&!JOB[m.job.id].pol){const k=m.job.k==null?40:m.job.k,rs=m.job.rs||0;const pg=Math.max(.03,Math.min(.85,.12+(k-30)/150+((m.job.p||60)-50)/200-rs*1.5+(m.skl||[]).includes('bicara')*.08));
    c.push({t:'💸 Minta naik gaji',s:'Sekali setahun. Ditolak = kinerja turun',pc:pct(pg),x:once('gaji')&&'Udah tahun ini',f:()=>{mark('gaji');if(rnd()<pg){const n=R(5,15);m.job.rs=rs+n/100;B(m,10);sfx('good');return `Bos setuju! Gaji ${m.first} naik ${n}%. Sekarang ${rp(salary(m))}/thn.`}m.job.p=cl(m.job.p-8);B(m,-6);sfx('bad');return pick([`Bos: "Kerja dulu yang bener, baru minta naik."`,`Bos: "Perusahaan lagi efisiensi." Padahal baru beli mobil baru.`,`Ditolak. Suasana kantor jadi canggung.`])}})}
   if(m.job)c.push({t:'Resign',alt:1,f:()=>{const t=jobTitle(m);m.job=null;m.s.b=cl(m.s.b+3);return `${m.first} resign dari ${t}.`}});
@@ -959,6 +965,7 @@ function die(m,cause){if(!m.alive)return;m.alive=false;m.dd=S.t;m.dc=cause;m.job
  else if(!m.asal&&age(m)>=55&&kidsOf(m).filter(k=>k.alive&&!k.out&&age(k)>=18).length>=2&&(S.tab>20*JT||S.lots.some(l=>l.own)))S.warisQ=m.id;
  if(!famAll().length){modal({t:'Trah berakhir',b:`Nggak ada lagi anggota keluarga ${S.name} yang hidup. Silsilah ${gens()} generasi tamat.`,c:[{t:'Mulai keluarga baru',f:()=>{S=null;startForm();return null},noRes:1}]})}
 }
+const schQ=[];
 function newYear(){
  const prompts=[];
  for(const m of S.mem){if(!m.alive||m.out)continue;const a=age(m);if(m.pacar)m.pacar.age++;
@@ -968,20 +975,22 @@ function newYear(){
    if(rnd()<.03){const tw=mkMem({g:pick(['L','P']),sk:kid.look.sk,par:kid.par});tw.isNew=true;S.mem.push(tw);logS(`Kembar! ${tw.first} juga lahir.`,'good')}}
   // school
   const E=m.edu;
-  if(!E.st&&a===6&&E.lv===0){E.st='SD';E.yr=1;E.sch=E.sch||(S.money>500*JT?'swasta':'negeri');histPush(m,SCHN.SD(E.sch))}
-  else if(E.st){E.n=cl(E.n+(m.s.s-58)/10+R(-5,4)+(SCH[E.sch||'negeri']||{b:0}).b);if(E.ln)m.s.s=clS(m.s.s+1);if(E.sch==='inter'&&rnd()<.5)m.s.s=clS(m.s.s+1);
+  if(!E.st&&a>=6&&a<=8&&E.lv===0&&!E.drop&&E.wait!==year()){E.wait=year();schQ.push(()=>pilihSekolah(m,'SD'))}
+  else if(E.st){E.n=cl(E.n+(m.s.s-58)/10+R(-5,4)+(SCH[E.sch||'negeri']||{b:0}).b);if(E.ln)m.s.s=clS(m.s.s+1);if(E.sch==='inter'){m.s.s=clS(m.s.s+1+(rnd()<.5?1:0))}else if(E.sch==='swasta'&&rnd()<.4)m.s.s=clS(m.s.s+1);
+   if((E.st==='SMP'||E.st==='SMA')&&E.yr===1)schQ.push(()=>pemiluOsis(m));if((E.st==='SMP'||E.st==='SMA')&&E.yr===2)schQ.push(()=>pemiluEskul(m));
    E.yr++;const d=DUR[E.st]+(E.st==='S1'&&E.jur==='Kedokteran'?2:0)+(E.st==='S2'&&E.nl?1:0);
    if(E.yr>d){const s0=E.st;
     if(['S1','S2','S3'].includes(s0)&&E.n<50&&(E.ext||0)<2){E.ext=(E.ext||0)+1;E.yr=d;logS(`${m.first} belum lulus, ${s0==='S1'?'skripsi':s0==='S2'?'tesis':'disertasi'}-nya molor.`,'bad')}
     else{E.ext=0;E.st=null;E.nl=0;E.lv=Math.max(E.lv,EDU.indexOf(s0));if(s0==='S1'&&E.s1s&&!E.s1s.includes(E.jur))E.s1s.push(E.jur);
-     if(s0==='SD'){E.st='SMP';E.yr=1;histPush(m,SCHN.SMP(E.sch||'negeri'))}else if(s0==='SMP'){E.st='SMA';E.yr=1;histPush(m,SCHN.SMA(E.sch||'negeri'))}
+     if(s0==='SD'){E.wait=year();schQ.push(()=>pilihSekolah(m,'SMP'))}else if(s0==='SMP'){E.wait=year();schQ.push(()=>pilihSekolah(m,'SMA'))}
      else if(s0==='SMA'){logS(`🎓 ${m.first} lulus SMA.`);if(prompts.length<4)prompts.push(()=>lulusSMA(m));else E.lv=3}
      else{logS(`🎓 ${m.first} wisuda ${s0} ${s0==='S1'?E.jur:s0==='S2'?E.jur2||'':E.jur3||''}! ${s0==='S3'?'Sekarang bergelar Doktor.':''}`,'good');m.s.b=cl(m.s.b+12)}}}}
+  if(!E.st&&!E.drop&&(E.lv===1||E.lv===2)&&a<=18&&E.wait!==year()){E.wait=year();schQ.push(()=>pilihSekolah(m,E.lv===1?'SMP':'SMA'))}
   if(m.wk){const l=wkLot(m);if(l&&l.own){m.wkY=(m.wkY||0)+1;const mx=Math.min(5,l.lv+1);if((m.wkL||1)<mx&&m.wkY>=2&&rnd()<.3){m.wkL=(m.wkL||1)+1;m.wkY=0;B(m,6);logS(`⬆️ ${m.first} naik jadi ${WKT[m.wkL-1]} di ${lotName(l)}.`,'good')}}}
   // job
   if(m.job){const j=JOB[m.job.id];m.job.y++;m.wy=(m.wy||0)+1;m.job.p=cl(m.job.p+R(-8,6));
    if(m.job.k==null)m.job.k=Math.min(100,KTH[m.job.lv-1]+R(5,15));const ft=jobFit(m,j);m.job.k=Math.min(100,m.job.k+R(2,4)+(m.s.s>=100?1:0)+(ft&&ft!=='Beda bidang'?1:0)+(m.job.p>70?1:0));
-   if(!j.pol&&m.job.lv<5&&m.job.k>=KTH[m.job.lv]&&m.job.p>60&&m.job.y>=2&&rnd()<.35){m.job.lv++;m.job.y=0;m.s.b=cl(m.s.b+8);logS(`⬆️ ${m.first} naik jabatan jadi ${jobTitle(m,true)}.`,'good')}
+   if(!j.pol&&m.job.lv<5&&m.job.k>=KTH[m.job.lv]&&m.job.y>=1&&rnd()<Math.max(.3,.55+(m.job.p-50)/200)){m.job.lv++;m.job.y=0;m.s.b=cl(m.s.b+8);logS(`⬆️ ${m.first} naik jabatan jadi ${jobTitle(m,true)}.`,'good')}
    else if(!j.pol&&!j.sec&&m.job.p<15&&rnd()<.5){logS(`${m.first} dipecat dari ${j.n}.`,'bad');m.job=null;m.s.b=cl(m.s.b-15)}
    if(m.job&&j.id==='kreator')m.fol=(m.fol||0)+Math.round((m.fol||100)*R(0,60)/100+R(50,500)*(m.s.l/50));
    if(m.job&&j.pol&&m.job.lv===5){m.presY=(m.presY||0)+1;if(m.presY>=10){logS(`${m.first} selesai dua periode jadi presiden. Jadi mantan presiden yang dihormati.`,'good');retire(m)}}
@@ -1016,7 +1025,7 @@ function newYear(){
  if(S.warisO){const d=M(S.warisO);S.warisO=null;if(d)prompts.push(()=>warisOrtu(d))}
  if(S.warisQ){const d=M(S.warisQ);S.warisQ=null;if(d)prompts.push(()=>warisan(d))}
  checkGoals();treeDirty=true;calcIps();
- prompts.slice(0,5).forEach(f=>f());
+ prompts.slice(0,5).forEach(f=>f());schQ.splice(0).forEach(f=>f());
  save();
 }
 function leaveSpouse(m,why){const sp=spOf(m);if(sp&&sp.alive&&!(sp.par&&sp.par.length)){sp.out=true;sp.hide=1;sp.outWhy=why;sp.sp=null;m.sp=null;return sp}return null}
@@ -1087,6 +1096,7 @@ const B=(m,v)=>{m.s.b=cl(m.s.b+v)};
 function divorce(m,why){const sp=spOf(m);if(!sp)return '';sp.out=true;sp.hide=1;sp.sp=null;sp.outWhy=why||'Cerai';m.sp=null;treeDirty=true;B(m,-20);const l=Math.max(0,S.money*(.25+rnd()*.2));S.money-=l;return `${m.first} resmi cerai sama ${sp.first}. Harta gono-gini ${rp(l)} melayang.`}
 const nikah=m=>{const sp=spOf(m);return sp&&sp.alive&&!sp.out&&!sp.hide&&!sp.me&&!(sp.par&&sp.par.length)};
 const EV=[
+ {rep:1,w:15,f:()=>anyOf(m=>GC.j(m)&&!m.jail&&!m.ln&&!m.edu.st),g:m=>kenalanEv(m)},
  {id:'rt_kuasa',w:1,f:()=>anyOf(m=>{const sp=spOf(m);return nikah(m)&&(['matre','ribet'].includes(sp.sf)||sp.s.s>=75||rnd()<.3)}),g:m=>{const sp=spOf(m);return {t:'Rumah tangga',p:[m,sp],b:`${sp.first}: "Mulai sekarang, semua duit keluarga aku yang pegang ya. Biar teratur."`,c:[
   ['Serahin semua',()=>{B(sp,15);if(sp.sf==='matre'||rnd()<.3){const v=Math.round(Math.max(0,S.money)*(.1+rnd()*.25));S.money-=v;return `Beberapa bulan kemudian, ${rp(v)} raib entah ke mana. ${sp.first}: "Buat kebutuhan rumah kok."`}S.money+=Math.round(Math.max(0,S.money)*.05);return `${sp.first} ternyata jago ngatur duit. Kas malah nambah.`}],
   ['Bagi dua, masing-masing pegang',()=>{B(sp,-3);return 'Kompromi. Aman untuk sementara.'}],
@@ -1122,7 +1132,7 @@ const EV=[
  {id:'pd_buku',w:.6,f:()=>anyOf(m=>age(m)>=10),g:m=>({t:'Lapak buku bekas',b:`${m.first} nemu lapak buku bekas murah di pinggir jalan.`,c:[['Borong 10 buku',()=>{S.money-=2e5;m.s.s=clS(m.s.s+4);return 'Kamar jadi kayak perpustakaan mini.'}],['Beli 1 komik',()=>{B(m,4);return 'Dibaca sampai habis malam itu juga.'}],['Lewat aja',()=>'Lewat.']]})},
  // ===== cinta =====
  {id:'ci_app',w:1.2,f:()=>anyOf(m=>age(m)>=18&&age(m)<=40&&!m.sp&&!m.pacar),g:m=>{const c=cand(m);return {t:'Aplikasi kencan',p:[m,c],b:`${m.first} match sama ${c.first} (${c.age} th, ${c.job}) di aplikasi kencan. Fotonya cakep banget.`,c:[['Ajak ketemuan',()=>{if(rnd()<.3){B(m,-8);return 'Pas ketemu... beda jauh sama fotonya. Catfish!'}m.pacar=c;B(m,10);return `Ketemuan lancar! ${m.first} jadian sama ${c.first}.`}],['Chat dulu sebulan',()=>rnd()<.5?(m.pacar=c,`Chat tiap malam, akhirnya jadian sama ${c.first}.`):`${c.first} tiba-tiba hilang. Di-ghosting.`],['Unmatch',()=>'Swipe kiri, lanjut hidup.']]}}},
- {id:'ci_lamar',w:2.2,f:()=>anyOf(m=>m.pacar&&age(m)>=20),g:m=>({t:'Serius nih?',p:[m,m.pacar],b:`${m.pacar.first} nanya ke ${m.first}: "Kita udah lama bareng. Kapan halalin aku?"`,c:[['Ayo nikah!',()=>{nikahan(m);return null}],['Tunggu setahun lagi',()=>{B(m,-2);return `${m.pacar.first} mau nunggu, tapi manyun.`}],['Belum siap nikah',()=>{if(rnd()<.5){const p=m.pacar;m.pacar=null;B(m,-12);return `${p.first} mutusin ${m.first}.`}return 'Hubungan jadi dingin.'}]]})},
+ {id:'ci_lamar',rep:1,w:2.2,f:()=>anyOf(m=>m.pacar&&age(m)>=20),g:m=>({t:'Serius nih?',p:[m,m.pacar],b:`${m.pacar.first} nanya ke ${m.first}: "Kita udah lama bareng. Kapan halalin aku?"`,c:[['Ayo nikah!',()=>{nikahan(m);return null}],['Tunggu setahun lagi',()=>{B(m,-2);return `${m.pacar.first} mau nunggu, tapi manyun.`}],['Belum siap nikah',()=>{if(rnd()<.5){const p=m.pacar;m.pacar=null;B(m,-12);return `${p.first} mutusin ${m.first}.`}return 'Hubungan jadi dingin.'}]]})},
  {id:'ci_mantan',w:.7,f:()=>anyOf(m=>age(m)>=20&&(m.sp||m.pacar)),g:m=>({t:'DM dari mantan',b:`Mantan ${m.first} tiba-tiba DM: "Hai, apa kabar? Kangen ngobrol."`,c:[['Bales sopan, terus jaga jarak',()=>{m.karma=cl(m.karma+2);return 'Aman.'}],['Bales panjang...',()=>{if(rnd()<.4){const s=spOf(m);if(s){B(s,-25);return `${s.first} baca chat-nya. Rumah tangga goyang.`}m.pacar=null;return 'Pacar baca chat-nya. Putus.'}return 'Cuma nostalgia, nggak ada apa-apa.'}],['Blokir',()=>'Blokir. Masa lalu biar di masa lalu.'],['Pamerin ke pasangan',()=>'Pasangan ketawa, terus ikut ngeblokir.']]})},
  {id:'ci_kantor',w:.7,f:()=>anyOf(m=>m.job&&age(m)<=40&&!m.sp&&!m.pacar),g:m=>{const c=cand(m);c.job='rekan sekantor';return {t:'Cinta lokasi',p:[m,c],b:`Rekan sekantor ${m.first}, ${c.first}, sering nawarin bareng makan siang.`,c:[['Ajak jalan',()=>{if(rnd()<c.ch+.1){m.pacar=c;return `${m.first} jadian sama ${c.first}. Satu kantor heboh.`}return 'Ternyata dia cuma ramah ke semua orang.'}],['Profesional aja',()=>'Hubungan kerja aman.'],['Kasih kode lewat kopi',()=>{if(rnd()<.5){m.pacar=c;return 'Kodenya nyampe! Jadian.'}return 'Kodenya nggak nyampe. Kopi diminum doang.'}]]}}},
  {id:'ci_mertua',w:1,f:()=>anyOf(m=>m.pacar),g:m=>{const c=m.pacar;const g=salary(m);return {t:'Ketemu calon mertua',p:[m,c],b:`Ayah ${c.first} nanya ke ${m.first}: "Kerja di mana? Gajinya berapa?"`,c:[['Jawab jujur',()=>{if(g>=80*JT||m.wk){m.ok=1;return 'Calon mertua manggut-manggut. Lampu hijau!'}if(c.fin==='kaya'){B(m,-10);return '"Hmm... nanti kita bicarakan lagi." Suasana dingin.'}m.ok=1;return '"Yang penting halal dan tanggung jawab." Lega!'}],['Lebih-lebihin dikit',()=>{m.karma=cl(m.karma-3);return rnd()<.3?(m.pacar=null,'Ketahuan bohong. Hubungan bubar.'):'Calon mertua percaya. Untuk sekarang.'}],['Alihin ke topik bola',()=>rnd()<.5?'Ternyata mertua fans bola juga. Akrab!':'Mertua nggak suka bola. Canggung.']]}}},
@@ -1334,6 +1344,104 @@ function gEff(m,o){const sp=spOf(m);const ks=kidsOf(m).filter(k=>k.alive&&!k.hid
  if(m.s.h<=0){die(m,'kecelakaan');return null}return extra}
 function gBuild(e,m){const [,t,ch]=e;return {t:pick(['Kejadian','Hari ini','Hmm...','Kabar','Kejutan']),p:[m].concat(spOf(m)&&/\{sp\}/.test(t)?[spOf(m)]:[]),b:gTxt(t,m),
  c:ch.map(([lb,o,r])=>{if(o.p!=null)return [gTxt(lb,m),()=>{const ok=rnd()<o.p;const ex=gEff(m,ok?o.y:o.n);if(ex===null)return null;return gTxt(ok?o.yt:o.nt,m)+ex},pct(o.p)];return [gTxt(lb,m),()=>{const ex=gEff(m,o);if(ex===null)return null;return gTxt(r,m)+ex}]})}}
+
+GEV.push(
+['a','Pak RT minta {n} jadi juri lomba masak ibu-ibu.',[['Nilai jujur',{k:4,b:-2},'Ada ibu-ibu yang ngambek kalah.'],['Kasih nilai sama semua',{b:3},'Semua senang, nggak ada juara.'],['Nilai yang paling enak buat dibawa pulang',{b:6,h:-1},'Kenyang banget.']]],
+['a','{n} salah kirim chat curhat ke grup kantor!',[['Hapus cepat-cepat',{p:.5,y:{},yt:'Selamat, belum ada yang baca.',n:{b:-8},nt:'Udah di-screenshot 3 orang.'}],['Pura-pura HP dibajak',{k:-2},'Ada yang percaya, ada yang nggak.'],['Akui aja sambil bercanda',{b:2},'Malah jadi bahan ketawa bareng.']]],
+['a','Ada tukang bakso langganan yang udah 3 hari nggak lewat.',[['Cari rumahnya',{k:6},'Ternyata dia sakit. {n} bawain buah.'],['Ganti tukang bakso lain',{},'Rasanya beda.']]],
+['a','{n} diajak ikut arisan RT.',[['Ikut',{p:.5,y:{$:6,b:6},yt:'Langsung narik arisan bulan pertama!',n:{$:-1,b:2},nt:'Narik paling terakhir. Tapi gosipnya seru.'}],['Tolak',{},'Dicap kurang gaul.']]],
+['a','Ada orang asing nanya jalan ke {n} pakai bahasa Inggris.',[['Jelasin pakai bahasa Inggris',{s:2,b:4},'Bule-nya bilang thank you very much.'],['Pakai bahasa isyarat',{b:2},'Bule-nya bingung tapi nyampe.'],['Kabur',{b:-2},'Malu sendiri.']]],
+['a','Kucing tetangga sering pup di halaman {n}.',[['Tegur tetangganya',{p:.5,y:{b:3},yt:'Tetangganya minta maaf.',n:{b:-4},nt:'"Namanya juga kucing!"'}],['Pasang botol air',{b:1},'Katanya ampuh. Nggak juga.'],['Pelihara aja kucingnya',{b:5,k:2},'Sekarang kucingnya tidur di sofa {n}.']]],
+['a','{n} ketiduran pas ibadah Jumat/Minggu.',[['Malu, pindah ke belakang',{b:-2},'Diledekin teman.'],['Pura-pura merem khusyuk',{k:-1},'Lolos.']]],
+['a','Sendal {n} hilang di masjid.',[['Ikhlasin, nyeker pulang',{k:3},'Pahala nambah, kaki kotor.'],['Pakai sendal lain',{k:-6},'Ketemu pemiliknya di jalan. Malu.'],['Beli sendal baru di depan masjid',{$:-.05},'Pedagang sendal tahu waktu.']]],
+['a','{n} ditantang teman makan mie setan level 10.',[['Terima',{h:-6,b:6},'Menang, tapi perut perang semalaman.'],['Level 3 aja',{b:2},'Aman.'],['Nonton aja',{},'Rekam teman yang nangis kepedesan.']]],
+['a','Ada penjual madu keliling nawarin "madu asli hutan".',[['Beli Rp500 rb',{p:.4,y:{h:3},yt:'Asli! Badan seger.',n:{$:-.5},nt:'Ternyata gula cair.'}],['Tes pakai korek dulu',{s:1},'Nggak nyala. Batal beli.']]],
+['a','{n} lihat ada lomba lari 10 km di kota.',[['Daftar',{p:.7,y:{h:6,b:8},yt:'Finish! Dapat medali.',n:{h:-8},nt:'Kram di km 6.'}],['Nonton sambil jajan',{b:2},'Ikut tepuk tangan.']]],
+['a','Teman lama tiba-tiba DM: "Bro/sis, lagi sibuk nggak?"',[['Balas ramah',{p:.5,y:{b:5},yt:'Ternyata ngajak reuni.',n:{$:-2},nt:'Ternyata mau pinjam duit. Dikasih Rp2 jt.'}],['Read aja',{},'Feeling udah nggak enak.']]],
+['a','Rumah {n} didatangi sales panci keliling.',[['Dengerin demo',{p:.4,y:{b:3},yt:'Dapat panci gratis karena dengerin.',n:{$:-3},nt:'Kebujuk beli seset panci Rp3 jt.'}],['Tutup pintu',{},'Sales lanjut ke rumah sebelah.']]],
+['a','{n} nemu foto lama zaman SMA.',[['Upload ke medsos',{b:5,l:-1},'Teman-teman ketawa lihat gaya rambut zaman dulu.'],['Simpan aja',{b:3},'Nostalgia sendirian.']]],
+['a','Ada wabah flu di lingkungan {n}.',[['Pakai masker & vitamin',{$:-.3,h:3},'Aman.'],['Cuek',{p:.5,y:{},yt:'Lolos.',n:{h:-10},nt:'Tumbang seminggu.'}]]],
+['a','{n} diajak nonton film horor di bioskop.',[['Nonton',{b:4},'Teriak paling kencang satu studio.'],['Ngaku takut',{b:-1},'Diledekin.'],['Ajak nonton komedi aja',{b:3},'Ketawa terus.']]],
+['a','Pas belanja online, barang {n} datang beda dari foto.',[['Komplain',{p:.6,y:{b:2},yt:'Uang balik.',n:{$:-.5,b:-3},nt:'Toko-nya kabur.'}],['Pakai aja',{b:-2},'Ya sudahlah.'],['Kasih review jujur bintang 1',{k:2},'Pembeli lain terselamatkan.']]],
+['a','{n} kepikiran buka channel YouTube.',[['Mulai serius',{p:.15,y:{$:20,b:10},yt:'Channel tembus 100 ribu subscriber!',n:{b:-3,$:-2},nt:'Subscribernya cuma keluarga.'}],['Nanti aja',{},'Ide tinggal ide.']]],
+['a','Hujan deras, ada atap rumah tetangga lansia yang bocor parah.',[['Bantu benerin',{h:-3,k:8},'Nenek tetangga doain {n} panjang umur.'],['Kirim tukang dan bayarin',{$:-2,k:8},'Atapnya beres.'],['Pura-pura nggak tahu',{k:-4},'Kepikiran semalaman.']]],
+['a','{n} lupa matiin kompor pas keluar rumah!',[['Balik lagi',{b:-2},'Untung belum kenapa-kenapa.'],['Telepon tetangga minta tolong',{p:.8,y:{k:1},yt:'Tetangga sigap matiin.',n:{$:-15,b:-10},nt:'Dapur sempat kebakaran kecil. Rugi Rp15 jt.'}]]],
+['a','Ada event donor darah di kantor kelurahan.',[['Donor',{k:6,h:-1},'Dapat kaos dan mie instan.'],['Nggak berani',{},'Takut jarum.']]],
+['a','Teman {n} ngajak bikin podcast.',[['Gas',{p:.25,y:{$:10,b:8},yt:'Podcast-nya rame, dapat sponsor!',n:{b:2},nt:'Pendengarnya 12 orang. Tapi seru.'}],['Nggak dulu',{},'Fokus kerja.']]],
+['a','{n} nemu uang Rp50 rb di saku celana lama.',[['Jajan',{b:5},'Rezeki anak soleh.'],['Masukin celengan',{$:.05},'Hemat.']]],
+['a','Ada kambing nyasar masuk halaman rumah.',[['Cari pemiliknya',{k:5},'Pemiliknya kasih sate pas Idul Adha.'],['Foto buat konten',{b:4},'Videonya lucu.'],['Usir',{},'Kambing pergi sambil ngembik.']]],
+['a','{n} harus antre panjang ngurus KTP rusak.',[['Antre sabar',{b:-3},'Selesai 5 jam.'],['Pakai calo',{$:-.5,k:-3},'Selesai 1 jam.']]],
+['a','Ada tawaran kerja sampingan jadi driver pengantin.',[['Ambil',{$:1.5,b:3},'Dapat Rp1,5 jt dan nasi kotak.'],['Tolak',{},'Weekend buat istirahat.']]],
+['a','{n} kena prank teman pas ulang tahun.',[['Ketawa aja',{b:6},'Persahabatan makin erat.'],['Ngambek',{b:-4},'Teman-teman minta maaf.']]],
+['a','Burung peliharaan tetangga lepas dan masuk rumah {n}.',[['Tangkap dan balikin',{k:5},'Tetangga kasih buah.'],['Biarin terbang',{},'Tetangga nangis.']]],
+['a','{n} diminta jadi saksi nikah sahabat.',[['Siap',{k:4,b:6},'Momen sakral, ikut terharu.'],['Grogi, tolak',{b:-2},'Sahabat sedikit kecewa.']]],
+['a','Jalan ke kantor/pasar macet total karena ada pawai.',[['Ikut nonton pawai',{b:4},'Seru juga.'],['Cari jalan tikus',{p:.6,y:{},yt:'Lancar!',n:{b:-3},nt:'Malah nyasar ke gang buntu.'}]]],
+['a','{n} pengen ngecat ulang rumah.',[['Panggil tukang (Rp8 jt)',{$:-8,b:6},'Rumah kayak baru.'],['Ngecat sendiri',{h:-3,b:4,$:-2},'Hasilnya belang tapi bangga.'],['Nanti aja',{},'Cat lama makin pudar.']]],
+['a','Tetangga pamer mobil baru tiap pagi.',[['Ikut senang',{k:3},'Hati lapang.'],['Iri, pengen kredit mobil',{$:-20,b:3},'DP Rp20 jt. Cicilan menanti.']]],
+['a','Ada penyuluhan pajak gratis di kantor kelurahan.',[['Datang',{s:2},'Jadi paham lapor SPT.'],['Skip',{},'Tetap bingung.']]],
+['a','{n} mimpi dapat lotre. Pagi-pagi masih kepikiran.',[['Ketawa aja',{b:2},'Cuma mimpi.'],['Sedekah biar mimpinya jadi berkah',{$:-.2,k:4},'Hati tenang.']]],
+['a','Ada yang ngajak {n} taruhan bola Rp5 jt.',[['Ikut',{p:.45,y:{$:5},yt:'Menang!',n:{$:-5,k:-3},nt:'Kalah. Timnya kebobolan menit 90.'}],['Tolak',{k:2},'Nonton aja.']]],
+['a','{n} pengen pelihara ikan koi.',[['Bikin kolam (Rp10 jt)',{$:-10,b:8},'Halaman jadi adem.'],['Akuarium kecil aja',{$:-1,b:4},'Cukup.']]],
+['a','Ada tukang parkir liar di depan warung langganan {n}.',[['Bayar Rp2 rb',{},'Damai.'],['Protes',{b:-3},'Dipelototin.']]],
+['a','{n} dapat voucher makan gratis di restoran mewah.',[['Ajak keluarga',{F:5,b:6,$:-1},'Vouchernya cuma 1 orang. Sisanya bayar Rp1 jt.'],['Pakai sendiri',{b:6},'Makan wagyu pertama kali.']]],
+['a','Pompa air rumah {n} mati.',[['Panggil tukang',{$:-1.5},'Beres.'],['Benerin sendiri',{p:.5,y:{s:2},yt:'Nyala lagi!',n:{$:-2.5},nt:'Malah rusak total.'}]]],
+['a','{n} lihat pengumuman beasiswa kursus online gratis.',[['Daftar',{s:4},'Dapat sertifikat.'],['Skip',{},'Lewat.']]],
+['a','Ada razia kendaraan. STNK {n} udah mati.',[['Bayar denda',{$:-.5},'Kena Rp500 rb.'],['Putar balik',{p:.5,y:{},yt:'Lolos.',n:{$:-1},nt:'Dikejar polisi. Denda Rp1 jt.'}]]],
+['a','{n} bangun tidur, ada ular di dapur!',[['Panggil damkar',{b:-2},'Ular diamankan.'],['Tangkap sendiri',{p:.6,y:{b:8},yt:'Berhasil! Videonya viral.',n:{h:-15},nt:'Digigit!'}]]],
+['a','Ada pengajian akbar di lapangan.',[['Datang',{k:6,b:3},'Hati adem.'],['Sumbang konsumsi',{$:-1,k:5},'Namanya disebut panitia.']]],
+['a','{n} diajak mabar game sama anak-anak muda kompleks.',[['Ikut',{b:6},'Jadi carry tim. Bangga.'],['Nggak ngerti game',{},'Nonton aja.']]],
+['a','Kulkas {n} rusak, makanan basi semua.',[['Beli kulkas baru (Rp5 jt)',{$:-5},'Beres.'],['Servis',{$:-1,p:.6,y:{},yt:'Dingin lagi.',n:{$:-5},nt:'Tetap mati. Akhirnya beli baru.'}]]],
+['a','Ada mahasiswa KKN datang ke kampung {n}.',[['Bantu programnya',{k:4,s:1},'Mahasiswanya bikin perpustakaan kecil.'],['Biarin aja',{},'Mereka sibuk sendiri.']]],
+['a','{n} ketemu pengemis yang ternyata dulu teman SD.',[['Kasih pekerjaan',{k:10},'Dia nangis terima kasih.'],['Kasih uang',{$:-.5,k:5},'Semoga cukup.'],['Pura-pura nggak kenal',{k:-6},'Nyesel di jalan.']]],
+['w','Bos {n} lagi bad mood seharian.',[['Hindari ketemu',{},'Aman.'],['Bawain kopi',{p:.6,y:{b:4},yt:'Bos senyum dikit.',n:{b:-4},nt:'"Saya nggak minum kopi!"'}]]],
+['w','Rekan kerja {n} resign dan semua kerjaannya dilempar ke {n}.',[['Kerjain semua',{h:-6},'Lembur sebulan.'],['Minta tambahan gaji',{p:.4,y:{$:5},yt:'Dapat tunjangan Rp5 jt.',n:{b:-4},nt:'Ditolak.'}]]],
+['w','Ada tamu penting datang ke tempat kerja {n}.',[['Sambut ramah',{b:3},'Tamunya terkesan.'],['Sembunyi di pantry',{},'Selamat.']]],
+['w','Uang makan siang kantor dihapus.',[['Bawa bekal',{h:2,$:.5},'Hemat dan sehat.'],['Protes',{b:-2},'Nggak ngefek.']]],
+['w','{n} kebagian jadi panitia acara tahunan kantor.',[['Kerjain maksimal',{b:-3,s:1},'Acara sukses, bos muji.'],['Seadanya',{},'Acara biasa aja.']]],
+['w','Ada kecelakaan kerja kecil, jari {n} kejepit.',[['Ke klinik',{$:-.3,h:-3},'Diperban.'],['Lanjut kerja',{h:-8},'Bengkak.']]],
+['w','Kantor/tempat kerja {n} pindah lokasi lebih jauh.',[['Pindah kos dekat kantor',{$:-5,b:2},'Biaya nambah, waktu hemat.'],['Tetap pulang-pergi',{h:-3,b:-3},'Capek di jalan.']]],
+['w','Ada lomba 17-an antar divisi di kantor.',[['Ikut lomba bakiak',{b:6},'Divisi {n} juara!'],['Jadi suporter',{b:3},'Teriak paling kencang.']]],
+['j','{n} diajak teman blind date.',[['Datang',{p:.4,y:{b:10},yt:'Ternyata seru banget orangnya!',n:{b:-4},nt:'Ngobrolnya garing. Pulang cepat.'}],['Batalin',{},'Nggak jadi.']]],
+['j','{n} ngerasa kesepian di malam minggu.',[['Nongkrong sama teman',{b:5,$:-.2},'Ketawa-ketawa sampai larut.'],['Me time nonton film',{b:3},'Nyaman juga sendiri.'],['Install aplikasi kencan',{b:2},'Swipe kanan-kiri sampai jempol pegal.']]],
+['y','Teman {n} ngajak camping di pantai.',[['Ikut',{b:8,h:-1},'Api unggun dan gitar.'],['Nggak',{},'Lihat fotonya aja.']]],
+['y','{n} pengen kursus nyetir mobil.',[['Kursus (Rp1,5 jt)',{$:-1.5,s:1},'Lulus, dapat SIM A.'],['Belajar sama teman',{p:.6,y:{s:1},yt:'Bisa juga!',n:{$:-3},nt:'Nabrak pagar. Ganti Rp3 jt.'}]]],
+['y','{n} diajak ikut lomba band.',[['Ikut',{p:.3,y:{b:12,$:3},yt:'Juara 1! Hadiah Rp3 jt.',n:{b:2},nt:'Kalah, tapi seru.'}],['Nonton aja',{b:2},'Teriak dari penonton.']]],
+['n','{sp} ngajak {n} olahraga bareng tiap pagi.',[['Ikut',{h:6,B:8},'Makin kompak.'],['Males',{B:-4},'{sp} lari sendirian.']]],
+['n','{sp} masak menu baru dan rasanya... aneh.',[['Bilang enak',{B:6,k:-1},'{sp} senang dan masak lagi besoknya.'],['Jujur bilang keasinan',{B:-4},'{sp} cemberut, tapi masakannya membaik.']]],
+['n','Ulang tahun {sp} sebentar lagi.',[['Bikin kejutan',{$:-3,B:15},'{sp} nangis bahagia.'],['Kasih uang aja',{$:-2,B:4},'Praktis.'],['Lupa',{B:-15},'Perang dingin seminggu.']]],
+['n','{sp} pengen pindah ke rumah yang lebih besar.',[['Mulai nabung bareng',{B:6},'Target 3 tahun lagi.'],['Bilang belum perlu',{B:-6},'{sp} diam.']]],
+['n','{n} dan {sp} rebutan remot TV tiap malam.',[['Beli TV kedua',{$:-4,B:5},'Damai.'],['Ngalah',{B:4,b:-2},'Nonton sinetron.']]],
+['n','{sp} ngajak {n} ikut kajian/pengajian pasangan.',[['Ikut',{k:6,B:8},'Hubungan makin adem.'],['Lain kali',{B:-3},'{sp} berangkat sendiri.']]],
+['p','{k} pengen ultahnya dirayain besar-besaran.',[['Rayain di restoran (Rp5 jt)',{$:-5,K1:12},'{k} senang banget.'],['Syukuran sederhana',{$:-1,K1:5},'Cukup meriah.'],['Tiup lilin di rumah aja',{K1:-2},'{k} agak kecewa.']]],
+['p','{k} ketahuan main game sampai jam 2 pagi.',[['Sita HP',{K1:-6,KS:2},'{k} manyun tapi tidur cepat.'],['Bikin jadwal main',{K1:2,KS:1},'Disepakati bersama.']]],
+['p','{k} pengen ikut lomba cerdas cermat.',[['Bantu belajar',{KS:4,K1:5},'Tim {k} masuk final!'],['Biar belajar sendiri',{},'Lumayan.']]],
+['p','Guru {k} bilang {k} bakat menggambar.',[['Les gambar (Rp3 jt/thn)',{$:-3,K1:6},'Gambarnya makin keren.'],['Beliin buku gambar',{$:-.1,K1:3},'{k} gambar tiap hari.']]],
+['p','{k} nangis karena diejek gendut di sekolah.',[['Ajak olahraga bareng',{K1:4,KH:4},'Makin percaya diri.'],['Lapor guru',{K1:2},'Yang ngejek dihukum.'],['Bilang cuekin aja',{K1:-2},'{k} masih sedih.']]],
+['p','{k} nemu anak kucing dan minta dipelihara.',[['Boleh',{K1:8,$:-.5},'Kucingnya dinamain Oyen.'],['Nggak boleh',{K1:-4},'{k} sedih.']]],
+['s','{n} lupa bawa buku tugas, guru killer masuk kelas.',[['Ngaku',{k:2,b:-3},'Disuruh berdiri di depan kelas.'],['Pinjam teman',{p:.5,y:{},yt:'Lolos!',n:{b:-6},nt:'Ketahuan dua-duanya.'}]]],
+['s','Ada pensi di sekolah. {n} diajak tampil.',[['Nyanyi',{p:.5,y:{b:10,l:2},yt:'Penonton heboh!',n:{b:-6},nt:'Suara fals. Jadi meme sekolah.'}],['Jadi MC',{b:6},'Lancar.'],['Nonton aja',{b:2},'Seru.']]],
+['s','{n} dapat surat cinta di laci meja.',[['Balas',{b:8},'Mulai cinta monyet.'],['Kasih tahu teman',{b:3},'Sekelas jadi heboh.']]],
+['s','Ada tawuran antar sekolah, {n} diajak ikut.',[['Tolak, pulang',{k:3},'Aman.'],['Ikut',{p:.5,y:{b:2},yt:'Selamat, nggak ketangkap.',n:{h:-15,b:-6},nt:'Kena lemparan batu.'}]]],
+['s','{n} terpilih jadi ketua kelas.',[['Terima',{b:4,s:1},'Tiap hari ngurusin absen.'],['Tolak',{},'Diganti teman lain.']]],
+['r','{n} pengen punya motor sendiri.',[['Beliin motor bekas (Rp10 jt)',{$:-10,b:10},'Senang banget.'],['Suruh nabung dulu',{b:-3,s:1},'Belajar sabar.']]],
+['r','{n} kecanduan main medsos sampai lupa belajar.',[['Batasin jam main',{b:-3,s:2},'Nilai membaik.'],['Biarin',{s:-2},'Nilai turun.']]],
+['k','{n} jatuh dari sepeda dan lututnya berdarah.',[['Obatin',{h:-2,b:2},'Dikasih betadine, nangis bentar.'],['Bilang "Laki-laki/perempuan kuat!"',{b:-2},'Nahan tangis.']]],
+['k','{n} minta dibeliin mainan yang lagi viral.',[['Beliin',{$:-.5,b:8},'Main seharian.'],['Bikinin dari kardus',{b:5,s:1},'Ternyata lebih seru.']]],
+['c','{n} ditawari magang di perusahaan besar.',[['Ambil',{s:3,b:3},'Pengalaman berharga.'],['Fokus kuliah',{s:2},'IPK aman.']]],
+['c','Ada lomba debat antar kampus.',[['Ikut',{p:.35,y:{s:4,b:8},yt:'Kampus {n} juara!',n:{s:2},nt:'Kalah di semifinal.'}],['Nonton',{},'Belajar dari penonton.']]],
+['t','{n} diajak reuni akbar angkatan sekolah.',[['Datang',{b:10,$:-.5},'Ketemu teman-teman yang udah beruban.'],['Nggak datang',{},'Lihat foto di grup.']]],
+['t','Dokter nyaranin {n} rutin jalan pagi.',[['Lakuin tiap hari',{h:8},'Badan bugar.'],['Seminggu sekali aja',{h:2},'Lumayan.']]],
+['t','{n} mulai rajin ikut pengajian lansia.',[['Rutin',{k:8,b:5},'Banyak teman baru.'],['Kadang-kadang',{k:2},'Cukup.']]],
+['aK','{n} diundang ke acara gala dinner orang-orang kaya.',[['Datang',{$:-5,b:6,l:2},'Dapat kenalan pengusaha besar.'],['Tolak',{},'Bukan tempat {n}.']]],
+['aK','Yayasan panti asuhan minta sumbangan rutin.',[['Sumbang Rp20 jt/thn',{$:-20,k:15},'Anak-anak panti doain {n}.'],['Sumbang sekali',{$:-5,k:6},'Terima kasih katanya.'],['Tolak',{k:-3},'Mereka pamit sopan.']]],
+['aM','Tagihan listrik nunggak 2 bulan.',[['Bayar pakai tabungan',{$:-1.5},'Lunas.'],['Nunggak lagi',{p:.5,y:{},yt:'Belum diputus.',n:{b:-6},nt:'Listrik diputus! Gelap seminggu.'}]]],
+['aM','{n} kepikiran jualan gorengan buat tambah pemasukan.',[['Coba jualan',{p:.6,y:{$:4},yt:'Laris! Untung Rp4 jt.',n:{$:-1},nt:'Sepi pembeli.'}],['Nggak',{},'Cari cara lain.']]],
+['x','Ada pelangi ganda di langit sore.',[['Foto',{b:4},'Fotonya bagus banget.'],['Bikin permohonan',{b:2},'Semoga terkabul.']]],
+['x','{n} nemu anak ayam nyasar.',[['Pelihara',{b:5},'Sekarang ada ayam di rumah.'],['Balikin ke kandang tetangga',{k:3},'Tetangga berterima kasih.']]],
+['x','Mati lampu pas {n} lagi mandi.',[['Teriak',{b:-1},'Satu rumah panik.'],['Lanjut mandi gelap-gelapan',{b:1},'Nggak takut.']]],
+['x','Ada kebakaran di gang sebelah.',[['Bantu padamkan',{h:-5,k:8},'Api padam, warga selamat.'],['Telepon damkar',{k:4},'Damkar datang cepat.'],['Nonton',{k:-2},'Cuma nonton.']]]
+);
+
 GEV.forEach((e,i)=>EV.push({id:'g'+i,w:.6,cd:14,f:()=>anyOf(m=>e[0].split('').every(ch=>GC[ch](m))),g:m=>gBuild(e,m)}));
 
 /* ---- ramadhan / 17an / lebaran bervariasi ---- */
@@ -1360,6 +1468,50 @@ const LEB=[
  H=>[`Takbiran semalam suntuk. Besok lebaran, mau ke mana?`,'mudik'],
  H=>[`Lebaran tahun ini jatuh pas musim hujan. Jalanan banjir di mana-mana.`,'hujan'],
  H=>[`Tiket mudik tahun ini mahal banget, naik 3 kali lipat.`,'mahal']];
+
+
+/* ================= sekolah, eskul, OSIS ================= */
+const ESK=[['Catur','♟️','otak'],['Tinju / Boxing','🥊','bela'],['Pencak Silat','🥋','bela'],['Taekwondo','🦵','bela'],['Karate','🥋','bela'],['Paskibra','🇮🇩','aparat'],['Pramuka','⛺','pimpin'],['Band','🎸','musik'],['Paduan Suara','🎤','musik'],['Marching Band','🥁','musik'],['Desain Grafis','🎨','desain'],['Seni Lukis','🖌️','seni'],['Teater','🎭','seni'],['Tari Tradisional','💃','seni'],['Futsal','⚽','olahraga'],['Basket','🏀','olahraga'],['Voli','🏐','olahraga'],['Badminton','🏸','olahraga'],['Renang','🏊','olahraga'],['PMR','⛑️','sosial'],['Rohis','🕌','agama'],['Jurnalistik / Mading','📰','media'],['Fotografi','📷','media'],['Robotik','🤖','tekno'],['Coding','💻','tekno'],['KIR (Karya Ilmiah)','🔬','otak'],['English Club','🇬🇧','bahasa'],['Debat','🗣️','pimpin'],['Memasak','🍳','sosial'],['Pecinta Alam','🏔️','olahraga']];
+const ESK_INT=[['Model United Nations','🌐','bahasa'],['Golf','⛳','olahraga'],['Equestrian (Berkuda)','🐎','olahraga'],['Orkestra','🎻','musik'],['Entrepreneur Club','💼','uang'],['Esports','🎮','tekno'],['Mandarin Club','🇨🇳','bahasa'],['Film Making','🎬','media']];
+const JTAG={pimpin:['politik','manajer','pns','bumn','tni','polri','konsultan','hakim','jaksa','mafia'],uang:['bank','akuntan','kasir','sales','manajer','konsultan'],admin:['admin','pns','legal','notaris','bank'],otak:['prog','peneliti','dosen','insinyur','akuntan','dokter'],bela:['tni','polri','satpam','preman','mafia','ninja','intel','atlet','parkir'],musik:['artis','kreator','penyiar'],seni:['artis','desainer','presenter','kreator'],desain:['desainer','kreator'],tekno:['prog','insinyur','montir'],olahraga:['atlet','tni','polri','pilot'],media:['wartawan','presenter','penyiar','kreator'],aparat:['tni','polri','satpam','intel'],agama:['honorer','dosen','pns'],sosial:['dokter','perawat','psikolog','honorer','apoteker'],bahasa:['diplomat','presenter','pilot','wartawan']};
+const TAGN={pimpin:'Kepemimpinan',uang:'Keuangan',admin:'Administrasi',otak:'Analisis',bela:'Bela diri',musik:'Musik',seni:'Seni',desain:'Desain',tekno:'Teknologi',olahraga:'Olahraga',media:'Media',aparat:'Kedisiplinan',agama:'Keagamaan',sosial:'Sosial',bahasa:'Bahasa'};
+function orgTags(m){const t=new Set();(m.org||[]).forEach(o=>{if(o.tag)t.add(o.tag);if(/Ketua|Wakil|Komandan/.test(o.r))t.add('pimpin');if(o.r==='Bendahara')t.add('uang');if(o.r==='Sekretaris')t.add('admin')});return [...t]}
+function orgBonus(m,jid){return orgTags(m).filter(t=>(JTAG[t]||[]).includes(jid)).length}
+function orgStr(m){return (m.org||[]).map(o=>`${o.r} ${o.n}`).join(', ')}
+function addOrg(m,n,r,tag,lvl){m.org=m.org||[];const o=m.org.find(x=>x.n===n&&x.lvl===lvl);if(o){o.r=r;return}m.org.push({n,r,tag,lvl})}
+const SCH_COST={SD:{negeri:3,swasta:20,inter:120},SMP:{negeri:4,swasta:28,inter:160},SMA:{negeri:5,swasta:35,inter:200}};
+function pilihSekolah(m,lvl){const C=SCH_COST[lvl];const dad=parentsOf(m)[0];
+ modal({t:'Masuk '+lvl,p:[m].concat(parentsOf(m).filter(x=>x&&x.alive&&!x.hide).slice(0,1)),b:lvl==='SD'?`${m.first} udah umur 6. Waktunya masuk SD! Mau sekolah di mana?`:`${m.first} lulus ${lvl==='SMP'?'SD':'SMP'}. Lanjut ${lvl} di mana?`,sub:'Biaya per tahun. Internasional: pintar naik lebih cepat dan eskulnya lebih banyak.',c:[
+  {t:`${lvl} Negeri`,s:`${rp(C.negeri*JT)}/thn`,f:()=>{masukSek(m,lvl,'negeri');return `${m.first} masuk ${SCHN[lvl]('negeri')}.`}},
+  {t:`${lvl} Swasta`,s:`${rp(C.swasta*JT)}/thn · fasilitas lebih bagus`,f:()=>{masukSek(m,lvl,'swasta');return `${m.first} masuk ${SCHN[lvl]('swasta')}.`}},
+  {t:`${lvl} Internasional`,s:`${rp(C.inter*JT)}/thn · pintar naik cepat, eskul lebih banyak`,f:()=>{masukSek(m,lvl,'inter');return `${m.first} masuk ${SCHN[lvl]('inter')}. Pakai seragam blazer!`}},
+  {t:'Nggak usah sekolah',alt:1,s:lvl==='SD'?'Nggak bisa baca tulis, susah cari kerja':'Putus sekolah, ijazah mentok '+EDU[EDU.indexOf(lvl)-1],f:()=>{m.edu.st=null;m.edu.drop=1;B(m,-10);return `${m.first} nggak lanjut sekolah.`}}]})}
+function masukSek(m,lvl,t){const E=m.edu;E.st=lvl;E.yr=1;E.sch=t;E.drop=0;histPush(m,SCHN[lvl](t));if(lvl!=='SD')setTimeout(()=>pilihEskul(m),0)}
+function pilihEskul(m){const lvl=m.edu.st;const pool=ESK.concat(m.edu.sch==='inter'?ESK_INT:[]);const had=(m.org||[]).filter(o=>o.lvl===lvl).map(o=>o.n);
+ modal({t:'Pilih eskul '+lvl,p:[m],b:`${m.first} masuk ${lvl}! Ada ${pool.length} eskul${m.edu.sch==='inter'?' (sekolah internasional, pilihannya lebih banyak)':''}. Mau ikut apa?`,sub:'Eskul ngasih skill tambahan buat kerja nanti.',c:pool.filter(e=>!had.includes('Eskul '+e[0])).map(([n,ic,tag])=>({t:`${ic} ${n}`,s:TAGN[tag],f:()=>{addOrg(m,'Eskul '+n,'Anggota',tag,lvl);if(tag==='bela'||tag==='olahraga')m.s.h=cl(m.s.h+3);if(tag==='otak'||tag==='tekno')m.s.s=clS(m.s.s+2);if(tag==='seni'||tag==='musik')m.s.l=cl(m.s.l+2);B(m,4);return `${m.first} gabung eskul ${n}.`}})).concat([{t:'Nggak ikut eskul',alt:1,f:()=>`${m.first} langsung pulang tiap bel bunyi.`}])})}
+function pemiluOsis(m){const lvl=m.edu.st;const pim=orgTags(m).includes('pimpin')?.08:0;
+ const P=[['Presentasi visi-misi serius',Math.min(.75,.15+(m.s.s-60)/250+pim)],['Janji kantin murah & WiFi kencang',Math.min(.7,.2+(m.s.l-50)/250+pim)],['Joget di panggung pas kampanye',Math.min(.65,.12+(m.s.l-40)/200+(m.s.b-50)/300)]];
+ modal({t:'Pemilihan OSIS',p:[m],b:`Sekolah ${m.first} lagi buka pendaftaran pengurus OSIS ${lvl}. ${m.first} mau daftar jadi apa?`,c:P.map(([t,p])=>({t:'Nyalon Ketua OSIS: '+t,pc:pct(p),noRes:0,f:()=>{if(rnd()<p){addOrg(m,'OSIS '+lvl,'Ketua','pimpin',lvl);B(m,15);m.s.l=cl(m.s.l+2);sfx('good');return `${m.first} menang! Resmi jadi Ketua OSIS ${lvl}.`}addOrg(m,'OSIS '+lvl,'Anggota','pimpin',lvl);B(m,-8);return `${m.first} kalah tipis. Tetap jadi anggota OSIS.`}})).concat([
+  {t:'Jadi Wakil Ketua',pc:pct(Math.min(.8,P[0][1]+.15)),f:()=>{const p=Math.min(.8,P[0][1]+.15);if(rnd()<p){addOrg(m,'OSIS '+lvl,'Wakil Ketua','pimpin',lvl);B(m,8);return `${m.first} jadi Wakil Ketua OSIS.`}addOrg(m,'OSIS '+lvl,'Anggota','pimpin',lvl);return 'Kalah, jadi anggota aja.'}},
+  {t:'Jadi Bendahara',s:'Ngurus duit OSIS',pc:70,f:()=>{if(rnd()<.7){addOrg(m,'OSIS '+lvl,'Bendahara','uang',lvl);B(m,5);return `${m.first} jadi Bendahara OSIS. Tiap minggu nagih kas.`}addOrg(m,'OSIS '+lvl,'Anggota','pimpin',lvl);return 'Kalah, jadi anggota aja.'}},
+  {t:'Jadi Sekretaris',s:'Ngurus surat & notulen',pc:70,f:()=>{if(rnd()<.7){addOrg(m,'OSIS '+lvl,'Sekretaris','admin',lvl);B(m,5);return `${m.first} jadi Sekretaris OSIS.`}addOrg(m,'OSIS '+lvl,'Anggota','pimpin',lvl);return 'Kalah, jadi anggota aja.'}},
+  {t:'Nggak ikut OSIS',alt:1,f:()=>'Fokus belajar aja.'}])})}
+function pemiluEskul(m){const lvl=m.edu.st;const o=(m.org||[]).find(x=>x.lvl===lvl&&x.n.startsWith('Eskul'));if(!o)return;const nm=o.n.replace('Eskul ','');const pk=Math.min(.7,.2+(m.s.s-60)/300+(m.s.l-50)/300+(orgTags(m).includes('pimpin')?.1:0));
+ modal({t:'Rapat eskul '+nm,p:[m],b:`Eskul ${nm} lagi pemilihan pengurus baru. ${m.first} mau nyalon?`,c:[
+  {t:'Nyalon Ketua',pc:pct(pk),f:()=>{if(rnd()<pk){o.r='Ketua';B(m,10);return `${m.first} jadi Ketua eskul ${nm}!`}return 'Kalah suara.'}},
+  {t:'Jadi Wakil Ketua',pc:pct(Math.min(.8,pk+.2)),f:()=>{if(rnd()<Math.min(.8,pk+.2)){o.r='Wakil Ketua';B(m,6);return `${m.first} jadi Wakil Ketua eskul ${nm}.`}return 'Kalah suara.'}},
+  {t:'Jadi Bendahara',pc:75,f:()=>{if(rnd()<.75){o.r='Bendahara';return `${m.first} jadi Bendahara eskul ${nm}.`}return 'Kalah suara.'}},
+  {t:'Jadi Sekretaris',pc:75,f:()=>{if(rnd()<.75){o.r='Sekretaris';return `${m.first} jadi Sekretaris eskul ${nm}.`}return 'Kalah suara.'}},
+  {t:'Tetap anggota',alt:1,f:()=>'Santai aja.'}]})}
+
+/* ================= kenalan & kencan (tanpa pilih menu) ================= */
+const KEN=['di kondangan teman','di antrean bank','pas neduh hujan di halte','di gym','di acara kantor','di kajian masjid','di komunitas lari pagi','di kafe pas rebutan colokan','di kereta','pas sama-sama nunggu ojol','di konser','di pameran buku','di toko buku','di acara 17-an','di nikahan sepupu','di bengkel','di grup WA alumni','di aplikasi kencan','di seminar kampus','di pantai pas liburan','di supermarket','pas bantu korban banjir','di kelas kursus bahasa','di warung pecel lele langganan'];
+function kenalanEv(m){m.kd=m.kd||[];let op=KEN.map((x,i)=>i).filter(i=>!m.kd.includes(i));if(!op.length){m.kd=[];op=KEN.map((x,i)=>i)}const i=pick(op);m.kd.push(i);const c=cand(m);
+ const pk=Math.max(.15,Math.min(.85,.35+(m.s.l-c.l)/150+(m.s.b-50)/300));const pw=Math.min(.95,pk+.25);
+ return {t:'Kenalan',p:[m,c],b:`${m.first} kenalan sama ${c.first} (${c.age} th, ${c.job}) ${KEN[i]}. Tap fotonya buat lihat profil.`,c:[
+  [`Ajak kencan`,()=>{if(rnd()<pk){m.pacar=c;c.y=year();B(m,12);sfx('good');return `${c.first} mau! Sekarang ${m.first} dan ${c.first} pacaran.`}B(m,-6);return `${c.first}: "Maaf, aku belum siap."`},pct(pk)],
+  [`Minta nomor WA, PDKT pelan-pelan`,()=>{if(rnd()<pw*.6){B(m,8);m.pacar=c;c.y=year();return `Chat-an tiap malam, sebulan kemudian resmi jadian sama ${c.first}!`}B(m,-2);return `Chat-an seru, tapi lama-lama ${c.first} ngilang.`},pct(pw*.6)],
+  ['Cuek aja',()=>`${m.first} lanjut aktivitas.`]]}}
 
 function randomEvent(){
  if(!fam().length)return;S.used=S.used||{};EV.forEach((e,i)=>{if(!e.id)e.id='e'+i});
