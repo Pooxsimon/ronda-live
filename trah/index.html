@@ -639,7 +639,96 @@ const WK={
  rahasia:[['{n} harus nyamar jadi pedagang buat mata-matain target.',[['Jalanin penyamaran total','B'],['Pasang alat sadap','P'],['Laporan seadanya','S']]],['Ada tawaran misi ke luar negeri 2 minggu.',[['Ambil misinya','B'],['Siapin rencana matang dulu','P'],['Tolak','S']]],['Target yang {n} intai mulai curiga.',[['Kabur dan ganti identitas','P'],['Lanjutkan pengintaian','B'],['Mundur dari misi','S']]]],
  politik:[['Rapat paripurna bahas RUU penting. {n} dateng?',[['Hadir dan debat keras','P'],['Hadir, diem aja','K'],['Titip absen','S']]],['Konstituen di dapil minta jalan desa diperbaiki.',[['Turun langsung ke dapil','K'],['Lobi anggaran','P'],['Janji-janji aja','S'],['Ambil fee proyek','C']]],['Ada demo besar di depan gedung.',[['Temui pendemo','P'],['Kabur lewat pintu belakang','S'],['Suruh aparat bubarin','C']]]]
 };
-function workEv(m){const cat=WCAT[m.job.id]||'kantor';const L=WK[cat];m.wsc=m.wsc||{};const opts=L.map((x,i)=>i).filter(i=>!(m.wsc[cat+i]&&year()-m.wsc[cat+i]<3));const i=opts.length?pick(opts):R(0,L.length-1);m.wsc[cat+i]=year();
+
+/* tambahan kejadian kerja per kategori: [teks,[[label,kode,teks hasil (opsional, hanya buat K/S/T2)]]] */
+const WK2={
+ jalan:[['Penumpang {n} minta mampir ke 5 tempat tapi bayar sekali.',[['Turutin aja','K','Penumpangnya kasih bintang 5 dan tip.'],['Tagih biaya tambahan','C'],['Tolak sopan','S','Penumpangnya cancel, rating turun.']]],
+  ['Aplikasi ngasih bonus kalau {n} narik 30 trip hari ini.',[['Kejar target','K','Badan remuk, bonus cair.'],['Atur rute efisien','P'],['Santai aja','S','Bonus lewat.']]],
+  ['Ada demo ojol di jalan protokol. {n} diajak ikut.',[['Ikut demo','T2','Ikut bersuara buat tarif yang adil.'],['Tetap narik','K','Orderan sepi tapi aman.'],['Pulang tidur','S','Hari libur dadakan.']]],
+  ['{n} dapat penumpang artis yang nyamar pakai masker.',[['Pura-pura nggak tahu','T2','Artisnya kasih tip gede karena privasinya dijaga.'],['Minta foto','S','Artisnya risih.'],['Upload diam-diam','C']]],
+  ['Ban {n} bocor pas bawa penumpang buru-buru ke bandara.',[['Ganti ban kilat','K','Penumpang sampai tepat waktu.'],['Oper ke driver lain','P'],['Minta maaf, cancel','S','Rating anjlok.']]],
+  ['Penumpang ninggalin tas isi uang tunai Rp20 jt.',[['Balikin utuh','T2','Pemiliknya nangis dan ngasih hadiah.'],['Lapor ke kantor','K','Dicatat sebagai driver jujur.'],['Ambil sebagian','C']]]],
+ pabrik:[['Ada inspeksi mendadak dari pusat ke bagian {n}.',[['Bersihin area kerja','K','Bagian {n} dapat nilai terbaik.'],['Bikin laporan rapi','P'],['Cuek','S','Bagian {n} kena teguran.']]],
+  ['Teman sekerja {n} ketahuan nyolong barang produksi.',[['Laporin','T2','Pabrik makin percaya sama {n}.'],['Tegur pribadi','K','Temannya janji berhenti.'],['Minta bagian','C']]],
+  ['Serikat buruh ngajak mogok kerja tuntut kenaikan UMR.',[['Ikut mogok','T2','UMR naik sedikit.'],['Tetap masuk','K','Dicap pengkhianat sama teman.'],['Jadi penengah','P']]],
+  ['Mesin baru datang, cuma {n} yang dikasih pelatihan.',[['Belajar serius','P'],['Belajar seadanya','K','Bisa pakai mesin dasar.'],['Lempar ke teman','S','Kesempatan lewat.']]],
+  ['Ada shift malam tambahan selama sebulan.',[['Ambil semua','K','Uang lembur lumayan, mata panda.'],['Ambil setengah','S','Seimbang.'],['Tukar shift sama teman pakai uang','C']]],
+  ['Pabrik mau ekspor besar, target dinaikin.',[['Kejar target','K','Target tercapai, bonus cair.'],['Usul sistem kerja baru','P'],['Pura-pura sakit','S','Lolos dari lembur.']]]],
+ preman:[['Ada pengusaha minta "dijagain" proyeknya.',[['Terima, pasang anak buah','B'],['Nego tarif tinggi','P'],['Tolak','S','Pengusaha cari orang lain.']]],
+  ['Polisi baru di wilayah {n} nggak mau "diatur".',[['Kasih jatah','C'],['Kerja lebih rapi biar nggak ketahuan','P'],['Libur dulu sebulan','S','Wilayah sepi.']]],
+  ['Anak buah {n} ketahuan ngembat setoran.',[['Hajar','B'],['Pecat','K','Anak buah lain jadi segan.'],['Maafin','T2','Dia jadi setia banget.']]],
+  ['Warga minta {n} bantu usir maling yang sering masuk kampung.',[['Jaga kampung',  'T2','Warga mulai respek sama {n}.'],['Minta bayaran','C'],['Cuek','S','Malingnya makin berani.']]],
+  ['Ada konser dangdut di lapangan. Lahan parkir rebutan.',[['Kuasai lahan','B'],['Bagi rata sama kelompok lain','P'],['Nonton aja','S','Joget sampai pagi.']]]],
+ dagang:[['Pembeli borongan nawar harga gila-gilaan.',[['Lepas murah biar laku','S','Untung tipis.'],['Tahan harga','P'],['Kasih bonus barang','K','Pembeli jadi langganan.']]],
+  ['Ada pasar tumpah baru buka di dekat rumah.',[['Buka lapak di sana','K','Lapak rame.'],['Jualan online aja','P'],['Tetap di tempat lama','S','Pembeli makin sepi.']]],
+  ['Harga pupuk/BBM naik, modal membengkak.',[['Naikin harga jual','P'],['Kerja lebih hemat','K','Bertahan.'],['Utang ke tengkulak','C']]],
+  ['Musim panen raya, harga jatuh.',[['Simpan dulu di gudang','P'],['Jual semua sekarang','S','Laku, untung kecil.'],['Olah jadi produk lain','K','Bikin keripik, lumayan.']]],
+  ['Pembeli komplain barang {n} busuk.',[['Ganti baru','T2','Pembeli puas.'],['Bilang udah gitu dari sananya','C'],['Kasih diskon','K','Damai.']]]],
+ kantor:[['Komputer {n} kena virus, file laporan hilang.',[['Kerjain ulang semalaman','K','Laporan selesai, badan remuk.'],['Panggil IT','P'],['Bilang ke bos jujur','S','Dapat perpanjangan, tapi dicatat.']]],
+  ['Bos ngajak {n} main golf bareng klien.',[['Ikut, belajar golf','P'],['Ikut, jadi pencatat skor','K','Klien suka sama {n}.'],['Nolak','S','Kesempatan networking lewat.']]],
+  ['Ada audit internal di divisi {n}.',[['Siapin semua dokumen','K','Audit lolos mulus.'],['Rapikan sistem arsip','P'],['Sembunyiin yang berantakan','C']]],
+  ['{n} diminta pindah tugas ke cabang di luar pulau.',[['Terima','K','Pengalaman baru, tunjangan naik.'],['Nego dulu','P'],['Tolak','S','Karier stagnan.']]],
+  ['Rekan kerja {n} sering nitip absen.',[['Bantuin','C'],['Tolak halus','T2','Rekan sebel, tapi {n} aman.'],['Laporin','K','HR berterima kasih.']]],
+  ['Ada rapat Zoom 4 jam tanpa agenda jelas.',[['Ikut aktif','K','Bos suka.'],['Usul rapat dipersingkat','P'],['Matiin kamera, tidur','S','Hampir ketahuan.']]],
+  ['Kantor ngadain lomba ide inovasi berhadiah.',[['Ikut kirim ide','P'],['Bantu tim lain','K','Dapat ucapan terima kasih.'],['Nggak ikut','S','Fokus kerja biasa.']]],
+  ['Klien besar ngancem mutus kontrak karena kesalahan tim.',[['Minta maaf langsung ke klien','K','Klien luluh.'],['Kasih solusi kompensasi','P'],['Salahin tim lain','C']]]],
+ teknis:[['Server/proyek down pas hari peluncuran.',[['Begadang benerin','K','Peluncuran telat 3 jam tapi sukses.'],['Rollback ke versi lama','P'],['Panik','S','Bos yang turun tangan.']]],
+  ['Klien minta fitur tambahan gratis.',[['Kasih','K','Klien senang, tapi {n} capek.'],['Tawarkan paket berbayar','P'],['Tolak','S','Klien cemberut.']]],
+  ['{n} nemu celah keamanan di sistem perusahaan.',[['Lapor ke atasan','T2','Diapresiasi tim keamanan.'],['Benerin diam-diam','K','Aman tanpa ribut.'],['Jual infonya','C']]],
+  ['Ada hackathon akhir pekan berhadiah gede.',[['Ikut','P'],['Jadi mentor','K','Nambah relasi.'],['Libur','S','Tidur dua hari.']]],
+  ['Proyek {n} ditiru kompetitor.',[['Bikin versi lebih bagus','P'],['Laporin hak cipta','K','Proses panjang.'],['Biarin','S','Kesal sendiri.']]]],
+ medis:[['Ada wabah demam berdarah di kampung sekitar.',[['Tambah jam jaga','K','Banyak pasien tertolong.'],['Usul fogging massal','P'],['Ambil cuti','S','Rekan kewalahan.']]],
+  ['Pasien VIP minta dilayani duluan.',[['Tetap sesuai antrean','T2','Pasien lain respek.'],['Layani duluan','C'],['Jelasin baik-baik','K','Pasien VIP paham.']]],
+  ['{n} salah baca resep, untung ketahuan sebelum dikasih.',[['Ngaku ke atasan','T2','Dihargai karena jujur.'],['Benerin diam-diam','K','Aman.'],['Salahin perawat lain','C']]],
+  ['Ada program bakti sosial pengobatan gratis di desa terpencil.',[['Ikut','T2','Warga desa doain {n}.'],['Bantu dana','K','Sumbangan tersalurkan.'],['Nggak ikut','S','Istirahat.']]],
+  ['Rumah sakit kekurangan tenaga, {n} jaga 36 jam.',[['Jalani','K','Tumbang setelahnya.'],['Atur jadwal ulang','P'],['Tolak','S','Ditegur direktur.']]]],
+ didik:[['Ada murid jenius tapi dari keluarga miskin.',[['Bantu carikan beasiswa','T2','Muridnya lolos beasiswa!'],['Kasih les gratis','K','Nilainya makin melejit.'],['Biasa aja','S','Bakatnya terpendam.']]],
+  ['Kurikulum baru, semua materi harus diubah.',[['Belajar ulang','P'],['Pakai materi lama dimodif','K','Cukup.'],['Copas dari internet','C']]],
+  ['Ada orang tua murid marah-marah karena anaknya dihukum.',[['Jelasin dengan tenang','T2','Orang tua paham.'],['Panggil kepala sekolah','K','Masalah selesai.'],['Minta maaf aja','S','Wibawa turun.']]],
+  ['{n} diminta jadi pembina lomba nasional.',[['Terima','K','Muridnya juara 2 nasional!'],['Bikin metode latihan baru','P'],['Tolak','S','Diganti guru lain.']]],
+  ['Gaji honorer telat 3 bulan.',[['Tetap ngajar','T2','Murid-murid sayang sama {n}.'],['Ngojek sampingan','K','Bertahan hidup.'],['Mogok ngajar','S','Kelas kosong.']]]],
+ aparat:[['Ada bencana banjir bandang. Pasukan {n} diturunin.',[['Evakuasi warga','K','Puluhan warga selamat.'],['Koordinasi logistik','P'],['Jaga posko aja','S','Aman.']]],
+  ['{n} dapat tawaran "jaga" tempat hiburan malam.',[['Tolak','T2','Bersih.'],['Terima','C'],['Lapor atasan','K','Atasan apresiasi.']]],
+  ['Ada latihan gabungan berat seminggu.',[['Latihan maksimal','K','Fisik makin kuat.'],['Atur strategi tim','P'],['Pura-pura cedera','S','Lolos latihan.']]],
+  ['Warga minta {n} bantu urusan sengketa tanah.',[['Bantu sesuai hukum','T2','Warga berterima kasih.'],['Minta imbalan','C'],['Tolak, bukan urusan','S','Warga kecewa.']]],
+  ['Video {n} lagi tugas viral di medsos.',[['Klarifikasi','P'],['Diam aja','S','Viralnya reda.'],['Bikin konten positif','K','Jadi aparat idola netizen.']]]],
+ tenar:[['Ada tawaran endorse produk yang nggak jelas.',[['Ambil, duitnya gede','C'],['Cek produknya dulu','P'],['Tolak','T2','Followers respek.']]],
+  ['Fans fanatik nungguin {n} di depan rumah.',[['Sapa dan foto bareng','T2','Fans makin cinta.'],['Kabur lewat belakang','S','Fans kecewa.'],['Bikin meet & greet berbayar','K','Rame dan cuan.']]],
+  ['Lawan main/rival {n} nyebar gosip miring.',[['Bales di medsos','C'],['Klarifikasi elegan','P'],['Diam, fokus karya','K','Karyanya yang ngomong.']]],
+  ['{n} diundang ke acara talkshow TV nasional.',[['Datang, tampil lucu','K','Viral, followers naik.'],['Siapin cerita inspiratif','P'],['Tolak, capek','S','Kesempatan lewat.']]],
+  ['Ada skandal lama {n} diungkit netizen.',[['Minta maaf terbuka','T2','Netizen memaafkan.'],['Hapus komentar','S','Makin dihujat.'],['Bikin pengalihan isu','C']]]],
+ udara:[['Penumpang ribut di kabin saat turbulensi.',[['Tenangkan lewat pengumuman','K','Kabin tenang lagi.'],['Turunkan ketinggian','P'],['Serahkan ke pramugari','S','Aman.']]],
+  ['Maskapai minta {n} terbang dengan jam kerja melebihi batas.',[['Tolak demi keselamatan','T2','Dihormati sesama pilot.'],['Terbang aja','K','Capek parah.'],['Lapor ke regulator','P']]],
+  ['Ada simulator check tahunan.',[['Latihan keras','K','Lulus dengan nilai tinggi.'],['Pelajari skenario darurat','P'],['Santai','S','Lulus pas-pasan.']]]],
+ jasa:[['Pelanggan minta layanan aneh di luar menu.',[['Turutin','K','Pelanggan jadi langganan setia.'],['Bikin menu spesial baru','P'],['Tolak','S','Pelanggan pergi.']]],
+  ['Ada influencer mau review tempat kerja {n}.',[['Layani maksimal','K','Review bintang 5!'],['Kasih gratis biar reviewnya bagus','C'],['Biasa aja','S','Reviewnya "lumayan".']]],
+  ['Peralatan kerja {n} rusak di jam ramai.',[['Akalin pakai alat seadanya','P'],['Kerja manual','K','Pelanggan sabar nunggu.'],['Tutup lebih awal','S','Rugi sehari.']]],
+  ['Rekan kerja {n} sering telat dan bikin kerjaan numpuk.',[['Tegur','K','Rekan mulai disiplin.'],['Lapor ke atasan','P'],['Kerjain bagiannya juga','S','Capek sendiri.']]]],
+ hukum:[['Ada kasus pro bono buat warga miskin.',[['Ambil','T2','Warga menang di pengadilan.'],['Rekomendasiin ke LBH','K','Tetap terbantu.'],['Tolak','S','Fokus klien bayar.']]],
+  ['Saksi kunci dalam kasus {n} tiba-tiba menghilang.',[['Cari sampai ketemu','K','Saksi ketemu di kampungnya.'],['Susun strategi tanpa saksi','P'],['Minta sidang ditunda','S','Molor sebulan.']]],
+  ['Wartawan minta komentar soal kasus besar.',[['Kasih komentar netral','P'],['No comment','S','Aman.'],['Bocorin info','C']]],
+  ['{n} diminta ngajar di fakultas hukum.',[['Terima','K','Ilmu makin tajam.'],['Bikin modul kasus nyata','P'],['Tolak','S','Sibuk.']]]],
+ mafia:[['Bos nanya: "Lu bisa dipercaya pegang gudang baru?"',[['"Bisa, Bos!"','K','Gudang aman di tangan {n}.'],['Minta anak buah tambahan','P'],['Ragu-ragu','S','Bos curiga.']]],
+  ['Bos nyuruh {n} "nasehatin" pemilik toko yang nolak setor.',[['Datangin pakai cara keras','B'],['Bujuk pakai cara halus','P'],['Pura-pura tokonya tutup','S','Bos kesel.']]],
+  ['Ada kiriman barang dari luar negeri yang harus dijemput di pelabuhan.',[['Jemput sendiri','B'],['Suruh kurir lain','P'],['Ngeles sakit','S','Bos nyatet nama {n}.']]],
+  ['Bos ngajak {n} makan malam bareng keluarganya.',[['Datang, bawa hadiah','K','Bos makin percaya.'],['Datang biasa aja','S','Canggung.'],['Nolak','C']]],
+  ['Ada anggota geng yang mau keluar dan bocorin rahasia.',[['Kejar dia','B'],['Bujuk balik','P'],['Pura-pura nggak tahu','S','Masalah jadi gede.']]],
+  ['Bos nanya pendapat {n} soal bisnis baru: tambang ilegal.',[['Dukung penuh','K','Bos suka semangat {n}.'],['Kasih analisis risiko','P'],['Bilang terlalu bahaya','S','Bos diam.']]],
+  ['Geng saingan nawarin {n} pindah dengan bayaran dobel.',[['Tolak, setia','K','Bos dengar kabar itu dan kasih bonus.'],['Pura-pura tertarik buat mata-matain','P'],['Terima diam-diam','C']]],
+  ['Bos nyuruh {n} nyimpen duit tunai Rp1 M di rumah.',[['Simpan rapi','K','Aman.'],['Simpan di tempat lain','P'],['Ambil sedikit','C']]]],
+ rahasia:[['Ada penyusup di markas. {n} diminta cari tahu siapa.',[['Selidiki diam-diam','P'],['Pasang jebakan','B'],['Lapor ke atasan aja','S','Atasan yang turun tangan.']]],
+  ['{n} harus menyamar jadi pelayan di pesta pejabat.',[['Jalani total','B'],['Pasang kamera tersembunyi','P'],['Pura-pura sakit','S','Misi diganti agen lain.']]],
+  ['Agen asing nawarin {n} jadi agen ganda.',[['Tolak dan lapor','K','Markas apresiasi kesetiaan {n}.'],['Pura-pura terima buat jebakan','P'],['Terima','C']]],
+  ['Latihan fisik ekstrem di hutan seminggu.',[['Jalani','K','Fisik makin kuat.'],['Pakai strategi bertahan hidup','P'],['Mundur','S','Dicatat lemah.']]],
+  ['Data rahasia bocor dari divisi {n}.',[['Lacak sumber bocoran','P'],['Amankan sistem','K','Bocoran berhenti.'],['Salahin rekan','C']]]],
+ politik:[['Wartawan nanya soal harta kekayaan {n}.',[['Jawab transparan','T2','Netizen apresiasi.'],['Ngeles','S','Makin dicurigai.'],['Sogok wartawannya','C']]],
+  ['Partai minta {n} setor dana kampanye.',[['Setor','K','Posisi di partai aman.'],['Galang dana dari relawan','P'],['Tolak','S','Partai dingin.']]],
+  ['Ada bencana di dapil {n}.',[['Turun langsung bawa bantuan','K','Warga terharu.'],['Lobi anggaran darurat','P'],['Kirim karangan bunga aja','S','Dihujat warganet.']]],
+  ['Pengusaha nawarin {n} saham gratis di perusahaannya.',[['Tolak','T2','Bersih dari konflik kepentingan.'],['Terima','C'],['Lapor KPK','K','Jadi teladan.']]],
+  ['{n} diundang debat di TV soal RUU kontroversial.',[['Datang dengan data lengkap','P'],['Datang, ngomong santai','K','Lumayan.'],['Nggak datang','S','Kursinya kosong, jadi meme.']]]]};
+Object.keys(WK2).forEach(k=>{WK[k]=(WK[k]||[]).concat(WK2[k])});
+
+function workEv(m){const cat=WCAT[m.job.id]||'kantor';const L=WK[cat];m.wd=m.wd||{};let used=m.wd[cat]||[];let opts=L.map((x,i)=>i).filter(i=>!used.includes(i));if(!opts.length){used=[];opts=L.map((x,i)=>i)}const i=pick(opts);used.push(i);m.wd[cat]=used;
  const [txt,ch]=L[i];const g=salary(m);const sec=JOB[m.job.id].sec;
  const res={K:()=>{m.job.p=cl(m.job.p+R(8,14));m.job.k=Math.min(100,(m.job.k||0)+R(2,4));m.s.h=cl(m.s.h-3);B(m,-2);if(rnd()<.3){const v=Math.round(g*.05);S.money+=v;return `${m.first} kerja mati-matian. Atasan puas, dapat bonus ${rp(v)}.`}return `${m.first} kerja mati-matian. Atasan mulai notice.`},
   P:()=>{const ch=Math.min(.85,.35+m.s.s/220);if(rnd()<ch){const v=Math.round(g*.08);S.money+=v;m.job.p=cl(m.job.p+12);m.job.k=Math.min(100,(m.job.k||0)+R(3,5));m.s.s=clS(m.s.s+1);return `Idenya ${m.first} berhasil! Dapat bonus ${rp(v)}.`}m.job.p=cl(m.job.p-6);return `Idenya ${m.first} gagal. Kena tegur.`},
@@ -648,7 +737,7 @@ function workEv(m){const cat=WCAT[m.job.id]||'kantor';const L=WK[cat];m.wsc=m.ws
   C:()=>{const v=Math.round(g*.1+R(1,5)*JT);S.money+=v;m.karma=cl(m.karma-8);if(sec)m.sus=cl((m.sus||0)+4);if(rnd()<.25&&!sec){const t=jobTitle(m);m.job=null;B(m,-15);return `Ketahuan curang! ${m.first} dipecat dari ${t}.`}return `Lumayan, ${rp(v)} masuk kantong. Asal nggak ketahuan.`},
   B:()=>{const ch=Math.min(.8,.45+m.s.h/400+(m.job.k||0)/300);if(rnd()<ch){const v=R(20,90)*JT*m.job.lv;S.money+=v;m.job.k=Math.min(100,(m.job.k||0)+R(3,6));if(sec)m.sus=cl((m.sus||0)+5);if(m.job.lv<5&&(m.job.k||0)>=KTH[m.job.lv]&&rnd()<.3){m.job.lv++;return `Berhasil! Dapat ${rp(v)} dan naik jadi ${jobTitle(m,true)}.`}return `Berhasil! ${m.first} dapat ${rp(v)}.`}
    if(sec==='mafia'&&rnd()<.35){m.job=null;m.jail=R(3,8);return `Gagal dan ketangkap polisi! ${m.first} dipenjara ${m.jail} tahun.`}m.s.h=cl(m.s.h-R(15,30));if(m.s.h<=0){die(m,'tewas waktu menjalankan tugas');return null}return `Gagal. ${m.first} luka-luka.`}};
- return {t:'Urusan kerja',b:txt.replace('{n}',m.first),c:ch.map(([t,k])=>[t,res[k]])}}
+ return {t:pick(['Urusan kerja','Di tempat kerja','Kerjaan '+m.first,'Hari kerja']),b:txt.replace(/\{n\}/g,m.first),c:ch.map(([t,k,cu])=>[t.replace(/\{n\}/g,m.first),()=>{const r=res[k]();return (cu&&r!==null&&['K','S','T2'].includes(k))?cu.replace(/\{n\}/g,m.first):r}])}}
 
 /* ================= status helpers ================= */
 function jobTitle(m,real){if(!m.job)return '';const j=JOB[m.job.id];if(j.sec&&!real)return j.cover;return j.r[m.job.lv-1]+(j.pol||j.sec?'':'')}
@@ -857,7 +946,7 @@ function adv(sec){
  const t0=S.t;S.t+=sec*365/YS;
  const y0=Math.floor(t0/365),y1=Math.floor(S.t/365);
  for(let y=y0;y<=y1;y++){const yy=2025+y,base=y*365,lt=base+lebDoy(yy),rt=lt-30,ag=base+228;
-  evMode=1;try{if(t0<rt&&S.t>=rt&&rnd()<.45)seasonal('ramadhan');if(t0<lt&&S.t>=lt)seasonal('lebaran');if(t0<ag&&S.t>=ag&&rnd()<.35)seasonal('agustus')}finally{evMode=0}}
+  evMode=1;try{if(t0<ag&&S.t>=ag&&rnd()<.15)seasonal('agustus')}finally{evMode=0}}
  evMode=1;try{if(y1>y0)newYear()}finally{evMode=0}
  evT-=sec;if(evT<=0){evT=R(8,13);if(!busy()&&view==='tree'&&!DQ.length)randomEvent()}
  renderHud();lastSec+=sec;if(lastSec>=1&&view==='tree'){if(!window.__drag){lastSec=0;drawTree()}}else if(lastSec>=1){lastSec=0;drawCity()}
@@ -1014,8 +1103,8 @@ const EV=[
   ['Kirim tiap bulan (Rp36 jt/thn)',()=>{S.money-=36*JT;B(sp,12);return 'Mertua bangga punya menantu kayak gini.'}],
   ['Kirim sekali aja Rp5 jt',()=>{S.money-=5*JT;B(sp,2);return 'Mertua bilang makasih, tapi nadanya kecewa.'}],
   ['Tolak',()=>{B(sp,-12);return `${sp.first} malu sama keluarganya. Diam seharian.`}]]}}},
- {w:5,f:()=>{const l=fam().filter(m=>m.ln&&m.lnY!==year()&&(prio(m)||rnd()<.35));return l.length?wP(l):null},g:m=>lnEv(m)},
- {w:6,f:()=>anyOf(m=>m.job&&!m.jail&&!m.ln&&WK[WCAT[m.job.id]||'kantor'],1),g:m=>workEv(m)},
+ {rep:1,w:5,f:()=>{const l=fam().filter(m=>m.ln&&m.lnY!==year()&&(prio(m)||rnd()<.35));return l.length?wP(l):null},g:m=>lnEv(m)},
+ {rep:1,w:5,f:()=>anyOf(m=>m.job&&!m.jail&&!m.ln&&WK[WCAT[m.job.id]||'kantor'],1),g:m=>workEv(m)},
  // ===== tawaran kerja =====
  {id:'tw_kenalan',w:1.4,f:()=>anyOf(m=>canWork(m)&&!m.ln),g:m=>{const j=pick(J.filter(j=>!j.sec&&!j.pol&&j.e<=m.edu.lv&&!j.jur));const lv=R(1,2);const gaji=j.b*JT*(1+.28*(lv-1));return {t:'Tawaran kerja',b:`Kenalan dari grup WA alumni nawarin ${m.first} jadi ${j.r[lv-1].toLowerCase()} (${j.n.toLowerCase()}). Gaji ${rp(gaji)}/thn.`,c:[['Ambil',()=>{m.job={id:j.id,lv,p:60,y:0};m.wk=null;B(m,6);return `${m.first} mulai kerja jadi ${j.r[lv-1]}.`}],['Nego gaji dulu',()=>{if(rnd()<.45){m.job={id:j.id,lv:Math.min(5,lv+1),p:60,y:0};m.wk=null;return `Negonya berhasil! Langsung masuk sebagai ${j.r[Math.min(4,lv)]}.`}return 'Kebanyakan nego, tawarannya dicabut.'}],['Tolak, kurang cocok',()=>'Kenalan bilang "oke, kabarin aja kalau berubah pikiran."']]}}},
  {id:'tw_cpns',w:1,f:()=>anyOf(m=>canWork(m)&&m.edu.lv>=3&&age(m)<=35&&!(m.job&&JOB[m.job.id].pns)),g:m=>({t:'Pendaftaran CPNS',b:`Pendaftaran CPNS dibuka! ${m.first} mau ikut tes?`,c:[['Belajar keras & ikut tes',()=>{const ch=(m.s.s-30)/110+(m.skl||[]).length*.03;if(rnd()<ch){m.job={id:m.edu.lv>=4?'pns':'satpam',lv:1,p:65,y:0};if(m.edu.lv>=4)m.job.id='pns';m.wk=null;B(m,15);return m.edu.lv>=4?`${m.first} LULUS CPNS! Keluarga besar langsung bangga.`:`${m.first} lolos jadi tenaga honorer pemda.`}B(m,-8);return 'Nilai SKD-nya kurang 3 poin. Nyesek.'}],['Lewat "orang dalam" Rp150 jt',()=>{S.money-=150*JT;m.karma=cl(m.karma-10);if(rnd()<.6)return 'Orang dalamnya ternyata penipu. Duit raib.';m.job={id:'pns',lv:1,p:50,y:0};m.wk=null;return `${m.first} lolos... dengan cara yang kurang berkah.`}],['Nggak minat',()=>`${m.first}: "PNS itu bukan passion gw."`]]})},
@@ -1273,10 +1362,11 @@ const LEB=[
  H=>[`Tiket mudik tahun ini mahal banget, naik 3 kali lipat.`,'mahal']];
 
 function randomEvent(){
- if(!fam().length)return;
- let tot=EV.reduce((s,e)=>s+e.w,0);
- for(let tries=0;tries<14;tries++){let r=rnd()*tot,e=EV[0];for(const x of EV){r-=x.w;if(r<=0){e=x;break}}
-  if(e.id&&S.evc&&S.evc[e.id]!=null&&year()-S.evc[e.id]<(e.cd||4))continue;const m=e.f();if(!m)continue;m.ask=S.t;const d=e.g(m);if(e.id){S.evc=S.evc||{};S.evc[e.id]=year()}fireEv(d,d.p||[m]);return}
+ if(!fam().length)return;S.used=S.used||{};EV.forEach((e,i)=>{if(!e.id)e.id='e'+i});
+ for(let pass=0;pass<2;pass++){const pool=EV.filter(e=>e.rep||!S.used[e.id]);let tot=pool.reduce((s,e)=>s+e.w,0);
+  for(let tries=0;tries<40&&pool.length;tries++){let r=rnd()*tot,e=pool[0];for(const x of pool){r-=x.w;if(r<=0){e=x;break}}
+   const m=e.f();if(!m)continue;m.ask=S.t;const d=e.g(m);if(!d)continue;if(!e.rep)S.used[e.id]=year();fireEv(d,d.p||[m]);return}
+  S.used={}}
 }
 function fireEv(d,p){sfx('event');modal({t:d.t,p,b:d.b,c:d.c.map(([t,f,pc])=>({t,f,pc}))})}
 
@@ -1339,8 +1429,20 @@ const LNE={
   ['Weekend ke Marina Bay.',[['Foto-foto',{b:6},'Feed Instagram makin estetik.'],['Nongkrong di rooftop bar (Rp2 jt)',{$:-2,b:8},'Mahal, tapi pemandangannya juara.']]]],
  perantauan:[['{n} hidup sembunyi di perantauan. Ada yang nanyain asal-usulnya.',[['Ngarang cerita',{b:-2},'Untung dia percaya.'],['Pindah kota lagi',{$:-3,h:-3},'Capek pindah-pindah.']]],
   ['{n} kangen keluarga.',[['Lihat foto keluarga',{b:-5},'Nangis sendirian.'],['Kerja serabutan biar lupa',{$:2,h:-3},'Lumayan buat makan.']]]]};
-function lnEv(m){m.lnY=year();const L=LNE[m.ln.n]||LNE.perantauan;m.lsc=m.lsc||{};const k=m.ln.n;const op=L.map((x,i)=>i).filter(i=>!(m.lsc[k+i]&&year()-m.lsc[k+i]<3));const i=op.length?pick(op):R(0,L.length-1);m.lsc[k+i]=year();const [t,ch]=L[i];
- return {t:m.ln.n==='perantauan'?'Di perantauan':'Di '+m.ln.n,b:t.replace(/\{n\}/g,m.first),c:ch.map(([lb,o,r])=>[lb,()=>{ST(m,o);if(m.s.h<=0){die(m,'kecelakaan di '+m.ln.n);return null}return r.replace(/\{n\}/g,m.first)}])}}
+const LNX={'Kapal pesiar':[['Kapal {n} kena badai di tengah Samudra Pasifik.',[['Bantu kru amankan penumpang',{h:-5,k:6,b:3},'Semua penumpang selamat. Kapten muji {n}.'],['Ngumpet di kabin',{b:-6},'Mual semalaman.']]],
+  ['Penumpang bule kasih tip gede ke {n}.',[['Terima dengan sopan',{$:5,b:6},'Lumayan Rp5 jt.'],['Tolak, takut aturan',{k:2},'Supervisor muji kejujuran {n}.']]],
+  ['Kapal sandar di Barcelona seharian.',[['Jalan-jalan ke kota',{$:-2,b:10},'Foto di depan Sagrada Familia.'],['Istirahat di kapal',{h:4},'Tidur pulas.']]],
+  ['Kontrak {n} di kapal mau diperpanjang 9 bulan lagi.',[['Perpanjang',{$:15,b:-6},'Gaji nambah, kangen rumah makin berat.'],['Pulang dulu',{b:6},'Nanti cari kontrak baru.']]],
+  ['Ada kru dari negara lain ngajak {n} ribut.',[['Lapor supervisor',{b:-2},'Masalah diselesaikan.'],['Ladenin',{h:-12,b:-4},'Dua-duanya kena sanksi.']]],
+  ['Wifi kapal mahal banget. {n} pengen video call keluarga.',[['Beli paket (Rp1 jt)',{$:-1,b:8},'Lihat wajah keluarga, lega.'],['Kirim pesan pas sandar aja',{b:-2},'Nunggu 5 hari.']]]],
+ Extra:[['{n} sakit di negeri orang, nggak ada yang ngurus.',[['Ke rumah sakit (Rp5 jt)',{$:-5,h:10},'Sembuh.'],['Minum obat warung lokal',{h:-6},'Makin parah.']]],
+  ['Paspor {n} hilang!',[['Urus ke KBRI',{$:-2,b:-4},'Paspor baru keluar dua minggu.'],['Panik',{b:-8},'Akhirnya dibantu teman.']]],
+  ['Teman sesama perantau ngajak {n} usaha kecil-kecilan.',[['Ikut (Rp10 jt)',{p:.5,y:{$:25},yt:'Usahanya laris!',n:{$:-10},nt:'Rugi. Temannya pulang kampung.'}],['Fokus kerja',{},'Aman.']]],
+  ['{n} belajar bahasa lokal biar gampang kerja.',[['Kursus serius',{s:4,$:-1},'Udah bisa ngobrol lancar.'],['Belajar dari teman',{s:2},'Bisa sedikit-sedikit.']]],
+  ['Ada razia dokumen di tempat kerja {n}.',[['Tunjukin dokumen',{},'Aman.'],['Kabur',{h:-5,b:-6},'Ternyata dokumen {n} lengkap. Sia-sia.']]]]};
+Object.assign(LNE,{'Kapal pesiar':LNX['Kapal pesiar']});LNE.perantauan=LNE.perantauan.concat(LNX.Extra.slice(0,3));
+function lnEv(m){m.lnY=year();const k=m.ln.n;const L=(LNE[k]||[]).concat(LNX.Extra);m.ld=m.ld||{};let used=m.ld[k]||[];let op=L.map((x,i)=>i).filter(i=>!used.includes(i));if(!op.length){used=[];op=L.map((x,i)=>i)}const i=pick(op);used.push(i);m.ld[k]=used;const [t,ch]=L[i];
+ return {t:m.ln.n==='perantauan'?'Di perantauan':'Di '+m.ln.n,b:t.replace(/\{n\}/g,m.first),c:ch.map(([lb,o,r])=>[lb,()=>{let t=r;if(o.p!=null){const ok=rnd()<o.p;ST(m,ok?o.y:o.n);t=ok?o.yt:o.nt}else ST(m,o);if(m.s.h<=0){die(m,'kecelakaan di '+m.ln.n);return null}return t.replace(/\{n\}/g,m.first)},o.p!=null?pct(o.p):0])}}
 function askKerja(m){const sec=m.job&&JOB[m.job.id].sec;const tante=pick(['Tante Ros','Om Bambang','Bude Sri','Pakde Joko','Tante Lina']);
  fireEv({t:'Lebaran',b:`${tante}: "Eh ${m.first}, sekarang kerja apa?"`,c:[
   ['Jawab jujur',()=>{if(sec){exposed(m);return null}if(!m.job&&!m.wk){B(m,-8);return `${tante}: "Oh... nganggur ya. Anak Bu Siti udah jadi PNS lho."`}if(salary(m)>150*JT){B(m,6);return `${tante} langsung minta dikenalin ke kantornya.`}return `${tante}: "Oh gitu, yang penting halal ya."`}],
