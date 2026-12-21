@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:4-->
+<!DOCTYPE html><!--JG_VERSION:5-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -43,9 +43,10 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 #quest .qt{font-size:12px;font-weight:700;line-height:1.15;color:var(--txt)}
 #quest .qp{font-size:10px;color:var(--mut);margin-top:1px}
 /* kontrol */
-#joy{position:fixed;left:0;bottom:0;width:55%;height:45%;z-index:4}
-#joyBase{position:absolute;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.3);left:26px;bottom:calc(env(safe-area-inset-bottom) + 30px);pointer-events:none}
-#joyKnob{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(232,121,31,.75);border:3px solid #fff3d6;left:23px;top:23px}
+#joy{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 12px);width:176px;height:176px;z-index:4;touch-action:none}
+#joyBase{position:absolute;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08) 40%,rgba(255,255,255,.18));border:4px solid rgba(255,255,255,.45);left:18px;top:18px;pointer-events:none;box-shadow:0 3px 0 #0005}
+#joyBase.on{border-color:rgba(255,224,170,.8)}
+#joyKnob{position:absolute;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffc77a,rgba(232,121,31,.9));border:4px solid #fff3d6;left:35px;top:35px;box-shadow:0 3px 0 #0006}
 #act{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:6;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffc77a,var(--org));border:3px solid var(--org2);box-shadow:0 3px 0 #000a;font-family:'Silk';font-weight:700;font-size:20px;color:#fff;text-shadow:0 2px 0 #6a2a00;display:flex;align-items:center;justify-content:center}
 #act.off{filter:grayscale(1) brightness(.7)}
 #actLabel{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 110px);z-index:6;max-width:50%;background:var(--cream);border:2px solid var(--org);border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700;text-align:center;color:var(--txt);box-shadow:0 2px 0 #0008}
@@ -110,8 +111,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 .gsel .btn.on{border-color:var(--org);background:#ffe0b8}
 @media (orientation:landscape){
   #quest{top:calc(env(safe-area-inset-top) + 6px)}
-  #joy{width:45%;height:70%}
-  #joyBase{bottom:calc(env(safe-area-inset-bottom) + 16px);left:max(22px,env(safe-area-inset-left))}
+  #joy{bottom:calc(env(safe-area-inset-bottom) + 6px)}
   #act{width:58px;height:58px;bottom:calc(env(safe-area-inset-bottom) + 18px);right:max(18px,env(safe-area-inset-right))}
   #actLabel{bottom:calc(env(safe-area-inset-bottom) + 82px)}
   .dpor{height:min(64vh,300px)}
@@ -139,7 +139,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 .hbtn.trash{background:linear-gradient(#ff6a5a,#c4302a);border-color:#6a1410} .hbtn.trash i{position:absolute;left:10px;top:7px;width:14px;height:19px;border:2px solid #fff;border-top-width:4px;border-radius:2px 2px 3px 3px}
 .hbtn.trash.on{outline:3px solid #ffd34e}
 .hbtn.more{width:auto;min-width:28px;height:24px;background:var(--cream);border-color:var(--org2);font-family:'Silk';font-weight:700;font-size:9px;color:var(--txt)}
-@media (orientation:portrait){#hotbar{bottom:calc(env(safe-area-inset-bottom) + 140px)}}
+@media (orientation:portrait){#hotbar{bottom:calc(env(safe-area-inset-bottom) + 200px)}}
 /* HP tablet */
 #phone{position:fixed;inset:0;z-index:26;background:rgba(10,8,14,.55);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tdev{width:min(94vw,800px);height:min(94vh,480px);background:#24202a;border:3px solid #4a4452;border-radius:22px;padding:9px 14px;box-shadow:0 6px 0 #000a,inset 0 0 0 2px #120f16;display:flex}
@@ -1041,8 +1041,8 @@ const Audio8 = (() => {
   // ---- Musik santai nuansa Sunda: kecapi + suling + kendang + goong ----
   // tangga nada degung (perkiraan) buat siang, madenda buat malam
   const SONG = {
-    day: { bpm: 84, root: 62, sc: [0, 4, 5, 7, 11], order: 'ABACRABDR', kend: 1, sparse: 0 },
-    night: { bpm: 68, root: 57, sc: [0, 1, 5, 7, 8], order: 'ARCRDRR', kend: 0, sparse: 1 },
+    day: { bpm: 84, root: 62, sc: [0, 4, 5, 7, 11], order: 'ABACABCD', vol: 0.34 },
+    night: { bpm: 70, root: 62, sc: [0, 1, 5, 7, 8], order: 'ACABAD', vol: 0.3 },
   };
   const PHR = {
     A: [[7, 3], [6, 1], [5, 2], [6, 2], [7, 4], [null, 4], [8, 2], [7, 1], [6, 1], [5, 4], [null, 8]],
@@ -1084,7 +1084,7 @@ const Audio8 = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.07); g.gain.setValueAtTime(vol * 0.85, end - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.12);
     for (const x of [o, o2, lfo]) { x.start(t); x.stop(end + 0.15); }
     // napas tiupan
-    noiseTo(t, 0.09, vol * 0.25, echoIn, 2500);
+    noiseTo(t, 0.07, vol * 0.12, echoIn, 3000);
   }
   function goong(t, midi, vol, len) {
     for (const det of [1, 1.006]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(N(midi) * det * 1.04, t); o.frequency.exponentialRampToValueAtTime(N(midi) * det, t + 0.25); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + len + 0.05); }
@@ -1104,7 +1104,7 @@ const Audio8 = (() => {
     musicGain = ac.createGain(); musicGain.gain.value = musicOn ? 1 : 0; musicGain.connect(comp);
     sfxGain = ac.createGain(); sfxGain.gain.value = sfxOn ? 0.7 : 0; sfxGain.connect(comp);
     // gema (echo) buat kecapi & suling
-    echoIn = ac.createGain(); echoIn.gain.value = 0.32;
+    echoIn = ac.createGain(); echoIn.gain.value = 0.45;
     const dl = ac.createDelay(2), fb = ac.createGain(), lp = ac.createBiquadFilter();
     dl.delayTime.value = 0.54; fb.gain.value = 0.36; lp.type = 'lowpass'; lp.frequency.value = 2000;
     echoIn.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(musicGain);
@@ -1133,18 +1133,8 @@ const Audio8 = (() => {
       const phrase = song.order[Math.floor(step / 32) % song.order.length], si = step % 32, bar = Math.floor(si / 8), b8 = si % 8;
       // suling
       const nt = steps[phrase][si];
-      if (nt) suling(deg(song, nt[0]), nextT, nt[1] * sp * 0.96, 0.15);
+      if (nt) suling(deg(song, nt[0]), nextT, nt[1] * sp * 0.96, song.vol);
       if (phrase === 'R' && si === 31) lastSul = 0;
-      // kecapi
-      const base = KBASE[bar];
-      if (!song.sparse || b8 % 2 === 0) pluck(deg(song, base + KPAT[b8] - 5), nextT, song.sparse ? 0.26 : 0.22);
-      if (b8 === 0 || b8 === 4) pluck(deg(song, base - 5) - 12, nextT, 0.3);
-      // kendang
-      if (song.kend) { const v = 0.16; if (b8 === 0 || b8 === 3 || (b8 === 6 && bar % 2)) kendang(nextT, 0, v); if (b8 === 2 || b8 === 5 || b8 === 7) kendang(nextT, 1, v * 0.55); }
-      else if (b8 === 4 && bar % 2) kendang(nextT, 1, 0.06);
-      // goong & kempul
-      if (si === 0) goong(nextT, song.root - 24, 0.32, 3.2);
-      if (si === 16) goong(nextT, deg(song, 3) - 24, 0.16, 1.6);
       nextT += sp; step++; pos++;
     }
   }
@@ -1783,18 +1773,27 @@ function moveEnt(e, dx, dy) {
 
 // ---------- INPUT ----------
 const input = { jx: 0, jy: 0, keys: {} };
-let joyId = null, joyCx = 0, joyCy = 0;
+let joyId = null, joyCx = 0, joyCy = 0, joyRelease = () => { };
 function setupInput() {
   const joy = $('joy'), base = $('joyBase'), knob = $('joyKnob');
-  const R = 38;
-  const start = (id, x, y) => { joyId = id; joyCx = x; joyCy = y; base.style.left = (x - 48) + 'px'; base.style.top = (y - 48) + 'px'; base.style.bottom = 'auto'; Audio8.init(); };
-  const mv = (x, y) => { let dx = x - joyCx, dy = y - joyCy; const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; } knob.style.left = (23 + dx) + 'px'; knob.style.top = (23 + dy) + 'px'; input.jx = dx / R; input.jy = dy / R; };
-  const end = () => { joyId = null; input.jx = 0; input.jy = 0; knob.style.left = '23px'; knob.style.top = '23px'; };
+  const R = 50, K = 35;
+  const start = (id, x, y) => {
+    if (joyId !== null) return; // jari kedua di area analog diabaikan
+    const r = base.getBoundingClientRect();
+    joyId = id; joyCx = r.left + r.width / 2; joyCy = r.top + r.height / 2;
+    base.classList.add('on'); Audio8.init(); mv(x, y);
+  };
+  const mv = (x, y) => { let dx = x - joyCx, dy = y - joyCy; const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; } knob.style.left = (K + dx) + 'px'; knob.style.top = (K + dy) + 'px'; input.jx = dx / R; input.jy = dy / R; };
+  const end = () => { joyId = null; input.jx = 0; input.jy = 0; knob.style.left = K + 'px'; knob.style.top = K + 'px'; base.classList.remove('on'); };
+  joyRelease = end;
+  const endTouches = e => { if (joyId === null || joyId === 'm') return; let alive = false; for (const t of e.touches) if (t.identifier === joyId) alive = true; if (!alive) end(); };
+  addEventListener('touchstart', endTouches, true);
+  document.addEventListener('visibilitychange', () => { if (joyId !== null) end(); });
   joy.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; start(t.identifier, t.clientX, t.clientY); }, { passive: false });
-  joy.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joyId) mv(t.clientX, t.clientY); }, { passive: false });
-  joy.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === joyId) end(); });
-  joy.addEventListener('touchcancel', end);
-  joy.addEventListener('mousedown', e => { start('m', e.clientX, e.clientY); const mm = ev => mv(ev.clientX, ev.clientY), mu = () => { end(); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); }; addEventListener('mousemove', mm); addEventListener('mouseup', mu); });
+  addEventListener('touchmove', e => { if (joyId === null) return; for (const t of e.changedTouches) if (t.identifier === joyId) { e.preventDefault(); mv(t.clientX, t.clientY); } }, { passive: false });
+  addEventListener('touchend', endTouches); addEventListener('touchcancel', endTouches);
+  addEventListener('blur', () => { if (joyId !== null) end(); });
+  joy.addEventListener('mousedown', e => { if (joyId !== null) return; start('m', e.clientX, e.clientY); const mm = ev => mv(ev.clientX, ev.clientY), mu = () => { end(); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); }; addEventListener('mousemove', mm); addEventListener('mouseup', mu); });
   const act = $('act');
   const press = e => { e.preventDefault(); Audio8.init(); doAction(); };
   act.addEventListener('touchstart', press, { passive: false }); act.addEventListener('mousedown', press);
@@ -2598,7 +2597,7 @@ function openMenu(tab) {
       `<div class="row"><div class="info"><div class="nm">Simpan game</div><div class="ds">Game juga tersimpan otomatis tiap tidur</div></div><button class="btn" data-a="save">Simpan</button></div>` +
       `<div class="row"><div class="info"><div class="nm">Cara main</div></div><button class="btn" data-a="help">Buka</button></div>` +
       `<div class="row"><div class="info"><div class="nm">Ke layar judul</div><div class="ds">Simpan dulu sebelum keluar</div></div><button class="btn" data-a="title">Keluar</button></div>` +
-      `<div class="note" style="margin-top:10px">Juragan Gelap v4 · cerita fiksi. Semua tokoh, tempat, dan barang karangan.</div>`;
+      `<div class="note" style="margin-top:10px">Juragan Gelap v5 · cerita fiksi. Semua tokoh, tempat, dan barang karangan.</div>`;
   }
   phoneApp = tab === 'sistem' ? 'atur' : tab;
   phoneView({ status: 'Status', bisnis: 'Bisnis', warga: 'Warga', tas: 'Tas', sistem: 'Pengaturan' }[tab], html);
@@ -2677,7 +2676,8 @@ function resize() {
   night = mkCanvas(VW, VH); ng = night.getContext('2d');
 }
 function update(dt) {
-  if (!S || paused()) return;
+  if (!S) return;
+  if (paused()) { if (joyId !== null) joyRelease(); return; }
   // waktu: 1 detik = 5 menit game
   const prevMin = S.min;
   S.min += dt * 5;
@@ -2692,7 +2692,7 @@ function update(dt) {
   if (k['arrowleft'] || k['a']) ix = -1; if (k['arrowright'] || k['d']) ix = 1; if (k['arrowup'] || k['w']) iy = -1; if (k['arrowdown'] || k['s']) iy = 1;
   const mag = Math.hypot(ix, iy);
   if (mag > 0.15) {
-    const sp = 58 * dt * Math.min(1, mag);
+    const sp = 58 * dt * Math.min(1, 0.35 + mag * 0.9);
     const nx = ix / Math.max(1, mag), ny = iy / Math.max(1, mag);
     moveEnt(player, nx * sp, ny * sp);
     player.dir = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 'right' : 'left') : (ny > 0 ? 'down' : 'up');
