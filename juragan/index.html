@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:3-->
+<!DOCTYPE html><!--JG_VERSION:4-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -16,52 +16,58 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 #game{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .hide{display:none!important}
 .num{font-family:'Silk';font-weight:700;letter-spacing:.5px}
-/* HUD gaya panel oranye */
-#hud{position:fixed;left:calc(env(safe-area-inset-left) + 6px);top:calc(env(safe-area-inset-top) + 6px);z-index:5;pointer-events:none}
-.hbox{background:var(--org);border:3px solid var(--org2);border-radius:10px;padding:5px;box-shadow:0 3px 0 #0009,inset 0 2px 0 #ffa95a;width:236px}
-.hday{background:var(--cream);border:2px solid #c9893f;border-radius:5px;padding:1px 7px;font-family:'Silk';font-weight:700;font-size:13px;color:var(--txt);margin-bottom:4px;display:flex;justify-content:space-between}
+/* HUD kecil gaya panel oranye */
+#hud{position:fixed;left:calc(env(safe-area-inset-left) + 5px);top:calc(env(safe-area-inset-top) + 5px);z-index:5;pointer-events:none}
+.hbox{background:var(--org);border:2px solid var(--org2);border-radius:7px;padding:3px;box-shadow:0 2px 0 #0009,inset 0 1px 0 #ffa95a;width:148px}
+.hday{background:var(--cream);border:1.5px solid #c9893f;border-radius:4px;padding:0 5px;font-family:'Silk';font-weight:700;font-size:9px;line-height:13px;color:var(--txt);margin-bottom:2px;display:flex;justify-content:space-between}
 .hday b{color:#b9540e}
-.hfield{display:flex;align-items:center;gap:5px;background:var(--cream);border:2px solid #c9893f;border-radius:5px;padding:1px 6px;margin-bottom:3px}
-.hfield span{font-family:'Silk';font-weight:700;font-size:10px;color:var(--mut);width:52px}
-.hfield b{font-family:'Silk';font-weight:700;font-size:14px;color:var(--txt);flex:1;text-align:right}
+.hfield{display:flex;align-items:center;gap:3px;background:var(--cream);border:1.5px solid #c9893f;border-radius:4px;padding:0 4px;margin-bottom:2px;height:15px}
+.hfield span{font-family:'Silk';font-weight:700;font-size:7px;color:var(--mut);width:34px}
+.hfield b{font-family:'Silk';font-weight:700;font-size:10px;color:var(--txt);flex:1;text-align:right}
 .hfield.dk b{color:#6a2fb0}
-.hbar{display:flex;align-items:center;gap:5px;margin-top:3px}
-.hbar .lbl{font-family:'Silk';font-weight:700;font-size:10px;color:#fff;text-shadow:0 1px 0 #6a2a00;width:52px}
-.bar{flex:1;height:16px;background:#3a2618;border:2px solid #6a3a10;border-radius:8px;position:relative;overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width .3s}
-.bar span{position:absolute;inset:0;font-size:11px;line-height:12px;text-align:center;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;font-family:'Silk';font-weight:700}
+.hbar{display:flex;align-items:center;gap:3px;margin-top:2px}
+.hbar .lbl{font-family:'Silk';font-weight:700;font-size:7px;color:#fff;text-shadow:0 1px 0 #6a2a00;width:34px}
+.bar{flex:1;height:11px;background:#3a2618;border:1.5px solid #6a3a10;border-radius:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .3s}
+.bar span{position:absolute;inset:0;font-size:7px;line-height:8px;text-align:center;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;font-family:'Silk';font-weight:700}
 #enBar i{background:linear-gradient(#9cf04a,#4cb82a)} #cuBar i{background:linear-gradient(#ff9a6a,#d93a2a)}
-.hsub{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;max-width:236px}
-.chip{background:var(--cream);border:2px solid var(--org2);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;color:var(--txt);white-space:nowrap;box-shadow:0 2px 0 #0008;max-width:236px;overflow:hidden;text-overflow:ellipsis}
-#rank{color:#b9540e;font-family:'Silk';font-weight:700;font-size:11px;line-height:17px}
+.hsub{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap;max-width:148px}
+.chip{background:var(--cream);border:1.5px solid var(--org2);border-radius:5px;padding:0 5px;font-size:10px;line-height:14px;font-weight:700;color:var(--txt);white-space:nowrap;box-shadow:0 1px 0 #0008;max-width:148px;overflow:hidden;text-overflow:ellipsis}
+#rank{color:#b9540e;font-family:'Silk';font-weight:700;font-size:8px;line-height:13px}
 /* tombol HP */
-#menuBtn{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 8px);z-index:6;width:56px;height:56px;border-radius:10px;background:linear-gradient(#ffb36a,var(--org));border:3px solid var(--org2);box-shadow:0 3px 0 #0009;display:flex;align-items:center;justify-content:center;font-family:'Silk';font-weight:700;font-size:11px;color:#fff;text-shadow:0 1px 0 #6a2a00;flex-direction:column;line-height:1.1}
-#menuBtn .ph{width:17px;height:25px;border:3px solid #fff;border-radius:4px;margin-bottom:2px;background:#5aa7e0}
+#menuBtn{position:fixed;right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 6px);z-index:6;width:40px;height:40px;border-radius:8px;background:linear-gradient(#ffb36a,var(--org));border:2px solid var(--org2);box-shadow:0 2px 0 #0009;display:flex;align-items:center;justify-content:center;font-family:'Silk';font-weight:700;font-size:8px;color:#fff;text-shadow:0 1px 0 #6a2a00;flex-direction:column;line-height:1}
+#menuBtn .ph{width:12px;height:17px;border:2px solid #fff;border-radius:3px;margin-bottom:2px;background:#5aa7e0}
 /* misi (atas tengah) */
-#quest{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:6;max-width:min(46vw,380px);min-width:200px;background:var(--cream);border:3px solid var(--org);border-radius:14px;padding:3px 14px 5px;box-shadow:0 0 0 2px var(--org2),0 3px 0 2px #0008;text-align:center}
-#quest .qh{font-family:'Silk';font-weight:700;font-size:10px;color:#b9540e}
-#quest .qt{font-size:15px;font-weight:700;line-height:1.15;color:var(--txt)}
-#quest .qp{font-size:12px;color:var(--mut);margin-top:1px}
+#quest{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 5px);z-index:6;max-width:min(40vw,300px);min-width:150px;background:var(--cream);border:2px solid var(--org);border-radius:10px;padding:2px 10px 3px;box-shadow:0 0 0 1.5px var(--org2),0 2px 0 1px #0008;text-align:center}
+#quest .qh{font-family:'Silk';font-weight:700;font-size:7px;color:#b9540e}
+#quest .qt{font-size:12px;font-weight:700;line-height:1.15;color:var(--txt)}
+#quest .qp{font-size:10px;color:var(--mut);margin-top:1px}
 /* kontrol */
 #joy{position:fixed;left:0;bottom:0;width:55%;height:45%;z-index:4}
-#joyBase{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.3);left:30px;bottom:calc(env(safe-area-inset-bottom) + 40px);pointer-events:none}
-#joyKnob{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(232,121,31,.75);border:3px solid #fff3d6;left:33px;top:33px}
-#act{position:fixed;right:22px;bottom:calc(env(safe-area-inset-bottom) + 52px);z-index:6;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffc77a,var(--org));border:4px solid var(--org2);box-shadow:0 4px 0 #000a;font-family:'Silk';font-weight:700;font-size:26px;color:#fff;text-shadow:0 2px 0 #6a2a00;display:flex;align-items:center;justify-content:center}
+#joyBase{position:absolute;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.3);left:26px;bottom:calc(env(safe-area-inset-bottom) + 30px);pointer-events:none}
+#joyKnob{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(232,121,31,.75);border:3px solid #fff3d6;left:23px;top:23px}
+#act{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:6;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffc77a,var(--org));border:3px solid var(--org2);box-shadow:0 3px 0 #000a;font-family:'Silk';font-weight:700;font-size:20px;color:#fff;text-shadow:0 2px 0 #6a2a00;display:flex;align-items:center;justify-content:center}
 #act.off{filter:grayscale(1) brightness(.7)}
-#actLabel{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 146px);z-index:6;max-width:60%;background:var(--cream);border:3px solid var(--org);border-radius:9px;padding:3px 9px;font-size:14px;font-weight:700;text-align:center;color:var(--txt);box-shadow:0 2px 0 #0008}
-#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:20;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(90%,520px)}
-.toast{background:var(--cream);color:var(--txt);border:3px solid var(--org);border-radius:10px;padding:5px 12px;font-size:15px;font-weight:700;animation:tin .25s ease;text-align:center;box-shadow:0 3px 0 #0008}
+#actLabel{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 110px);z-index:6;max-width:50%;background:var(--cream);border:2px solid var(--org);border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700;text-align:center;color:var(--txt);box-shadow:0 2px 0 #0008}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 52px);z-index:20;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(90%,520px)}
+.toast{background:var(--cream);color:var(--txt);border:2px solid var(--org);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700;animation:tin .25s ease;text-align:center;box-shadow:0 3px 0 #0008}
 .toast.bad{border-color:var(--red);background:#ffe3dc} .toast.good{border-color:var(--grn);background:#e6f7dd}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
-/* dialog */
-#modal{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35);padding:10px 10px calc(env(safe-area-inset-bottom) + 14px)}
-.dbox{width:100%;max-width:560px;background:var(--cream);border:4px solid var(--org);border-radius:14px;box-shadow:0 0 0 3px var(--org2),0 6px 0 3px #000a;padding:12px;position:relative;color:var(--txt)}
-.dhead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
-.dhead canvas{width:64px;height:64px;image-rendering:pixelated;background:#f4dfb6;border-radius:10px;border:3px solid var(--org2)}
-.dname{font-weight:700;color:#b9540e;font-size:19px}
-.dsub{font-size:13px;color:var(--mut)}
-.dtext{font-size:18px;line-height:1.35;min-height:46px;white-space:pre-line;color:var(--txt)}
-.choices{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+/* dialog gaya visual novel */
+#modal{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(transparent 35%,rgba(0,0,0,.45));padding:8px 10px calc(env(safe-area-inset-bottom) + 10px)}
+.dwrap{width:100%;max-width:900px;display:flex;flex-direction:column;gap:32px}
+.dbot{position:relative}
+.dpor{position:absolute;right:3%;bottom:calc(100% - 14px);height:min(56vh,300px);aspect-ratio:56/64;image-rendering:pixelated;z-index:1;filter:drop-shadow(0 4px 0 #0006)}
+.dbox{position:relative;z-index:2;width:100%;background:var(--cream);border:3px solid var(--org);border-radius:12px;box-shadow:0 0 0 2px var(--org2),0 4px 0 2px #000a;padding:14px 14px 10px;color:var(--txt)}
+.dhead{position:absolute;left:12px;top:-25px;display:flex;align-items:flex-end;gap:6px}
+.dtab{background:var(--org);border:2px solid var(--org2);border-bottom:none;border-radius:8px 8px 0 0;padding:2px 12px 3px;color:#fff;font-weight:700;font-size:16px;text-shadow:0 1px 0 #6a2a00;white-space:nowrap}
+.dsub{font-size:11px;color:#ffe8cc;margin-left:6px;font-weight:600}
+.dheart{background:var(--cream);border:2px solid var(--org2);border-radius:7px;padding:1px 6px 0;margin-bottom:3px;line-height:14px}
+.dtext{font-size:17px;line-height:1.35;min-height:44px;max-height:30vh;overflow-y:auto;white-space:pre-line;color:var(--txt);touch-action:pan-y}
+.choices{display:grid;grid-template-columns:1fr;gap:6px;max-height:calc(100vh - 200px);overflow-y:auto;touch-action:pan-y;padding:2px}
+#modal:not(.nopor) .choices{margin-right:min(42vh,225px)}
+.choices .btn{padding:7px 11px;font-size:15px}
+.choices.one{display:flex;justify-content:flex-end}.choices.one .btn{min-width:140px;text-align:center}
 .btn{font-family:'Pix';font-weight:700;font-size:16px;color:var(--txt);background:#fff8ea;border:3px solid #d9a564;border-radius:10px;padding:9px 12px;text-align:left;box-shadow:0 3px 0 #b9803e}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b9803e}
 .btn.gold{background:linear-gradient(#ffb36a,var(--org));color:#fff;border-color:var(--org2);text-align:center;text-shadow:0 1px 0 #6a2a00;box-shadow:0 3px 0 #7a3a08}
@@ -83,7 +89,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 .row .nm{font-weight:700;font-size:16px}
 .row .ds{font-size:13px;color:var(--mut)}
 .row .btn{padding:6px 10px;font-size:14px;text-align:center;flex:none}
-.hrt{display:inline-block;width:13px;height:12px;margin-right:2px;background:#e3c9a4;clip-path:polygon(50% 100%,0 40%,0 15%,25% 0,50% 18%,75% 0,100% 15%,100% 40%)}
+.hrt{display:inline-block;width:12px;height:11px;margin-right:2px;background:#e3c9a4;clip-path:polygon(50% 100%,0 40%,0 15%,25% 0,50% 18%,75% 0,100% 15%,100% 40%)}
 .hrt.h1{background:linear-gradient(90deg,#ff4a6a 50%,#e3c9a4 50%)} .hrt.h2{background:#ff4a6a}
 .kv{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:2px dashed #ecd3a6;font-size:16px}
 .kv b{color:#b9540e}
@@ -103,19 +109,16 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 .gsel .btn{width:115px!important;text-align:center}
 .gsel .btn.on{border-color:var(--org);background:#ffe0b8}
 @media (orientation:landscape){
-  .hbox{width:214px;padding:4px}
-  .hfield{margin-bottom:2px}
   #quest{top:calc(env(safe-area-inset-top) + 6px)}
   #joy{width:45%;height:70%}
-  #joyBase{bottom:calc(env(safe-area-inset-bottom) + 18px);left:max(24px,env(safe-area-inset-left))}
-  #act{width:80px;height:80px;bottom:calc(env(safe-area-inset-bottom) + 22px);right:max(22px,env(safe-area-inset-right))}
-  #actLabel{bottom:calc(env(safe-area-inset-bottom) + 110px)}
-  #modal{align-items:center;padding:6px}
-  .dbox{max-width:780px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;padding:10px}
-  .dhead{margin-bottom:4px}.dhead canvas{width:48px;height:48px}
-  .dtext{font-size:17px;min-height:0;overflow-y:auto;flex:0 1 auto;touch-action:pan-y}
-  .choices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;overflow-y:auto;flex:0 1 auto;touch-action:pan-y}
-  .choices .btn{padding:7px 10px;font-size:15px}
+  #joyBase{bottom:calc(env(safe-area-inset-bottom) + 16px);left:max(22px,env(safe-area-inset-left))}
+  #act{width:58px;height:58px;bottom:calc(env(safe-area-inset-bottom) + 18px);right:max(18px,env(safe-area-inset-right))}
+  #actLabel{bottom:calc(env(safe-area-inset-bottom) + 82px)}
+  .dpor{height:min(64vh,300px)}
+  #modal:not(.nopor) .choices{margin-right:calc(min(64vh,300px) * .875 + 3%)}
+  .choices{grid-template-columns:1fr 1fr;max-height:calc(100vh - 150px)}
+  .choices .btn{padding:5px 10px;font-size:14px}.btn small{font-size:12px}
+  .dtext{font-size:16px;max-height:22vh}
   .pbox{max-width:760px}
   #title{justify-content:flex-start;overflow-y:auto;padding-top:14px;touch-action:pan-y}
   #title canvas#tc{width:192px!important;height:80px!important;margin-bottom:4px}
@@ -123,20 +126,52 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
   #title canvas#pc{width:64px!important;height:80px!important}
   .gsel{margin:6px 0}
 }
-@media (orientation:portrait){ #quest{top:auto;bottom:auto;top:calc(env(safe-area-inset-top) + 196px);left:calc(env(safe-area-inset-left) + 6px);transform:none;max-width:70vw;text-align:left} #toasts{top:calc(env(safe-area-inset-top) + 250px)} }
-#hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:6;display:flex;align-items:center;gap:6px}
-#hbSlots{display:flex;gap:4px;background:var(--cream);border:3px solid var(--org);border-radius:10px;padding:4px;box-shadow:0 0 0 2px var(--org2),0 3px 0 2px #0008}
-.slot{width:48px;height:48px;border-radius:7px;background:#f4dfb6;border:2px solid #d9a564;position:relative;padding:0;display:flex;align-items:center;justify-content:center}
+@media (orientation:portrait){ #quest{top:auto;bottom:auto;top:calc(env(safe-area-inset-top) + 140px);left:calc(env(safe-area-inset-left) + 5px);transform:none;max-width:70vw;text-align:left} #toasts{top:calc(env(safe-area-inset-top) + 170px)} #modal:not(.nopor) .choices{margin-right:calc(min(26vh,180px) * .875 + 2%)} .dpor{height:min(26vh,180px)} .choices{max-height:calc(100vh - 250px)} }
+#hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 6px);z-index:6;display:flex;align-items:center;gap:4px}
+#hbSlots{display:flex;gap:3px;background:var(--cream);border:2px solid var(--org);border-radius:8px;padding:3px;box-shadow:0 0 0 1.5px var(--org2),0 2px 0 1px #0008}
+.slot{width:36px;height:36px;border-radius:6px;background:#f4dfb6;border:2px solid #d9a564;position:relative;padding:0;display:flex;align-items:center;justify-content:center}
 .slot.prod{background:#e6d6f4;border-color:#9a6ac8}
 .slot.trash{border-color:#d8432f;background:#ffe3dc}
-.slot .sic{width:36px;height:36px;image-rendering:pixelated}
-.slot b{position:absolute;right:2px;bottom:0;font-family:'Silk';font-weight:700;font-size:11px;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000}
-.hbtn{width:52px;height:52px;border-radius:9px;border:3px solid #2a1d18;box-shadow:0 3px 0 #0009;padding:0;position:relative}
-.hbtn.money{background:linear-gradient(#e8e86a,#c4c42a)} .hbtn.money i{position:absolute;left:9px;top:12px;width:30px;height:20px;background:#3fae4a;border:3px solid #1f6e2a;border-radius:3px;box-shadow:4px 4px 0 #2f8a3a}
-.hbtn.trash{background:linear-gradient(#ff6a5a,#c4302a);border-color:#6a1410} .hbtn.trash i{position:absolute;left:14px;top:11px;width:18px;height:24px;border:3px solid #fff;border-top-width:5px;border-radius:2px 2px 4px 4px}
+.slot .sic{width:28px;height:28px;image-rendering:pixelated}
+.slot b{position:absolute;right:1px;bottom:0;font-family:'Silk';font-weight:700;font-size:9px;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000}
+.hbtn{width:38px;height:38px;border-radius:7px;border:2px solid #2a1d18;box-shadow:0 3px 0 #0009;padding:0;position:relative}
+.hbtn.money{background:linear-gradient(#e8e86a,#c4c42a)} .hbtn.money i{position:absolute;left:6px;top:9px;width:21px;height:14px;background:#3fae4a;border:2px solid #1f6e2a;border-radius:2px;box-shadow:3px 3px 0 #2f8a3a}
+.hbtn.trash{background:linear-gradient(#ff6a5a,#c4302a);border-color:#6a1410} .hbtn.trash i{position:absolute;left:10px;top:7px;width:14px;height:19px;border:2px solid #fff;border-top-width:4px;border-radius:2px 2px 3px 3px}
 .hbtn.trash.on{outline:3px solid #ffd34e}
-.hbtn.more{width:auto;min-width:36px;height:30px;background:var(--cream);border-color:var(--org2);font-family:'Silk';font-weight:700;font-size:11px;color:var(--txt)}
-@media (orientation:portrait){#hotbar{bottom:calc(env(safe-area-inset-bottom) + 190px)} .slot{width:42px;height:42px} .hbtn{width:44px;height:44px}}
+.hbtn.more{width:auto;min-width:28px;height:24px;background:var(--cream);border-color:var(--org2);font-family:'Silk';font-weight:700;font-size:9px;color:var(--txt)}
+@media (orientation:portrait){#hotbar{bottom:calc(env(safe-area-inset-bottom) + 140px)}}
+/* HP tablet */
+#phone{position:fixed;inset:0;z-index:26;background:rgba(10,8,14,.55);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tdev{width:min(94vw,800px);height:min(94vh,480px);background:#24202a;border:3px solid #4a4452;border-radius:22px;padding:9px 14px;box-shadow:0 6px 0 #000a,inset 0 0 0 2px #120f16;display:flex}
+.tscr{flex:1;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--cream)}
+.tbar{display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--org);border-bottom:3px solid var(--org2)}
+.tbar span{flex:1;color:#fff;font-weight:700;font-size:16px;text-shadow:0 1px 0 #6a2a00}
+.tbar button{font-family:'Silk';font-weight:700;font-size:11px;color:#fff;background:var(--org2);border:2px solid #fff;border-radius:7px;height:28px;padding:0 9px}
+.tbar #phClose{background:#d8432f}
+#phBody{flex:1;overflow-y:auto;padding:10px 12px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#phone.home #phBody{background:linear-gradient(160deg,#6fc3e6,#bfe6c4 60%,#f3d79a)}
+.appgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 6px;padding:10px 4px}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;padding:0;font-family:'Pix'}
+.aic{width:54px;height:54px;border-radius:14px;border:3px solid rgba(0,0,0,.28);box-shadow:0 3px 0 #0006,inset 0 2px 0 #fff6;display:flex;align-items:center;justify-content:center}
+.aic canvas{width:36px;height:36px;image-rendering:pixelated}
+.anm{font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000}
+.mapwrap{display:flex;gap:10px;height:100%}
+.mapbox{flex:none;height:100%;border:3px solid var(--org2);border-radius:8px;overflow:hidden;background:#3a7a3a}
+.mapbox canvas{height:100%;width:auto;display:block}
+.maplist{flex:1;overflow-y:auto;min-width:0;touch-action:pan-y}
+#phone:not(.home) #phBody:has(.mapwrap){overflow:hidden}
+.row.slim{padding:4px 8px;margin-bottom:5px}.row.slim .nm{font-size:14px}.row.slim .btn{font-size:13px;padding:4px 9px}
+@media (orientation:portrait){.tdev{height:min(88vh,760px)} .mapwrap{flex-direction:column} .mapbox{height:auto;max-height:55%} .mapbox canvas{width:100%;height:auto} .appgrid{grid-template-columns:repeat(4,1fr)}}
+/* popup hadiah */
+#reward{position:fixed;inset:0;z-index:45;background:rgba(10,8,14,.45);display:flex;align-items:center;justify-content:center}
+.rwbox{width:min(84vw,400px);background:#fdf6e6;border:3px solid var(--org2);border-radius:14px;overflow:hidden;box-shadow:0 6px 0 #000a;animation:pop .22s ease}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.rwhead{height:24px;background:var(--org);border-bottom:3px solid var(--org2);box-shadow:inset 0 2px 0 #ffa95a}
+.rwbody{padding:12px 16px 14px;text-align:center}
+#rwText{font-size:17px;font-weight:700;white-space:pre-line;color:var(--txt);line-height:1.3}
+#rwBox{width:76px;height:76px;margin:10px auto 12px;border:4px solid #c9893f;border-radius:10px;background:#f4dfb6;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 #0001}
+#rwIc{width:56px;height:56px;image-rendering:pixelated}
+#rwOk{width:70%;font-size:20px;padding:8px;text-align:center}
 #minigame{position:fixed;inset:0;z-index:35;background:rgba(10,8,14,.85);display:flex;align-items:center;justify-content:center}
 #flash{position:fixed;inset:0;z-index:28;pointer-events:none;background:#d93a2a;opacity:0;transition:opacity .2s}
 </style>
@@ -161,7 +196,9 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 <div id="actLabel" class="hide"></div>
 <div id="toasts"></div>
 <div id="flash"></div>
-<div id="modal" class="hide"><div class="dbox"><div class="dhead"><canvas id="dPor" width="64" height="64"></canvas><div><div class="dname" id="dName"></div><div class="dsub" id="dSub"></div></div></div><div class="dtext" id="dText"></div><div class="choices" id="dCh"></div></div></div>
+<div id="modal" class="hide"><div class="dwrap"><div class="choices" id="dCh"></div><div class="dbot"><canvas id="dPor" class="dpor" width="56" height="64"></canvas><div class="dbox"><div class="dhead"><div class="dtab"><span id="dName"></span><span class="dsub" id="dSub"></span></div><div class="dheart" id="dHeart"></div></div><div class="dtext" id="dText"></div></div></div></div></div>
+<div id="phone" class="hide"><div class="tdev"><div class="tscr"><div class="tbar"><button id="phBack">&lt; KEMBALI</button><span id="phTitle">HP</span><button id="phClose">X</button></div><div id="phBody"></div></div></div></div>
+<div id="reward" class="hide"><div class="rwbox"><div class="rwhead"></div><div class="rwbody"><div id="rwText"></div><div id="rwBox"><canvas id="rwIc" width="16" height="16"></canvas></div><button id="rwOk" class="btn gold">OK</button></div></div></div>
 <div id="panel" class="hide"><div class="pbox"><div class="ptitle"><span id="pTitle"></span><button class="pclose" id="pClose">X</button></div><div class="tabs" id="pTabs"></div><div class="pbody" id="pBody"></div></div></div>
 <div id="minigame" class="hide"></div>
 <div id="title"></div>
@@ -1001,31 +1038,77 @@ const Audio8 = (() => {
   let ac = null, master = null, musicGain = null, sfxGain = null, timer = null, step = 0, mode = 'day', nextT = 0;
   let musicOn = true, sfxOn = true;
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
-  // lagu siang: santai, nada pentatonik kampung
-  const DAY = {
-    bpm: 104,
-    lead: [72, 0, 74, 76, 0, 79, 76, 74, 72, 0, 69, 0, 72, 74, 0, 0, 76, 0, 79, 81, 0, 79, 76, 0, 74, 76, 74, 72, 69, 0, 0, 0,
-      72, 0, 74, 76, 0, 79, 81, 79, 76, 0, 74, 0, 76, 79, 0, 0, 81, 79, 76, 74, 0, 72, 74, 0, 72, 0, 69, 67, 69, 0, 0, 0],
-    bass: [48, 0, 55, 0, 48, 0, 55, 0, 45, 0, 52, 0, 45, 0, 52, 0, 41, 0, 48, 0, 41, 0, 48, 0, 43, 0, 50, 0, 43, 0, 50, 0],
-    kick: [1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0], snare: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1],
-    wave: 'square', leadVol: 0.05,
+  // ---- Musik santai nuansa Sunda: kecapi + suling + kendang + goong ----
+  // tangga nada degung (perkiraan) buat siang, madenda buat malam
+  const SONG = {
+    day: { bpm: 84, root: 62, sc: [0, 4, 5, 7, 11], order: 'ABACRABDR', kend: 1, sparse: 0 },
+    night: { bpm: 68, root: 57, sc: [0, 1, 5, 7, 8], order: 'ARCRDRR', kend: 0, sparse: 1 },
   };
-  // lagu malam: tegang, minor
-  const NIGHT = {
-    bpm: 92,
-    lead: [69, 0, 0, 72, 0, 71, 0, 0, 69, 0, 67, 0, 64, 0, 0, 0, 69, 0, 0, 72, 0, 74, 0, 76, 75, 0, 74, 0, 72, 0, 0, 0,
-      76, 0, 0, 74, 0, 72, 0, 0, 71, 0, 72, 0, 69, 0, 0, 0, 64, 0, 67, 0, 69, 0, 72, 0, 71, 0, 68, 0, 69, 0, 0, 0],
-    bass: [45, 0, 45, 0, 0, 45, 0, 0, 41, 0, 41, 0, 0, 41, 0, 0, 43, 0, 43, 0, 0, 43, 0, 0, 40, 0, 40, 0, 44, 0, 44, 0],
-    kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0], snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
-    wave: 'triangle', leadVol: 0.07,
+  const PHR = {
+    A: [[7, 3], [6, 1], [5, 2], [6, 2], [7, 4], [null, 4], [8, 2], [7, 1], [6, 1], [5, 4], [null, 8]],
+    B: [[5, 2], [6, 2], [7, 2], [9, 2], [8, 6], [7, 2], [6, 2], [5, 2], [4, 2], [5, 2], [2, 6], [null, 2]],
+    C: [[9, 3], [8, 1], [7, 4], [6, 2], [7, 2], [5, 4], [4, 2], [5, 1], [6, 1], [7, 4], [5, 8]],
+    D: [[7, 2], [6, 2], [5, 4], [4, 2], [2, 2], [4, 4], [5, 3], [4, 1], [2, 4], [0, 8]],
+    R: [[null, 32]],
   };
+  // ubah frasa jadi daftar per langkah: [nada, panjang] di awal not
+  const steps = {}; for (const k in PHR) { const arr = new Array(32).fill(null); let i = 0; for (const [d, l] of PHR[k]) { if (d !== null) arr[i] = [d, l]; i += l; } steps[k] = arr; }
+  const KPAT = [0, 2, 4, 5, 4, 2, 3, 2], KBASE = [0, 0, -2, -1];
+  let echoIn = null, cur = 'day', pos = 0, lastSul = 0;
+  const pluckCache = new Map();
+  function deg(song, d) { const o = Math.floor(d / 5), i = ((d % 5) + 5) % 5; return song.root + 12 * o + song.sc[i]; }
+  function pluckBuf(midi) {
+    if (pluckCache.has(midi)) return pluckCache.get(midi);
+    const sr = ac.sampleRate, f = N(midi), per = Math.max(2, Math.round(sr / f)), len = Math.floor(sr * 1.8), buf = ac.createBuffer(1, len, sr), y = buf.getChannelData(0);
+    let prev = 0; for (let i = 0; i < per; i++) { const r = Math.random() * 2 - 1; prev = prev * 0.5 + r * 0.5; y[i] = prev; }
+    for (let i = per; i < len; i++) y[i] = 0.5 * (y[i - per] + (y[i - per - 1] || 0)) * 0.9965;
+    pluckCache.set(midi, buf); return buf;
+  }
+  function pluck(midi, t, vol) {
+    const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    s.buffer = pluckBuf(midi); f.type = 'lowpass'; f.frequency.value = 3200; g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(musicGain); g.connect(echoIn); s.start(t); s.stop(t + 1.8);
+  }
+  function suling(midi, t, dur, vol) {
+    const f = N(midi), o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain(), lp = ac.createBiquadFilter();
+    const lfo = ac.createOscillator(), lg = ac.createGain();
+    o.type = 'sine'; o2.type = 'triangle';
+    const from = lastSul ? N(lastSul) : f * 0.94; lastSul = midi;
+    o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.07);
+    o2.frequency.setValueAtTime(from, t); o2.frequency.exponentialRampToValueAtTime(f, t + 0.07);
+    lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.011, t + Math.min(0.5, dur * 0.6));
+    lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    g2.gain.value = 0.18; o2.connect(g2); g2.connect(g); o.connect(g);
+    lp.type = 'lowpass'; lp.frequency.value = 2600; g.connect(lp); lp.connect(musicGain); lp.connect(echoIn);
+    const end = t + dur;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.07); g.gain.setValueAtTime(vol * 0.85, end - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.12);
+    for (const x of [o, o2, lfo]) { x.start(t); x.stop(end + 0.15); }
+    // napas tiupan
+    noiseTo(t, 0.09, vol * 0.25, echoIn, 2500);
+  }
+  function goong(t, midi, vol, len) {
+    for (const det of [1, 1.006]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(N(midi) * det * 1.04, t); o.frequency.exponentialRampToValueAtTime(N(midi) * det, t + 0.25); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + len + 0.05); }
+  }
+  function kendang(t, hi, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(hi ? 420 : 170, t); o.frequency.exponentialRampToValueAtTime(hi ? 300 : 85, t + (hi ? 0.06 : 0.16));
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + (hi ? 0.09 : 0.22));
+    o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + 0.25);
+    if (hi) noiseTo(t, 0.03, vol * 0.25, musicGain, 3000);
+  }
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
-    musicGain = ac.createGain(); musicGain.gain.value = musicOn ? 0.55 : 0; musicGain.connect(master);
-    sfxGain = ac.createGain(); sfxGain.gain.value = sfxOn ? 0.7 : 0; sfxGain.connect(master);
-    nextT = ac.currentTime + 0.1;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
+    master = ac.createGain(); master.gain.value = 1.2; comp.connect(master); master.connect(ac.destination);
+    musicGain = ac.createGain(); musicGain.gain.value = musicOn ? 1 : 0; musicGain.connect(comp);
+    sfxGain = ac.createGain(); sfxGain.gain.value = sfxOn ? 0.7 : 0; sfxGain.connect(comp);
+    // gema (echo) buat kecapi & suling
+    echoIn = ac.createGain(); echoIn.gain.value = 0.32;
+    const dl = ac.createDelay(2), fb = ac.createGain(), lp = ac.createBiquadFilter();
+    dl.delayTime.value = 0.54; fb.gain.value = 0.36; lp.type = 'lowpass'; lp.frequency.value = 2000;
+    echoIn.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(musicGain);
+    nextT = ac.currentTime + 0.15;
     timer = setInterval(schedule, 50);
   }
   function tone(freq, t, dur, type, vol, dest, slide) {
@@ -1034,25 +1117,35 @@ const Audio8 = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
   }
-  function noise(t, dur, vol, dest, hp) {
-    const len = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  function noiseTo(t, dur, vol, dest, hp) {
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
     f.type = 'highpass'; f.frequency.value = hp || 1000; s.buffer = buf; g.gain.value = vol;
     s.connect(f); f.connect(g); g.connect(dest); s.start(t);
   }
+  function noise(t, dur, vol, dest, hp) { noiseTo(t, dur, vol, dest, hp); }
   function schedule() {
     if (!ac) return;
-    const song = mode === 'night' ? NIGHT : DAY, sp = 60 / song.bpm / 2;
-    while (nextT < ac.currentTime + 0.25) {
-      const i = step % song.lead.length, ln = song.lead[i];
-      if (ln) tone(N(ln), nextT, sp * 1.6, song.wave, song.leadVol, musicGain);
-      if (step % 2 === 0) { const bn = song.bass[(step / 2) % song.bass.length]; if (bn) tone(N(bn), nextT, sp * 1.8, 'triangle', 0.12, musicGain); }
-      const di = step % 16;
-      if (song.kick[di]) tone(110, nextT, 0.12, 'sine', 0.22, musicGain, 40);
-      if (song.snare[di]) noise(nextT, 0.08, 0.06, musicGain, 1800);
-      if (step % 2 === 1) noise(nextT, 0.025, 0.02, musicGain, 7000);
-      nextT += sp; step++;
+    while (nextT < ac.currentTime + 0.3) {
+      if (pos % 32 === 0 && cur !== mode) { cur = mode; step = 0; pos = 0; lastSul = 0; }
+      const song = SONG[cur], sp = 60 / song.bpm / 2;
+      const phrase = song.order[Math.floor(step / 32) % song.order.length], si = step % 32, bar = Math.floor(si / 8), b8 = si % 8;
+      // suling
+      const nt = steps[phrase][si];
+      if (nt) suling(deg(song, nt[0]), nextT, nt[1] * sp * 0.96, 0.15);
+      if (phrase === 'R' && si === 31) lastSul = 0;
+      // kecapi
+      const base = KBASE[bar];
+      if (!song.sparse || b8 % 2 === 0) pluck(deg(song, base + KPAT[b8] - 5), nextT, song.sparse ? 0.26 : 0.22);
+      if (b8 === 0 || b8 === 4) pluck(deg(song, base - 5) - 12, nextT, 0.3);
+      // kendang
+      if (song.kend) { const v = 0.16; if (b8 === 0 || b8 === 3 || (b8 === 6 && bar % 2)) kendang(nextT, 0, v); if (b8 === 2 || b8 === 5 || b8 === 7) kendang(nextT, 1, v * 0.55); }
+      else if (b8 === 4 && bar % 2) kendang(nextT, 1, 0.06);
+      // goong & kempul
+      if (si === 0) goong(nextT, song.root - 24, 0.32, 3.2);
+      if (si === 16) goong(nextT, deg(song, 3) - 24, 0.16, 1.6);
+      nextT += sp; step++; pos++;
     }
   }
   const sfx = {
@@ -1068,12 +1161,101 @@ const Audio8 = (() => {
   return {
     init, sfx,
     setMode(m) { mode = m; },
-    toggleMusic() { musicOn = !musicOn; if (musicGain) musicGain.gain.value = musicOn ? 0.55 : 0; return musicOn; },
+    toggleMusic() { musicOn = !musicOn; if (musicGain) musicGain.gain.value = musicOn ? 1 : 0; return musicOn; },
     toggleSfx() { sfxOn = !sfxOn; if (sfxGain) sfxGain.gain.value = sfxOn ? 0.7 : 0; return sfxOn; },
     get musicOn() { return musicOn; }, get sfxOn() { return sfxOn; },
     suspend() { if (ac) ac.suspend(); }, resume() { if (ac) ac.resume(); },
   };
 })();
+
+// ===== POTRET BESAR (pixel bust, dibuat dari kode) & IKON APLIKASI =====
+const bigPorCache = new Map();
+function bigPortrait(look) {
+  const key = JSON.stringify(look);
+  if (bigPorCache.has(key)) return bigPorCache.get(key);
+  const W = 56, H = 64, c = mkCanvas(W, H), g = c.getContext('2d');
+  const P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const skin = look.skin || '#e0ac7e', sk = pal4(skin), hairC = look.hairColor || '#2a1d16', hp = pal4(hairC);
+  const shirt = look.shirt || '#555', sp = pal4(shirt), hij = look.hijab || '#c84f6e', hjp = pal4(hij);
+  const style = look.hair || 'short', fem = !!look.blush || !!look.skirt;
+  // lebar wajah per baris (y 12..39)
+  const fy0 = 12, fy1 = 40;
+  const hw = y => { const t = (y - fy0) / (fy1 - fy0); if (t < 0.12) return 9 + t * 25; if (t < 0.62) return 12; return Math.round(12 - (t - 0.62) * (fem ? 16 : 13)); };
+  // rambut belakang (panjang)
+  if (style === 'long') { for (let y = 10; y < 54; y++) { const w = y < 40 ? 15 : 15 - (y - 40) * 0.3; P(28 - w, y, w * 2, 1, y % 5 === 0 ? hp[2] : hp[1]); } }
+  if (style === 'bun') { for (let y = 2; y < 10; y++) { const w = Math.round(5 * Math.sqrt(1 - ((y - 6) / 4.2) ** 2)); P(28 - w, y, w * 2, 1, y < 5 ? hp[0] : hp[1]); } }
+  // bahu & baju
+  for (let y = 44; y < H; y++) {
+    const w = Math.min(24, 9 + (y - 44) * 2.2);
+    for (let x = Math.round(28 - w); x < Math.round(28 + w); x++) { const f = (x - (28 - w)) / (2 * w); P(x, y, 1, 1, f < 0.2 ? sp[0] : f < 0.75 ? sp[1] : sp[2]); }
+  }
+  // leher
+  P(23, 37, 10, 9, sk[2]); P(23, 37, 10, 2, sk[3]);
+  // kerah / detail baju
+  if (style === 'peci' || look.mustache) { P(22, 44, 5, 5, '#f4efe4'); P(29, 44, 5, 5, '#f4efe4'); P(27, 46, 2, 18, sp[3]); for (let y = 49; y < 64; y += 5) P(27, y, 2, 1, '#e8e2d0'); }
+  else if (fem) { P(22, 44, 12, 2, sp[3]); P(24, 46, 8, 3, sk[2]); }
+  else { P(22, 44, 12, 3, sp[3]); P(25, 44, 6, 2, sk[2]); }
+  // hijab: kain menutupi kepala & bahu
+  if (style === 'hijab') {
+    for (let y = 6; y < 58; y++) {
+      const w = y < 14 ? 8 + (y - 6) * 1.1 : y < 40 ? 17 : Math.min(26, 17 + (y - 40) * 1.2);
+      for (let x = Math.round(28 - w); x < Math.round(28 + w); x++) { const f = (x - (28 - w)) / (2 * w); P(x, y, 1, 1, f < 0.18 ? hjp[0] : f < 0.78 ? hjp[1] : hjp[2]); }
+    }
+    for (let y = 46; y < 58; y += 4) P(20, y, 16, 1, hjp[2]);
+  }
+  // wajah
+  for (let y = fy0; y < fy1; y++) { const w = hw(y); for (let x = 28 - w; x < 28 + w; x++) { const f = (x - (28 - w)) / (2 * w); P(x, y, 1, 1, f > 0.86 ? sk[2] : f < 0.12 ? sk[0] : sk[1]); } }
+  if (style === 'hijab') { for (let y = fy0 - 2; y < fy0 + 4; y++) P(15, y, 26, 1, hjp[1]); P(15, fy0 + 3, 26, 1, hjp[2]); }
+  // telinga
+  if (style !== 'hijab' && style !== 'long') { P(15, 24, 2, 5, sk[2]); P(39, 24, 2, 5, sk[2]); }
+  // rambut depan
+  if (style === 'short' || style === 'peci' || style === 'spiky' || style === 'bun' || style === 'long') {
+    for (let y = 6; y < 20; y++) { const w = y < 10 ? 8 + (y - 6) * 1.6 : 14; for (let x = 28 - w; x < 28 + w; x++) { if (y > 15 && x > 18 && x < 38 && ((x + y) % 5 > 1 || y > 17)) continue; const f = (x - (28 - w)) / (2 * w); P(x, y, 1, 1, f < 0.2 ? hp[0] : f > 0.8 ? hp[2] : hp[1]); } }
+    P(14, 18, 3, style === 'long' ? 20 : 8, hp[1]); P(39, 18, 3, style === 'long' ? 20 : 8, hp[2]);
+    for (let x = 18; x < 38; x += 3) P(x, 7 + (x % 2), 2, 1, hp[0]);
+  }
+  if (style === 'spiky') { for (let x = 14; x < 42; x += 4) { P(x, 3, 3, 4, hp[1]); P(x + 1, 1, 1, 2, hp[1]); } }
+  if (style === 'peci') { for (let y = 3; y < 13; y++) P(15, y, 26, 1, y < 5 ? '#3a3a3a' : '#1c1c1c'); P(15, 11, 26, 2, '#3a3a3a'); }
+  // mata
+  const eyeY = 25, iris = fem ? '#5a3a2a' : '#2a1d16';
+  for (const ex of [20, 31]) {
+    P(ex, eyeY, 6, 4, '#fbf8f2'); P(ex + 1, eyeY, 4, 4, iris); P(ex + 2, eyeY + 1, 2, 2, '#120c0c'); P(ex + 1, eyeY, 1, 1, '#fff'); P(ex + 3, eyeY + 2, 1, 1, '#fff');
+    P(ex - (fem ? 1 : 0), eyeY - 1, 6 + (fem ? 1 : 0), 1, '#1a1210'); if (fem) P(ex + (ex < 28 ? -1 : 6), eyeY - 2, 1, 1, '#1a1210');
+    P(ex, eyeY - (style === 'hijab' ? 3 : 4), 6, 1, style === 'hijab' ? '#3a2a20' : hp[3]);
+  }
+  // hidung, mulut, pipi
+  P(28, 29, 1, 3, sk[2]); P(27, 32, 3, 1, sk[3]);
+  P(25, 35, 6, 1, '#8a3a32'); P(26, 36, 4, 1, fem ? '#d96a6a' : '#a0524a');
+  if (look.blush) { P(19, 31, 4, 1, '#f08a8a'); P(33, 31, 4, 1, '#f08a8a'); }
+  if (look.mustache) { P(24, 33, 8, 2, hp[3]); }
+  if (look.hairColor === '#cfcfcf' || look.hairColor === '#e6e6e6') { P(20, 31, 2, 1, sk[3]); P(34, 31, 2, 1, sk[3]); } // keriput dikit
+  // garis tepi
+  const id = g.getImageData(0, 0, W, H), d = id.data, out = g.createImageData(W, H), o = out.data;
+  const A = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : d[(y * W + x) * 4 + 3];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3]) { o[i] = d[i]; o[i + 1] = d[i + 1]; o[i + 2] = d[i + 2]; o[i + 3] = 255; } else if (A(x - 1, y) || A(x + 1, y) || A(x, y - 1) || A(x, y + 1)) { o[i] = 26; o[i + 1] = 18; o[i + 2] = 16; o[i + 3] = 255; } }
+  g.putImageData(out, 0, 0);
+  bigPorCache.set(key, c);
+  return c;
+}
+
+// ikon aplikasi HP 20x20
+function appIcon(kind) {
+  const c = mkCanvas(20, 20), g = c.getContext('2d'), P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const W = '#ffffff';
+  switch (kind) {
+    case 'peta': P(3, 4, 14, 12, '#7ad06a'); P(3, 9, 14, 2, '#f2d14a'); P(9, 4, 2, 12, '#f2d14a'); P(12, 5, 4, 5, '#e5533d'); P(13, 10, 2, 2, '#e5533d'); P(13, 6, 2, 2, W); break;
+    case 'kontak': P(5, 4, 4, 5, W); P(5, 9, 3, 4, W); P(6, 13, 4, 3, W); P(10, 13, 5, 3, W); break;
+    case 'pesan': P(3, 4, 14, 10, W); P(6, 14, 3, 3, W); P(5, 7, 10, 1, '#3a8a3a'); P(5, 10, 7, 1, '#3a8a3a'); break;
+    case 'ojek': P(4, 12, 4, 4, W); P(12, 12, 4, 4, W); P(5, 13, 2, 2, '#2fa04a'); P(13, 13, 2, 2, '#2fa04a'); P(7, 10, 6, 2, W); P(9, 5, 3, 5, W); P(9, 3, 3, 2, W); break;
+    case 'misi': P(8, 3, 4, 9, W); P(8, 14, 4, 3, W); break;
+    case 'status': P(8, 2, 4, 4, W); P(5, 7, 10, 2, W); P(8, 9, 4, 5, W); P(7, 14, 2, 4, W); P(11, 14, 2, 4, W); break;
+    case 'bisnis': P(5, 6, 10, 11, '#f2d14a'); P(7, 3, 6, 3, '#f2d14a'); P(9, 8, 2, 7, '#8a6a1a'); P(7, 9, 6, 1, '#8a6a1a'); P(7, 13, 6, 1, '#8a6a1a'); break;
+    case 'warga': for (const [x, y] of [[4, 5], [11, 5]]) { P(x, y, 2, 2, W); P(x + 3, y, 2, 2, W); P(x - 1, y + 2, 7, 2, W); P(x, y + 4, 5, 2, W); P(x + 1, y + 6, 3, 1, W); } break;
+    case 'tas': P(4, 7, 12, 10, '#c8782e'); P(7, 4, 6, 3, '#c8782e'); P(8, 5, 4, 2, '#3a3a6a'); P(4, 10, 12, 1, '#8a4a1a'); break;
+    case 'atur': P(6, 6, 8, 8, W); P(9, 3, 2, 14, W); P(3, 9, 14, 2, W); P(8, 8, 4, 4, '#5a6a7a'); break;
+  }
+  return c;
+}
 
 // ===== MISI / PETUNJUK =====
 function homeId() { return S.house === 'gedong' ? 'gedong' : 'rumahku'; }
@@ -1101,8 +1283,8 @@ function checkQuest(silent) {
   while (S.qi < QUESTS.length && QUESTS[S.qi].done() && guard++ < 30) {
     const q = QUESTS[S.qi];
     if (!silent) {
-      if (q.rw) { S.clean += q.rw; }
-      Audio8.sfx.coin(); toast('Misi selesai: ' + q.t + (q.rw ? ' (+' + fmt(q.rw) + ')' : ''), 'good');
+      if (q.rw) { S.clean += q.rw; reward('Misi selesai: ' + q.t + '\nAku mendapatkan uang sebanyak ' + fmt(q.rw), moneyIcon()); }
+      else { Audio8.sfx.coin(); toast('Misi selesai: ' + q.t, 'good'); }
     }
     S.qi++;
     const nq = QUESTS[S.qi]; if (nq && nq.start) nq.start();
@@ -1142,8 +1324,20 @@ function questTarget() {
   }
   return null;
 }
-function drawQuestArrow(cx, cy) {
-  const tg = questTarget(); if (!tg) return;
+function drawQuestArrow(cx, cy) { drawPointer(questTarget(), cx, cy, '#ffd34e', 28); }
+// penanda dari peta (biru)
+function wpTarget() {
+  if (S.wp) { const b = BMAP[S.wp]; if (!b) { S.wp = null; return null; } return { x: (b.spot[0] + 0.5) * T, y: (b.spot[1] + 0.5) * T, name: shortName(b) || b.name }; }
+  if (S.wpNpc) { const e = ents.find(e => e.id === S.wpNpc); if (!e || !e.vis) { S.wpNpc = null; return null; } return { x: e.x, y: e.y - 6, name: e.n.name, ent: 1 }; }
+  return null;
+}
+function drawWaypoint(cx, cy) {
+  const tg = wpTarget(); if (!tg) return;
+  if (Math.hypot(tg.x - player.x, tg.y - player.y) < 2.2 * T) { toast('Sampai di ' + tg.name + '!', 'good'); S.wp = null; S.wpNpc = null; return; }
+  drawPointer(tg, cx, cy, '#5ab8ff', 40);
+}
+function drawPointer(tg, cx, cy, col, rad) {
+  if (!tg) return;
   const t = performance.now() / 1000;
   const sx = (tg.x - cx) * SC, sy = (tg.y - cy) * SC;
   const on = sx > 30 && sx < cv.width - 30 && sy > 60 && sy < cv.height - 30;
@@ -1153,21 +1347,21 @@ function drawQuestArrow(cx, cy) {
     const bob = Math.sin(t * 6) * 4 * SC / 3, s = SC * 5;
     const ty = sy - (tg.ent ? 26 : 14) * SC + bob;
     ctx.fillStyle = '#2a1a05'; ctx.beginPath(); ctx.moveTo(sx - s - 3, ty - s - 3); ctx.lineTo(sx + s + 3, ty - s - 3); ctx.lineTo(sx, ty + s * 0.6 + 4); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffd34e'; ctx.beginPath(); ctx.moveTo(sx - s, ty - s); ctx.lineTo(sx + s, ty - s); ctx.lineTo(sx, ty + s * 0.6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(sx - s, ty - s); ctx.lineTo(sx + s, ty - s); ctx.lineTo(sx, ty + s * 0.6); ctx.closePath(); ctx.fill();
   } else {
     // panah di pinggir badan pemain, nunjuk arah target
     const px = (player.x - cx) * SC, py = (player.y - 10 - cy) * SC;
     const a = Math.atan2(tg.y - player.y, tg.x - player.x);
-    const r = 28 * SC + Math.sin(t * 5) * 2 * SC / 3, s = SC * 6.5;
+    const r = rad * SC + Math.sin(t * 5) * 2 * SC / 3, s = SC * 6.5;
     ctx.translate(px + Math.cos(a) * r, py + Math.sin(a) * r); ctx.rotate(a);
     ctx.fillStyle = '#2a1a05'; ctx.beginPath(); ctx.moveTo(s + 4, 0); ctx.lineTo(-s - 2, -s * 0.8 - 3); ctx.lineTo(-s * 0.4, 0); ctx.lineTo(-s - 2, s * 0.8 + 3); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffd34e'; ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s, -s * 0.8); ctx.lineTo(-s * 0.4, 0); ctx.lineTo(-s, s * 0.8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s, -s * 0.8); ctx.lineTo(-s * 0.4, 0); ctx.lineTo(-s, s * 0.8); ctx.closePath(); ctx.fill();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const d = Math.round(Math.hypot(tg.x - player.x, tg.y - player.y) / T);
     const fs = Math.max(14, Math.round(SC * 3.4)); ctx.font = `700 ${fs}px Silk, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const lx = px + Math.cos(a) * (r + 30 * SC), ly = py + Math.sin(a) * (r + 14 * SC) + (Math.abs(Math.sin(a)) < 0.5 ? -10 * SC : 0);
     const txt = (tg.name + ' ' + d + 'm').toUpperCase();
-    ctx.lineWidth = Math.max(3, fs * 0.32); ctx.strokeStyle = '#1a1210'; ctx.strokeText(txt, lx, ly); ctx.fillStyle = '#ffd34e'; ctx.fillText(txt, lx, ly);
+    ctx.lineWidth = Math.max(3, fs * 0.32); ctx.strokeStyle = '#1a1210'; ctx.strokeText(txt, lx, ly); ctx.fillStyle = col; ctx.fillText(txt, lx, ly);
   }
   ctx.restore();
 }
@@ -1255,6 +1449,203 @@ function setupHotbar() {
   $('hbMoney').onclick = () => { Audio8.init(); Audio8.sfx.blip(); openMenu('bisnis'); };
   $('hbTrash').onclick = () => { Audio8.sfx.blip(); trashMode = !trashMode; toast(trashMode ? 'Pilih barang yang mau dibuang' : 'Mode buang mati'); renderHotbar(); };
   $('hbMore').onclick = () => { Audio8.sfx.blip(); hbPage++; renderHotbar(); };
+}
+
+// ===== HP (tablet): Peta, Kontak, Pesan, Ojek, Misi, Status, dll + popup hadiah =====
+const APPS = [
+  ['peta', 'Peta', '#3aa0d8'], ['kontak', 'Kontak', '#3fae4a'], ['pesan', 'Pesan', '#2f8a3a'], ['ojek', 'Ojek', '#20a05a'], ['misi', 'Misi', '#e8791f'],
+  ['status', 'Status', '#6a7a8a'], ['bisnis', 'Bisnis', '#8a6a2a'], ['warga', 'Warga', '#d9536a'], ['tas', 'Tas', '#a0602a'], ['atur', 'Pengaturan', '#4a5a6a'],
+];
+let phoneApp = null;
+function phoneOpen(app) {
+  Audio8.init(); Audio8.sfx.blip();
+  $('phone').classList.remove('hide');
+  if (app) return phoneShow(app);
+  $('phone').classList.add('home');
+  phoneApp = null;
+  $('phTitle').textContent = 'HP ' + (S ? S.name : '');
+  const grid = APPS.map(([k, n, col]) => `<button class="app" data-app="${k}"><span class="aic" style="background:${col}"><canvas data-ic="${k}" width="20" height="20"></canvas></span><span class="anm">${n}${k === 'pesan' && S.rank < 4 ? ' 🔒' : ''}</span></button>`).join('');
+  $('phBody').innerHTML = `<div class="appgrid">${grid}</div>`;
+  $('phBody').querySelectorAll('canvas[data-ic]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(appIcon(c.dataset.ic), 0, 0); });
+  $('phBody').querySelectorAll('[data-app]').forEach(b => b.onclick = () => { Audio8.sfx.blip(); phoneShow(b.dataset.app); });
+  $('phBack').style.visibility = 'hidden';
+}
+function phoneClose() { $('phone').classList.add('hide'); phoneApp = null; updateHUD(); }
+function phoneView(title, html) {
+  $('phone').classList.remove('hide'); $('phone').classList.remove('home');
+  $('phTitle').textContent = title; $('phBody').innerHTML = html; $('phBack').style.visibility = 'visible';
+  $('phBody').scrollTop = 0;
+}
+function phoneShow(app) {
+  phoneApp = app;
+  if (app === 'peta') return mapApp();
+  if (app === 'kontak') return contactApp();
+  if (app === 'pesan') return chatApp();
+  if (app === 'ojek') return ojekApp();
+  if (app === 'misi') { const q = curQuest(); return phoneView('Misi', q ? `<div class="sec">Misi ${S.qi + 1} dari ${QUESTS.length}</div><div class="kv" style="font-size:17px"><b>${q.t}</b></div><div class="note" style="white-space:pre-line;font-size:15px;margin-top:6px">${q.h}</div>${q.prog ? `<div class="kv"><span>Progres</span><b>${q.prog()}</b></div>` : ''}<div class="sec">Selesai</div>` + QUESTS.slice(0, S.qi).map(x => `<div class="kv"><span>✓ ${x.t}</span></div>`).join('') : '<div class="note">Semua misi selesai. Kamu Bos Besar!</div>'); }
+  if (app === 'atur') return openMenu('sistem');
+  return openMenu(app);
+}
+
+// ---------- PETA ----------
+let mapCanvas = null;
+function buildMapCanvas() {
+  const sc = 0.25, c = mkCanvas(Math.round(MW * T * sc), Math.round(MH * T * sc)), g = c.getContext('2d');
+  g.imageSmoothingEnabled = true; g.drawImage(ground, 0, 0, c.width, c.height);
+  for (const o of objs) if (o.c && o.k !== 'lamp') g.drawImage(o.c, (o.x * T + (o.ox || -8)) * sc, (o.y * T + (o.oy || -22)) * sc, o.c.width * sc, o.c.height * sc);
+  for (const b of BUILDINGS) { const bc = bCanvas[b.id]; if (bc) g.drawImage(bc.c, bc.ox * sc, bc.oy * sc, bc.c.width * sc, bc.c.height * sc); }
+  mapCanvas = c;
+}
+const PLACE_GROUPS = [
+  ['Rumah & usaha kamu', ['rumahku', 'gedong', 'gudang', 'w_lele', 'w_ayam']],
+  ['Ibadah & umum', ['masjid', 'gereja', 'sekolah', 'perpus', 'puskesmas', 'pos', 'polsek']],
+  ['Belanja & kerja', ['pasar', 'toko', 'w_iza', 'warkop', 'salon', 'bengkel', 'pengacara']],
+];
+function mapApp() {
+  if (!mapCanvas) buildMapCanvas();
+  const list = PLACE_GROUPS.map(([gname, ids]) => `<div class="sec">${gname}</div>` + ids.map(id => { const b = BMAP[id]; const on = S.wp === id; return `<div class="row slim"><div class="info"><div class="nm">${b.name}</div></div><button class="btn ${on ? 'gold' : ''}" data-a="wp" data-v="${id}">${on ? 'Ditandai' : 'Tandai'}</button></div>`; }).join('')).join('');
+  phoneView('Peta Sukamaju', `<div class="mapwrap"><div class="mapbox"><canvas id="mapC"></canvas></div><div class="maplist"><div class="note">Tap tempat di peta atau di daftar buat ditandai. Panah biru bakal nunjukin jalannya.</div>${list}</div></div>`);
+  const cv2 = $('mapC'), g = cv2.getContext('2d');
+  cv2.width = mapCanvas.width; cv2.height = mapCanvas.height;
+  const draw = () => {
+    if (!$('mapC')) return;
+    g.drawImage(mapCanvas, 0, 0);
+    const sc = 0.25, t = performance.now() / 300;
+    g.font = '700 8px Silk, monospace'; g.textAlign = 'center'; g.lineJoin = 'round';
+    for (const b of BUILDINGS) { const x = (b.x + b.w / 2) * T * sc, y = (b.y + b.h) * T * sc + 2; const nm = shortName(b); g.lineWidth = 3; g.strokeStyle = '#1a1210'; g.strokeText(nm, x, y + 6); g.fillStyle = S.wp === b.id ? '#5ab8ff' : '#fff'; g.fillText(nm, x, y + 6); }
+    if (S.wp) { const b = BMAP[S.wp]; g.strokeStyle = '#5ab8ff'; g.lineWidth = 2; g.strokeRect(b.x * T * sc - 2, b.y * T * sc - 2, b.w * T * sc + 4, b.h * T * sc + 4); }
+    const px = player.x * sc, py = player.y * sc; g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, 5, 0, 7); g.fill(); g.fillStyle = Math.sin(t) > 0 ? '#e5533d' : '#ff9a6a'; g.beginPath(); g.arc(px, py, 3.5, 0, 7); g.fill();
+    g.font = '700 7px Silk'; g.lineWidth = 3; g.strokeText('KAMU', px, py - 7); g.fillStyle = '#ffd34e'; g.fillText('KAMU', px, py - 7);
+    if (phoneApp === 'peta') requestAnimationFrame(draw);
+  };
+  draw();
+  cv2.onclick = ev => {
+    const r = cv2.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * MW, y = (ev.clientY - r.top) / r.height * MH;
+    let best = null, bd = 6;
+    for (const b of BUILDINGS) { const d = Math.hypot(b.x + b.w / 2 - x, b.y + b.h / 2 - y); if (d < bd) { bd = d; best = b; } }
+    if (best) { setWaypoint(best.id); mapApp(); }
+  };
+  bindBtns({ wp: id => { setWaypoint(S.wp === id ? null : id); mapApp(); } });
+}
+function shortName(b) { return ({ rumahku: 'Rumahmu', gedong: 'Gedong', gudang: 'Gudang', w_lele: 'Pecel Lele', w_ayam: 'Ayam Goreng', masjid: 'Masjid', gereja: 'Gereja', sekolah: 'SD', perpus: 'Perpus', puskesmas: 'Puskesmas', pos: 'Pos Ronda', polsek: 'Polsek', pasar: 'Pasar', toko: 'Toko', w_iza: 'Gorengan', warkop: 'Warkop', salon: 'Salon', bengkel: 'Bengkel', pengacara: 'Pengacara' })[b.id] || ''; }
+function setWaypoint(id) { S.wp = id; if (id) toast('Ditandai: ' + BMAP[id].name + '. Ikutin panah biru.', 'good'); }
+
+// ---------- KONTAK ----------
+function contactApp() {
+  const met = NPCS.filter(n => S.npc[n.id].met);
+  const html = met.length ? met.map(n => { const st = S.npc[n.id]; return `<div class="row"><canvas data-por="${n.id}" width="40" height="40"></canvas><div class="info"><div class="nm">${n.name}</div><div>${heartsHTML(st.heart)}</div></div><button class="btn" data-a="call" data-v="${n.id}">Telepon</button></div>`; }).join('') : '<div class="note">Belum ada kontak. Kenalan dulu sama warga, nomornya langsung masuk sini.</div>';
+  phoneView('Kontak', html);
+  document.querySelectorAll('#phBody canvas[data-por]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bigPortrait(NMAP[c.dataset.por].look), 8, 4, 40, 46, 0, 0, 40, 40); });
+  bindBtns({ call: id => callNpc(NMAP[id]) });
+}
+function whereIs(e) {
+  let best = null, bd = 1e9;
+  for (const b of BUILDINGS) { const d = Math.hypot((b.spot[0] + 0.5) * T - e.x, (b.spot[1] + 0.5) * T - e.y); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+function callNpc(n) {
+  const st = S.npc[n.id], e = ents.find(e => e.id === n.id);
+  if (st.status === 'cepu' || st.status === 'menjauh') return dlg({ who: n, text: '(Teleponnya nggak diangkat.)' });
+  phoneClose();
+  const ch = [
+    { t: 'Tanya kabar', sub: st.called === S.day ? 'Udah nelpon hari ini' : '+1 hati, sekali sehari', fn: () => { if (st.called === S.day) return dlg({ who: n, text: 'Kan tadi udah nelpon, hehe. Aku lagi sibuk nih.' }); st.called = S.day; st.met = true; addHeart(n.id, 1); dlg({ who: n, text: pick(['Halo! Aku baik kok, makasih udah nanya.', 'Wah tumben nelpon. Aku lagi santai nih.', 'Baik, baik. Kamu sendiri gimana?', 'Lagi sibuk dikit, tapi seneng ditelpon kamu.']) }); } },
+    { t: 'Lagi di mana?', sub: 'Lokasinya ditandai', fn: () => { if (!e.vis) return dlg({ who: n, text: isNight() ? 'Aku udah di rumah, mau istirahat. Besok aja ya.' : 'Aku lagi di rumah. Nanti aku keluar kok.' }); const b = whereIs(e); S.wpNpc = n.id; S.wp = null; dlg({ who: n, text: `Aku lagi di dekat ${b.name}. Sini aja kalau mau ketemu.\n\n(Panah biru nunjukin ${n.name}.)` }); } },
+    { t: 'Ke sini dong', sub: st.heart >= 4 ? 'Dia datang ke tempatmu' : 'Butuh 2 hati', dis: st.heart < 4, why: 'Belum cukup akrab buat dipanggil (butuh 2 hati)', fn: () => { if (!e.vis) return dlg({ who: n, text: 'Aduh, aku udah di rumah. Besok aja ya.' }); summon(e); dlg({ who: n, text: 'Oke, aku ke sana sekarang!' }); } },
+    { t: 'Tutup telepon' },
+  ];
+  dlg({ who: n, sub: 'Telepon', text: 'Halo? Ada apa nelpon?', choices: ch });
+}
+function summon(e) {
+  // muncul dari arah jalan di dekat pemain lalu jalan mendekat
+  for (let r = 7; r < 14; r++) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, x = player.x + Math.cos(a) * r * T, y = player.y + Math.sin(a) * r * T; if (!blocked(x, y)) { e.x = x; e.y = y; e.follow = true; e.summoned = 1; e.tx = null; e.wait = 0; return; } }
+  e.x = player.x + 20; e.y = player.y; e.follow = true; e.summoned = 1;
+}
+
+// ---------- PESAN (perintah ke anak buah) ----------
+function chatApp() {
+  if (S.rank < 4) return phoneView('Pesan', `<div class="note" style="font-size:15px">Aplikasi pesan kebuka pas kamu udah jadi <b>Juragan Gelap</b> (sekarang: ${RANKS[S.rank].name}).\n\nNanti kamu tinggal nyuruh anak buah dari sini, nggak perlu nyamperin.</div>`);
+  const crew = Object.keys(CREW).filter(id => S.crew[id] && S.crew[id].hired);
+  if (!crew.length) return phoneView('Pesan', '<div class="note">Belum ada anak buah.</div>');
+  const ORD = {
+    jago: [['Jualan dua kali lipat malam ini', 'jual']],
+    kancil: [['Antar stok ke warung sekarang', 'antar']],
+    rini: [['Cuci uang sekarang (Rp 2 jt)', 'cuci']],
+    bima: [['Jaga gudang malam ini', 'jaga']],
+  };
+  S.orders = S.orders || {};
+  const html = crew.map(id => `<div class="sec">${NMAP[id].name}</div>` + ORD[id].map(([t, k]) => `<div class="row slim"><div class="info"><div class="nm">${t}</div><div class="ds">${S.orders[k] === S.day ? 'Udah dikerjain hari ini' : 'Sekali sehari'}</div></div><button class="btn" data-a="ord" data-v="${k}">Kirim</button></div>`).join('')).join('');
+  phoneView('Pesan', html);
+  bindBtns({
+    ord: k => {
+      if (S.orders[k] === S.day) return toast('Udah dikerjain hari ini', 'bad');
+      S.orders[k] = S.day;
+      if (k === 'jual') { S.qf.jagoDouble = S.day; toast('Bang Jago: "Siap Bos, malam ini gue gas."', 'good'); }
+      if (k === 'antar') { let n = 0; for (const w of ['ayam', 'lele']) { if (!S.warung[w].owned) continue; for (const p of PRODUCTS) { const m = Math.min(WARUNG[w].cap * 2 - (S.warung[w].stock[p.id] || 0), S.gudang.stock[p.id]); if (m > 0) { S.gudang.stock[p.id] -= m; S.warung[w].stock[p.id] = (S.warung[w].stock[p.id] || 0) + m; n += m; } } } toast(n ? `Si Kancil nganter ${n} paket ke warung.` : 'Si Kancil: "Gudang kosong, Bos."', n ? 'good' : 'bad'); }
+      if (k === 'cuci') { const m = Math.min(2e6, S.dirty); S.dirty -= m; S.clean += m; toast(`Mbak Rini nyuci ${fmt(m)}.`, 'good'); }
+      if (k === 'jaga') { S.qf.bimaGuard = S.day; toast('Pak Bima: "Gudang aman sama saya."', 'good'); }
+      chatApp(); updateHUD();
+    }
+  });
+}
+
+// ---------- OJEK ----------
+function ojekApp() {
+  const cost = 10000;
+  const list = PLACE_GROUPS.map(([gname, ids]) => `<div class="sec">${gname}</div>` + ids.map(id => `<div class="row slim"><div class="info"><div class="nm">${BMAP[id].name}</div></div><button class="btn" data-a="go" data-v="${id}">Berangkat</button></div>`).join('')).join('');
+  phoneView('Ojek', `<div class="note" style="font-size:15px">Ongkos ${fmt(cost)} sekali jalan (uang bersih), makan waktu 15 menit.${S.min >= 23 * 60 || S.min < 5 * 60 ? '<br><b>Ojek nggak narik jam segini.</b>' : ''}</div>${list}`);
+  bindBtns({
+    go: id => {
+      if (S.min >= 23 * 60 || S.min < 5 * 60) return toast('Ojek udah nggak narik malam-malam', 'bad');
+      if (S.clean < cost) return toast('Uang bersih kurang', 'bad');
+      S.clean -= cost; spend(15); const b = BMAP[id];
+      player.x = (b.spot[0] + 0.5) * T; player.y = (b.spot[1] + 0.5) * T + 4; player.dir = 'up';
+      for (const e of ents) if (e.follow) { e.x = player.x + 14; e.y = player.y + 6; }
+      if (S.wp === id) S.wp = null;
+      phoneClose(); toast('Nyampe di ' + b.name, 'good');
+    }
+  });
+}
+
+// ---------- POPUP HADIAH ----------
+const rewardQ = [];
+function reward(text, icon) {
+  rewardQ.push({ text, icon });
+  if (rewardQ.length === 1) showReward();
+}
+function showReward() {
+  const r = rewardQ[0]; if (!r) return;
+  Audio8.sfx.coin();
+  $('reward').classList.remove('hide'); $('rwText').textContent = r.text;
+  const c = $('rwIc'), g = c.getContext('2d'); g.clearRect(0, 0, 16, 16); g.imageSmoothingEnabled = false;
+  if (r.icon) { g.drawImage(r.icon, 0, 0); $('rwBox').style.display = ''; } else $('rwBox').style.display = 'none';
+}
+function moneyIcon() { const c = mkCanvas(16, 16), g = c.getContext('2d'); g.fillStyle = '#1f6e2a'; g.fillRect(1, 4, 14, 9); g.fillStyle = '#3fae4a'; g.fillRect(2, 5, 12, 7); g.fillStyle = '#8ad88a'; g.fillRect(6, 6, 4, 5); g.fillStyle = '#1f6e2a'; g.fillRect(7, 7, 2, 3); return c; }
+function rewardNext() { rewardQ.shift(); $('reward').classList.add('hide'); if (rewardQ.length) setTimeout(showReward, 140); }
+
+// ---------- NPC IKUTIN ----------
+function followers() { return ents.filter(e => e.follow); }
+function startFollow(e) {
+  if (followers().length >= 3) return dlg({ who: e.n, text: 'Rame banget yang ngikutin kamu. Suruh satu pulang dulu deh.' });
+  e.follow = true; e.tx = null; e.wait = 0;
+  dlg({ who: e.n, text: pick(['Oke, aku ikut kamu.', 'Ayo, mau ke mana kita?', 'Siap, jalan duluan aja.']) + '\n\n(Hati-hati, dia bisa ngeliat kalau kamu transaksi.)' });
+}
+function stopFollow(e) { e.follow = false; e.summoned = 0; e.tx = null; e.wait = 1; dlg({ who: e.n, text: pick(['Oke, aku balik ya.', 'Sip, sampai nanti.', 'Dadah, makasih udah ngajak jalan.']) }); }
+function updateFollower(e, dt) {
+  const back = { up: [0, 12], down: [0, -12], left: [12, 0], right: [-12, 0] }[player.dir] || [0, 12];
+  const idx = followers().indexOf(e);
+  const gx = player.x + back[0] * (1 + idx * 0.9) + (idx % 2 ? 8 : -8) * (idx > 0), gy = player.y + back[1] * (1 + idx * 0.9);
+  const dx = gx - e.x, dy = gy - e.y, d = Math.hypot(dx, dy), far = Math.hypot(player.x - e.x, player.y - e.y);
+  if (far > 14 * T) { teleportNear(e); return; }
+  if (d < 6) { e.anim = 0; e.stuck = 0; if (far < 24) { const fx = player.x - e.x, fy = player.y - e.y; e.dir = Math.abs(fx) > Math.abs(fy) ? (fx > 0 ? 'right' : 'left') : (fy > 0 ? 'down' : 'up'); } return; }
+  const sp = (far > 40 ? 66 : 52) * dt, mx = dx / d * sp, my = dy / d * sp;
+  const moved = moveEnt(e, mx, my);
+  e.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  e.anim += dt * 7;
+  if (!moved) { e.stuck = (e.stuck || 0) + dt; if (e.stuck > 1.2 && far > 3 * T) { teleportNear(e); e.stuck = 0; } } else e.stuck = 0;
+}
+function teleportNear(e) {
+  for (let r = 1; r < 4; r++) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, x = player.x + Math.cos(a) * r * 14, y = player.y + Math.sin(a) * r * 14; if (!blocked(x, y)) { e.x = x; e.y = y; return; } }
+  e.x = player.x; e.y = player.y + 4;
 }
 
 // ===== JURAGAN GELAP: mesin game =====
@@ -1395,10 +1786,10 @@ const input = { jx: 0, jy: 0, keys: {} };
 let joyId = null, joyCx = 0, joyCy = 0;
 function setupInput() {
   const joy = $('joy'), base = $('joyBase'), knob = $('joyKnob');
-  const R = 46;
-  const start = (id, x, y) => { joyId = id; joyCx = x; joyCy = y; base.style.left = (x - 60) + 'px'; base.style.top = (y - 60) + 'px'; base.style.bottom = 'auto'; Audio8.init(); };
-  const mv = (x, y) => { let dx = x - joyCx, dy = y - joyCy; const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; } knob.style.left = (33 + dx) + 'px'; knob.style.top = (33 + dy) + 'px'; input.jx = dx / R; input.jy = dy / R; };
-  const end = () => { joyId = null; input.jx = 0; input.jy = 0; knob.style.left = '33px'; knob.style.top = '33px'; };
+  const R = 38;
+  const start = (id, x, y) => { joyId = id; joyCx = x; joyCy = y; base.style.left = (x - 48) + 'px'; base.style.top = (y - 48) + 'px'; base.style.bottom = 'auto'; Audio8.init(); };
+  const mv = (x, y) => { let dx = x - joyCx, dy = y - joyCy; const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; } knob.style.left = (23 + dx) + 'px'; knob.style.top = (23 + dy) + 'px'; input.jx = dx / R; input.jy = dy / R; };
+  const end = () => { joyId = null; input.jx = 0; input.jy = 0; knob.style.left = '23px'; knob.style.top = '23px'; };
   joy.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; start(t.identifier, t.clientX, t.clientY); }, { passive: false });
   joy.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joyId) mv(t.clientX, t.clientY); }, { passive: false });
   joy.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === joyId) end(); });
@@ -1407,12 +1798,15 @@ function setupInput() {
   const act = $('act');
   const press = e => { e.preventDefault(); Audio8.init(); doAction(); };
   act.addEventListener('touchstart', press, { passive: false }); act.addEventListener('mousedown', press);
-  $('menuBtn').addEventListener('click', () => { Audio8.init(); Audio8.sfx.blip(); openMenu('status'); });
+  $('menuBtn').addEventListener('click', () => { Audio8.init(); phoneOpen(); });
+  $('phBack').addEventListener('click', () => { Audio8.sfx.blip(); phoneOpen(); });
+  $('phClose').addEventListener('click', () => { Audio8.sfx.blip(); phoneClose(); });
+  $('rwOk').addEventListener('click', () => { Audio8.sfx.blip(); rewardNext(); });
   addEventListener('keydown', e => {
     input.keys[e.key.toLowerCase()] = true;
-    if (!$('modal').classList.contains('hide') || !$('panel').classList.contains('hide')) return;
+    if (paused()) return;
     if (e.key === 'e' || e.key === ' ' || e.key === 'Enter') { Audio8.init(); doAction(); }
-    if (e.key === 'm') openMenu('status');
+    if (e.key === 'm') phoneOpen();
   });
   addEventListener('keyup', e => { input.keys[e.key.toLowerCase()] = false; });
   $('pClose').addEventListener('click', closePanel);
@@ -1427,24 +1821,28 @@ function toast(msg, kind) {
   setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .4s'; }, 2600); setTimeout(() => d.remove(), 3100);
   while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
 }
-function paused() { return !$('modal').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('minigame').classList.contains('hide') || !$('title').classList.contains('hide'); }
+function paused() { return !$('modal').classList.contains('hide') || !$('phone').classList.contains('hide') || !$('reward').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('minigame').classList.contains('hide') || !$('title').classList.contains('hide'); }
 let typeTimer = null;
 function dlg(o) {
   // o: {who:npc|null|'me', name, sub, text, choices:[{t,sub,fn,cls,keep}]}
-  const m = $('modal'); m.classList.remove('hide');
-  const por = $('dPor'), pg = por.getContext('2d'); pg.clearRect(0, 0, 64, 64); pg.imageSmoothingEnabled = false;
-  let name = o.name || '', sub = o.sub || '';
-  if (o.who && o.who.look) { pg.drawImage(portrait(o.who.look, 64), 0, 0); name = name || o.who.name; sub = sub || o.who.job || ''; por.style.display = ''; }
-  else if (o.who === 'me') { pg.drawImage(portrait(pLook, 64), 0, 0); name = S.name; por.style.display = ''; }
-  else if (o.icon) { pg.fillStyle = o.icon; pg.fillRect(16, 16, 32, 32); por.style.display = ''; }
-  else por.style.display = 'none';
-  $('dName').textContent = name; $('dSub').textContent = sub;
+  const m = $('modal'); m.classList.remove('hide'); $('actLabel').classList.add('hide');
+  const por = $('dPor'), pg = por.getContext('2d'); pg.clearRect(0, 0, 56, 64); pg.imageSmoothingEnabled = false;
+  let name = o.name || '', sub = o.sub || '', look = null, npc = null;
+  if (o.who && o.who.look) { look = o.who.look; npc = o.who; name = name || o.who.name; sub = sub || o.who.job || ''; }
+  else if (o.who === 'me') { look = pLook; name = S.name; }
+  if (look) { pg.drawImage(bigPortrait(look), 0, 0); por.classList.remove('hide'); por.classList.toggle('me', o.who === 'me'); } else por.classList.add('hide');
+  m.classList.toggle('nopor', !look);
+  $('dName').textContent = name; $('dSub').textContent = sub; $('dSub').classList.toggle('hide', !sub);
+  document.querySelector('.dtab').classList.toggle('hide', !name);
+  const hr = $('dHeart');
+  if (npc && S && S.npc[npc.id] && !npc.noHeart) { hr.innerHTML = heartsHTML(S.npc[npc.id].heart); hr.classList.remove('hide'); } else hr.classList.add('hide');
   const dt = $('dText'); dt.textContent = '';
   clearInterval(typeTimer); let i = 0; const txt = o.text || '';
   typeTimer = setInterval(() => { i += 2; dt.textContent = txt.slice(0, i); if (i % 6 === 0 && o.who && o.who !== 'me') Audio8.sfx.talk(); if (i >= txt.length) clearInterval(typeTimer); }, 16);
   dt.onclick = () => { clearInterval(typeTimer); dt.textContent = txt; };
   const ch = $('dCh'); ch.innerHTML = '';
   const choices = o.choices && o.choices.length ? o.choices : [{ t: 'Oke' }];
+  ch.classList.toggle('one', choices.length === 1);
   for (const c of choices) {
     const b = document.createElement('button'); b.className = 'btn ' + (c.cls || '');
     b.innerHTML = c.t + (c.sub ? `<small>${c.sub}</small>` : '');
@@ -1452,6 +1850,7 @@ function dlg(o) {
     if (c.dis) b.classList.add('dis');
     ch.appendChild(b);
   }
+  ch.scrollTop = 0;
 }
 function closeDlg() { $('modal').classList.add('hide'); }
 let panelState = null;
@@ -1461,7 +1860,7 @@ function panel(title, html, tabs, curTab, onTab) {
   if (tabs) for (const [k, lbl] of tabs) { const b = document.createElement('button'); b.className = 'tab' + (k === curTab ? ' on' : ''); b.textContent = lbl; b.onclick = () => { Audio8.sfx.blip(); onTab(k); }; tb.appendChild(b); }
 }
 function closePanel() { $('panel').classList.add('hide'); panelState = null; updateHUD(); }
-function bindBtns(map) { document.querySelectorAll('#pBody [data-a]').forEach(b => b.onclick = () => { Audio8.sfx.blip(); const f = map[b.dataset.a]; if (f) f(b.dataset.v); }); }
+function bindBtns(map) { document.querySelectorAll('#pBody [data-a], #phBody [data-a]').forEach(b => b.onclick = () => { Audio8.sfx.blip(); const f = map[b.dataset.a]; if (f) f(b.dataset.v); }); }
 
 // ---------- UANG & STATUS ----------
 function payable(amount, allowDirty = true) { return S.clean + (allowDirty ? S.dirty : 0) >= amount; }
@@ -1590,7 +1989,7 @@ function talkTo(e) {
   if (n.type === 'tetangga' && st.tahu >= 60 && !st.confronted && S.rank >= 1) return confront(n);
   // quest
   if (S.quest && S.quest.npc === n.id && (S.items[S.quest.item] || 0) > 0) {
-    S.items[S.quest.item]--; addHeart(n.id, 2); S.namaBaik = clamp(S.namaBaik + 3, 0, 100); S.clean += S.quest.reward; Audio8.sfx.coin();
+    S.items[S.quest.item]--; addHeart(n.id, 2); S.namaBaik = clamp(S.namaBaik + 3, 0, 100); S.clean += S.quest.reward; reward('Aku mendapatkan uang sebanyak ' + fmt(S.quest.reward), moneyIcon());
     const q = S.quest; S.quest = null;
     return dlg({ who: n, text: `Wah, ${IMAP[q.item].name}! Makasih banyak ya. Ini ada sedikit buat kamu.\n\n(+${fmt(q.reward)}, nama baik naik)` });
   }
@@ -1610,6 +2009,10 @@ function talkTo(e) {
   if (n.type === 'pengacara') ch.push({ t: S.lawyer ? 'Berhenti pakai jasa' : 'Sewa pengacara', sub: S.lawyer ? 'Kontrak diputus' : 'Rp 1,5 jt per minggu', fn: () => lawyerToggle(n) });
   if (n.type === 'jodoh') jodohOptions(n, ch);
   if (n.id === 'ratna') ch.push({ t: 'Investasi ke sekolah', sub: 'Nama baik + perlindungan', fn: () => schoolMenu() });
+  if (st.status !== 'cepu' && st.status !== 'menjauh') {
+    if (e.follow) ch.push({ t: 'Udah, stop ikutin', sub: 'Dia balik ke kegiatannya', fn: () => stopFollow(e) });
+    else ch.push({ t: 'Ikutin aku yuk', sub: st.heart >= 4 ? 'Dia jalan bareng kamu' : 'Butuh 2 hati', dis: st.heart < 4, why: 'Belum cukup akrab (butuh 2 hati)', fn: () => startFollow(e) });
+  }
   ch.push({ t: 'Dadah', cls: '' });
   dlg({ who: n, text: greet, choices: ch });
 }
@@ -1705,7 +2108,7 @@ function sellStreet(b, n, price) {
   if (!S.stats.sold) S.qf.soldDay = S.day;
   S.bag[b.want] -= n; S.dirty += price * n; S.stats.sold += n; S.stats.earned += price * n; Audio8.sfx.coin();
   toast(`+${fmt(price * n)} uang gelap`, 'good');
-  addCuriga(2.5 * n * (S.crew.kancil && S.crew.kancil.hired ? 0.7 : 1));
+  addCuriga(1.2 * n * (S.crew.kancil && S.crew.kancil.hired ? 0.7 : 1));
   witnessCheck();
   checkRank();
 }
@@ -1714,8 +2117,8 @@ function witnessCheck() {
     if (!e.vis) continue;
     const d = Math.hypot(e.x - player.x, e.y - player.y) / T;
     if (d > 7) continue;
-    if (e.n.id === 'sinta') { addCuriga(25, 'Iptu Sinta ngeliat transaksi kamu!'); S.sintaWatch = 7; continue; }
-    if (e.n.type === 'polisi') { if (S.deals[e.n.id]) toast(`${e.n.name} pura-pura nggak liat.`); else addCuriga(15, e.n.name + ' ngeliat kamu!'); continue; }
+    if (e.n.id === 'sinta') { addCuriga(18, 'Iptu Sinta ngeliat transaksi kamu!'); S.sintaWatch = 7; continue; }
+    if (e.n.type === 'polisi') { if (S.deals[e.n.id]) toast(`${e.n.name} pura-pura nggak liat.`); else addCuriga(10, e.n.name + ' ngeliat kamu!'); continue; }
     const st = S.npc[e.n.id];
     if (e.n.type === 'tetangga' && st.status === 'normal') { st.tahu = clamp(st.tahu + 25, 0, 100); toast(`${e.n.name} ngeliat kamu transaksi!`, 'bad'); e.alert = 3; }
     if (e.n.type === 'jodoh') { st.tahu = clamp(st.tahu + 30, 0, 100); e.alert = 3; toast(`${e.n.name} ngeliat kamu!`, 'bad'); }
@@ -1726,8 +2129,8 @@ function witnessCheck() {
 function bramShop(n) {
   const ch = [];
   const readyPrice = 110000;
-  ch.push({ t: 'Beli Serbuk Bintang jadi (5)', sub: fmt(readyPrice * 5) + ' · kualitas sedang', fn: () => { if (!payable(readyPrice * 5)) return toast('Uangnya kurang', 'bad'); pay(readyPrice * 5); mixQ('bintang', 5, 55, 'bag'); toast('+5 Serbuk Bintang di tas', 'good'); bramShop(n); } });
-  ch.push({ t: 'Beli Serbuk Bintang jadi (1)', sub: fmt(readyPrice), fn: () => { if (!payable(readyPrice)) return toast('Uangnya kurang', 'bad'); pay(readyPrice); mixQ('bintang', 1, 55, 'bag'); toast('+1 Serbuk Bintang', 'good'); bramShop(n); } });
+  ch.push({ t: 'Beli Serbuk Bintang jadi (5)', sub: fmt(readyPrice * 5) + ' · kualitas sedang', fn: () => { if (!payable(readyPrice * 5)) return toast('Uangnya kurang', 'bad'); pay(readyPrice * 5); mixQ('bintang', 5, 55, 'bag'); reward('Aku mendapatkan 5 Serbuk Bintang', itemIcon('bintang')); bramShop(n); } });
+  ch.push({ t: 'Beli Serbuk Bintang jadi (1)', sub: fmt(readyPrice), fn: () => { if (!payable(readyPrice)) return toast('Uangnya kurang', 'bad'); pay(readyPrice); mixQ('bintang', 1, 55, 'bag'); reward('Aku mendapatkan 1 Serbuk Bintang', itemIcon('bintang')); bramShop(n); } });
   if (!S.gudang.owned) ch.push({ t: 'Beli Gudang Tua', sub: 'Rp 6 jt tunai · bisa racik sendiri', cls: 'gold', fn: () => { if (!payable(6e6)) return toast('Uangnya kurang. Butuh Rp 6 jt.', 'bad'); pay(6e6); S.gudang.owned = true; S.gudang.lvl = 1; Audio8.sfx.coin(); dlg({ who: n, text: 'Kuncinya. Mulai sekarang beli bahan dari gue, racik sendiri di gudang. Untungnya jauh lebih gede.' }); checkRank(); } });
   if (S.gudang.owned) for (const p of PRODUCTS) if (p.lvl <= S.gudang.lvl) {
     const qn = S.gudang.lvl >= 3 ? 20 : S.gudang.lvl >= 2 ? 10 : 5;
@@ -1828,7 +2231,7 @@ function enterBuilding(b) {
   if (id === 'gedong') return dlg({ name: b.name, text: 'Rumah dua lantai, halaman luas. Ditawarkan Rp 60 jt.\n\nPenjualnya cuma mau transfer resmi (uang bersih).', choices: [{ t: 'Beli rumah', sub: 'Rp 60 jt uang bersih', cls: 'gold', fn: () => { if (S.clean < 60e6) return toast('Uang bersih kurang. Cuci uang dulu lewat warung atau Mbak Rini.', 'bad'); S.clean -= 60e6; S.house = 'gedong'; S.namaBaik = clamp(S.namaBaik + 10, 0, 100); Audio8.sfx.coin(); dlg({ name: 'Rumah baru!', text: 'Kamu pindah ke Rumah Gedong. Nggak bayar kontrakan lagi, energi maksimal +20.' }); checkRank(); } }, { t: 'Nanti aja' }] });
   if (id === 'masjid') return worship(b, 'masjid');
   if (id === 'gereja') return worship(b, 'gereja');
-  if (id === 'perpus') return dlg({ name: b.name, text: 'Rak-rak buku tua dan kipas angin yang berisik.', choices: [{ t: 'Baca buku (1 jam)', sub: 'Pintar +3, curiga -2 · sekali sehari', fn: () => { if (S.done.perpus === S.day) return toast('Udah baca hari ini', 'bad'); if (!useEnergy(5)) return; S.done.perpus = S.day; spend(60); S.pintar = clamp(S.pintar + 3, 0, 100); S.curiga = clamp(S.curiga - 2, 0, 100); toast('Pintar +3 (sekarang ' + S.pintar + ')', 'good'); } }, { t: 'Keluar' }] });
+  if (id === 'perpus') return dlg({ name: b.name, text: 'Rak-rak buku tua dan kipas angin yang berisik.', choices: [{ t: 'Baca buku (1 jam)', sub: 'Pintar +3, curiga -4 · sekali sehari', fn: () => { if (S.done.perpus === S.day) return toast('Udah baca hari ini', 'bad'); if (!useEnergy(5)) return; S.done.perpus = S.day; spend(60); S.pintar = clamp(S.pintar + 3, 0, 100); S.curiga = clamp(S.curiga - 4, 0, 100); toast('Pintar +3 (sekarang ' + S.pintar + ')', 'good'); } }, { t: 'Keluar' }] });
   if (id === 'sekolah') return dlg({ name: b.name, text: 'Suara anak-anak lagi nyanyi lagu wajib. Ruang kepala sekolah di ujung lorong.', choices: [{ t: 'Investasi ke sekolah', sub: 'Uang bersih · nama baik & perlindungan', cls: 'gold', fn: schoolMenu }, { t: 'Keluar' }] });
   if (id === 'pasar') return jobMenu();
   if (id === 'toko') return shopMenu('toko');
@@ -1836,7 +2239,7 @@ function enterBuilding(b) {
   if (id === 'w_lele') return warungMenu('lele', b);
   if (id === 'w_ayam') return warungMenu('ayam', b);
   if (id === 'salon') return dlg({ name: b.name, text: 'Wangi hairspray dan kipas yang muter pelan.', choices: [{ t: 'Potong rambut', sub: 'Rp 30 rb · nama baik +1', fn: () => { if (!payable(30000)) return; pay(30000, 'clean'); S.namaBaik = clamp(S.namaBaik + 1, 0, 100); spend(30); toast('Rambut rapi. Kelihatan kayak orang baik-baik.'); } }, { t: 'Keluar' }] });
-  if (id === 'pos') return dlg({ name: b.name, text: 'Ada kentongan, papan catur, dan termos kopi.', choices: [{ t: 'Ikut ronda (2 jam)', sub: 'Malam 20:00-24:00 · nama baik +2, curiga -3', fn: () => { if (S.min < 20 * 60 || S.min >= 24 * 60) return toast('Ronda cuma jam 20:00-24:00', 'bad'); if (S.done.ronda === S.day) return toast('Udah ronda malam ini', 'bad'); if (!useEnergy(15)) return; S.done.ronda = S.day; S.qf.ibadah = 1; spend(120); S.namaBaik = clamp(S.namaBaik + 2, 0, 100); S.curiga = clamp(S.curiga - 3, 0, 100); for (const e of ents) if (e.vis && e.n.type === 'tetangga' && Math.hypot(e.x - player.x, e.y - player.y) < 8 * T) addHeart(e.n.id, 1, true); toast('Ronda selesai. Warga makin respek.', 'good'); } }, { t: 'Keluar' }] });
+  if (id === 'pos') return dlg({ name: b.name, text: 'Ada kentongan, papan catur, dan termos kopi.', choices: [{ t: 'Ikut ronda (2 jam)', sub: 'Malam 20:00-24:00 · nama baik +2, curiga -6', fn: () => { if (S.min < 20 * 60 || S.min >= 24 * 60) return toast('Ronda cuma jam 20:00-24:00', 'bad'); if (S.done.ronda === S.day) return toast('Udah ronda malam ini', 'bad'); if (!useEnergy(15)) return; S.done.ronda = S.day; S.qf.ibadah = 1; spend(120); S.namaBaik = clamp(S.namaBaik + 2, 0, 100); S.curiga = clamp(S.curiga - 6, 0, 100); for (const e of ents) if (e.vis && e.n.type === 'tetangga' && Math.hypot(e.x - player.x, e.y - player.y) < 8 * T) addHeart(e.n.id, 1, true); toast('Ronda selesai. Warga makin respek.', 'good'); } }, { t: 'Keluar' }] });
   if (id === 'polsek') return dlg({ name: b.name, text: S.curiga > 60 ? 'Petugas piket ngeliatin kamu lama banget. Mending cepet pergi.' : 'Petugas piket lagi nonton TV kecil. "Ada yang bisa dibantu?"', choices: [{ t: 'Nggak, makasih' }] });
   if (id === 'pengacara') { const f = NMAP.fahri; return dlg({ who: f, text: 'Silakan duduk. Masalah hukum apa yang bisa saya "selesaikan"?', choices: [{ t: S.lawyer ? 'Berhenti pakai jasa' : 'Sewa pengacara', sub: S.lawyer ? '' : 'Rp 1,5 jt/minggu · peluang bebas pas ketangkep 70%', fn: () => lawyerToggle(f) }, { t: 'Keluar' }] }); }
   if (id === 'bengkel') return dlg({ name: b.name, text: 'Bau oli dan suara kompresor.', choices: [jobChoice('bengkel'), { t: 'Keluar' }] });
@@ -1868,9 +2271,9 @@ function worship(b, kind) {
   dlg({
     name: b.name, text: kind === 'masjid' ? 'Suasana adem, karpet hijau, kipas angin berputar.' : 'Bangku kayu panjang, kaca patri warna-warni.',
     choices: [
-      { t: kind === 'masjid' ? 'Ikut sholat berjamaah' : 'Ikut ibadah', sub: `Curiga -${bonus ? 8 : 4}, nama baik +2 · sekali sehari${bonus ? ' · bonus ' + bonusDay : ''}`, fn: () => {
+      { t: kind === 'masjid' ? 'Ikut sholat berjamaah' : 'Ikut ibadah', sub: `Curiga -${bonus ? 15 : 8}, nama baik +2 · sekali sehari${bonus ? ' · bonus ' + bonusDay : ''}`, fn: () => {
         if (S.done[kind] === S.day) return toast('Udah hari ini', 'bad');
-        S.done[kind] = S.day; S.qf.ibadah = 1; spend(45); S.curiga = clamp(S.curiga - (bonus ? 8 : 4), 0, 100); S.namaBaik = clamp(S.namaBaik + 2, 0, 100);
+        S.done[kind] = S.day; S.qf.ibadah = 1; spend(45); S.curiga = clamp(S.curiga - (bonus ? 15 : 8), 0, 100); S.namaBaik = clamp(S.namaBaik + 2, 0, 100);
         for (const id in S.npc) { const st = S.npc[id]; if (st.status === 'nasihat') st.ibadah = (st.ibadah || 0) + 1; }
         toast('Kamu kelihatan makin alim. Curiga turun.', 'good');
       }
@@ -1904,7 +2307,7 @@ function doJob(k) {
   if (S.min < 7 * 60 || S.min > 17 * 60) return toast('Kerja cuma jam 07:00-17:00', 'bad');
   if (j.pintar && S.pintar < j.pintar) return toast('Kamu kurang pintar. Rajin ke perpustakaan dulu.', 'bad');
   if (!useEnergy(j.en)) return;
-  spend(j.hours * 60); S.clean += j.pay; S.qf.job = 1; Audio8.sfx.coin(); toast(`+${fmt(j.pay)} (uang bersih)`, 'good');
+  spend(j.hours * 60); S.clean += j.pay; S.qf.job = 1; reward(`Kerja ${j.name} selesai.\nAku mendapatkan uang sebanyak ${fmt(j.pay)}`, moneyIcon());
 }
 function jobMenu() {
   dlg({ name: 'Pasar Sukamaju', text: 'Ramai pedagang. Ada papan pengumuman lowongan harian.', choices: [jobChoice('kuli'), jobChoice('parkir'), { t: 'Keluar' }] });
@@ -1913,7 +2316,7 @@ function shopMenu() {
   const items = SHOP_ITEMS;
   const html = `<div class="note">Uang bersih: <b style="color:var(--gold)">${fmt(S.clean)}</b>. Koh Acong nggak terima uang aneh-aneh, cuma uang bersih.</div>` + items.map(it => `<div class="row"><div class="info"><div class="nm">${it.name}</div><div class="ds">${fmt(it.price)} · punya ${S.items[it.id] || 0}</div></div><button class="btn" data-a="buy" data-v="${it.id}">Beli</button></div>`).join('');
   panel('Toko Koh Acong', html);
-  bindBtns({ buy: id => { const it = IMAP[id]; if (S.clean < it.price) return toast('Uang bersih kurang', 'bad'); S.clean -= it.price; S.items[id] = (S.items[id] || 0) + 1; Audio8.sfx.coin(); if (S.quest && S.quest.item === id) toast('Barang titipan udah dibeli. Kasih ke ' + NMAP[S.quest.npc].name); shopMenu(); } });
+  bindBtns({ buy: id => { const it = IMAP[id]; if (S.clean < it.price) return toast('Uang bersih kurang', 'bad'); S.clean -= it.price; S.items[id] = (S.items[id] || 0) + 1; reward('Aku mendapatkan ' + it.name, itemIcon(id)); if (S.quest && S.quest.item === id) toast('Barang titipan udah dibeli. Kasih ke ' + NMAP[S.quest.npc].name); shopMenu(); } });
 }
 
 // ---------- GUDANG & RACIK ----------
@@ -2024,12 +2427,12 @@ function sleep(passOut) {
     const w = S.warung[k], W = WARUNG[k]; if (!w.owned) continue;
     cleanIn += W.legal; launderCap += W.launder * (S.crew.rini && S.crew.rini.hired ? 1.3 : 1);
     let cap = W.cap;
-    for (const p of [...PRODUCTS].reverse()) { const n = Math.min(cap, w.stock[p.id] || 0); if (n <= 0) continue; w.stock[p.id] -= n; cap -= n; const earn = Math.round(n * S.prices[p.id] * 0.9 * (0.6 + 0.6 * S.gudang.q[p.id] / 100)); dirtyIn += earn; soldTot += n; S.curiga = clamp(S.curiga + n * (S.crew.kancil && S.crew.kancil.hired ? 0.6 : 1), 0, 100); }
+    for (const p of [...PRODUCTS].reverse()) { const n = Math.min(cap, w.stock[p.id] || 0); if (n <= 0) continue; w.stock[p.id] -= n; cap -= n; const earn = Math.round(n * S.prices[p.id] * 0.9 * (0.6 + 0.6 * S.gudang.q[p.id] / 100)); dirtyIn += earn; soldTot += n; S.curiga = clamp(S.curiga + n * (S.crew.kancil && S.crew.kancil.hired ? 0.25 : 0.4), 0, 100); }
   }
   // Bang Jago jual dari gudang
   if (S.crew.jago && S.crew.jago.hired) {
-    let cap = 6 + S.rank;
-    for (const p of [...PRODUCTS].reverse()) { const n = Math.min(cap, S.gudang.stock[p.id]); if (n <= 0) continue; S.gudang.stock[p.id] -= n; cap -= n; const earn = Math.round(n * S.prices[p.id] * 0.85 * (0.6 + 0.6 * S.gudang.q[p.id] / 100)); dirtyIn += earn; soldTot += n; S.curiga = clamp(S.curiga + n * 1.5, 0, 100); }
+    let cap = (6 + S.rank) * (S.qf.jagoDouble === S.day ? 2 : 1);
+    for (const p of [...PRODUCTS].reverse()) { const n = Math.min(cap, S.gudang.stock[p.id]); if (n <= 0) continue; S.gudang.stock[p.id] -= n; cap -= n; const earn = Math.round(n * S.prices[p.id] * 0.85 * (0.6 + 0.6 * S.gudang.q[p.id] / 100)); dirtyIn += earn; soldTot += n; S.curiga = clamp(S.curiga + n * 0.6, 0, 100); }
     if (rnd() < 0.06) { S.curiga = clamp(S.curiga + 12, 0, 100); rep.push('Bang Jago sempat dikejar warga pas transaksi. Curiga +12.'); }
   }
   if (soldTot) { S.stats.sold += soldTot; S.stats.earned += dirtyIn; rep.push(`Anak buah & warung jual ${soldTot} paket: +${fmt(dirtyIn)} uang gelap.`); }
@@ -2070,7 +2473,7 @@ function sleep(passOut) {
   }
   // curiga turun alami
   const kawan = Object.values(S.npc).filter(s => s.status === 'kawan').length;
-  const decay = 2 + S.namaBaik / 20 + Math.min(5, S.sekolah / 6e6) + dealsCount() * 3 + kawan;
+  const decay = 5 + S.namaBaik / 10 + Math.min(5, S.sekolah / 6e6) + dealsCount() * 3 + kawan;
   S.curiga = clamp(S.curiga - decay, 0, 100);
   if (S.sintaWatch > 0) { S.sintaWatch--; S.curiga = clamp(S.curiga + 3, 0, 100); }
   // harga baru
@@ -2086,7 +2489,8 @@ function sleep(passOut) {
   }
   // hari baru
   S.day++; S.min = passOut ? 8 * 60 : 6 * 60; S.energy = passOut ? 60 : maxEnergy();
-  for (const e of ents) { const b = BMAP[e.n.home]; e.x = (b.spot[0] + 0.5) * T; e.y = (b.spot[1] + 0.5) * T; e.vis = false; }
+  for (const e of ents) { const b = BMAP[e.n.home]; e.x = (b.spot[0] + 0.5) * T; e.y = (b.spot[1] + 0.5) * T; e.vis = false; e.follow = false; e.summoned = 0; }
+  S.wpNpc = null;
   const home = BMAP[S.house === 'gedong' ? 'gedong' : 'rumahku']; player.x = (home.spot[0] + 0.5) * T; player.y = (home.spot[1] + 0.5) * T; player.dir = 'down';
   buyers = [];
   checkRank();
@@ -2119,11 +2523,11 @@ function raid(kind) {
   }
   const ev = evidence();
   const bribe = 5e6 + Math.round(S.curiga) * 60000;
-  const bimaOn = S.crew.bima && S.crew.bima.hired;
+  const bimaOn = S.crew.bima && S.crew.bima.hired, guardOn = bimaOn && S.qf.bimaGuard >= S.day - 1, runP = 30 + (bimaOn ? 40 : 0) + (guardOn ? 15 : 0);
   dlg({
     who: leader, sub: 'RAZIA!', text: kind === 'intel' ? 'Angkat tangan! Saya polisi. Kamu ditangkap karena transaksi barang terlarang!' : `Selamat pagi. Kami dapat laporan soal kamu. Kami akan geledah rumah, gudang, dan warungmu.`,
     choices: [
-      { t: 'Kabur!', sub: `Peluang ${30 + (bimaOn ? 40 : 0)}%${bimaOn ? ' (dibantu Pak Bima)' : ''}`, cls: 'red', fn: () => { if (rnd() * 100 < 30 + (bimaOn ? 40 : 0)) { seizeAll(); S.curiga = 75; Audio8.sfx.bad(); dlg({ name: 'Lolos!', text: 'Kamu kabur lewat gang tikus dan sembunyi sampai sore. Polisi nyita semua barang yang mereka temukan, tapi kamu nggak ketangkep.' + (bimaOn ? '\n\nPak Bima: "Lewat sini. Jangan lari, jalan biasa aja."' : ''), choices: [{ t: 'Untung banget', fn: () => save(true) }] }); } else caught(leader, ev); } },
+      { t: 'Kabur!', sub: `Peluang ${runP}%${bimaOn ? ' (dibantu Pak Bima)' : ''}`, cls: 'red', fn: () => { if (rnd() * 100 < runP) { seizeAll(); S.curiga = 75; Audio8.sfx.bad(); dlg({ name: 'Lolos!', text: 'Kamu kabur lewat gang tikus dan sembunyi sampai sore. Polisi nyita semua barang yang mereka temukan, tapi kamu nggak ketangkep.' + (bimaOn ? '\n\nPak Bima: "Lewat sini. Jangan lari, jalan biasa aja."' : ''), choices: [{ t: 'Untung banget', fn: () => save(true) }] }); } else caught(leader, ev); } },
       { t: 'Coba sogok', sub: fmt(bribe), fn: () => { if (S.npc[leaderId].ptrait === 'bisa' && payable(bribe)) { pay(bribe); S.curiga = clamp(S.curiga - 30, 0, 100); dlg({ who: leader, text: '(Ngantongin amplop) ...Kami nggak nemu apa-apa di sini. Ayo, Pak, cabut.', choices: [{ t: 'Lega...', fn: () => save(true) }] }); } else { dlg({ who: leader, text: S.npc[leaderId].ptrait === 'bisa' ? 'Duitnya kurang. Ikut kami!' : 'Kamu mau nyogok saya?! Tambah satu pasal lagi!', choices: [{ t: '...', fn: () => caught(leader, ev + 10) }] }); } } },
       { t: 'Pasrah', fn: () => caught(leader, ev) },
     ]
@@ -2152,7 +2556,6 @@ function gameOver(ev) {
 
 // ---------- MENU HP ----------
 function openMenu(tab) {
-  const tabs = [['status', 'Status'], ['bisnis', 'Bisnis'], ['warga', 'Warga'], ['tas', 'Tas'], ['sistem', 'Sistem']];
   let html = '';
   if (tab === 'status') {
     const next = RANKS[S.rank + 1];
@@ -2195,11 +2598,12 @@ function openMenu(tab) {
       `<div class="row"><div class="info"><div class="nm">Simpan game</div><div class="ds">Game juga tersimpan otomatis tiap tidur</div></div><button class="btn" data-a="save">Simpan</button></div>` +
       `<div class="row"><div class="info"><div class="nm">Cara main</div></div><button class="btn" data-a="help">Buka</button></div>` +
       `<div class="row"><div class="info"><div class="nm">Ke layar judul</div><div class="ds">Simpan dulu sebelum keluar</div></div><button class="btn" data-a="title">Keluar</button></div>` +
-      `<div class="note" style="margin-top:10px">Juragan Gelap v1 · cerita fiksi. Semua tokoh, tempat, dan barang karangan.</div>`;
+      `<div class="note" style="margin-top:10px">Juragan Gelap v4 · cerita fiksi. Semua tokoh, tempat, dan barang karangan.</div>`;
   }
-  panel('HP Kamu', html, tabs, tab, openMenu);
-  document.querySelectorAll('#pBody canvas[data-por]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(portrait(NMAP[c.dataset.por].look, 40), 0, 0); });
-  bindBtns({ mus: () => { Audio8.toggleMusic(); openMenu('sistem'); }, sfx: () => { Audio8.toggleSfx(); openMenu('sistem'); }, save: () => save(), help: () => { closePanel(); help(); }, title: () => { save(true); closePanel(); showTitle(); } });
+  phoneApp = tab === 'sistem' ? 'atur' : tab;
+  phoneView({ status: 'Status', bisnis: 'Bisnis', warga: 'Warga', tas: 'Tas', sistem: 'Pengaturan' }[tab], html);
+  document.querySelectorAll('#phBody canvas[data-por]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bigPortrait(NMAP[c.dataset.por].look), 8, 4, 40, 46, 0, 0, 40, 40); });
+  bindBtns({ mus: () => { Audio8.toggleMusic(); openMenu('sistem'); }, sfx: () => { Audio8.toggleSfx(); openMenu('sistem'); }, save: () => save(), help: () => { phoneClose(); help(); }, title: () => { save(true); phoneClose(); showTitle(); } });
 }
 function help() {
   panel('Cara Main', `<div class="note" style="font-size:15px;line-height:1.5">
@@ -2215,7 +2619,7 @@ function help() {
 // ---------- LAYAR JUDUL ----------
 function showTitle() {
   S = null;
-  $('hud').classList.add('hide'); $('menuBtn').classList.add('hide'); $('quest').classList.add('hide'); $('hotbar').classList.add('hide'); $('joy').classList.add('hide'); $('act').classList.add('hide'); $('actLabel').classList.add('hide'); closeDlg(); closePanel();
+  $('hud').classList.add('hide'); $('menuBtn').classList.add('hide'); $('quest').classList.add('hide'); $('hotbar').classList.add('hide'); $('joy').classList.add('hide'); $('act').classList.add('hide'); $('actLabel').classList.add('hide'); closeDlg(); closePanel(); $('phone').classList.add('hide'); $('reward').classList.add('hide'); rewardQ.length = 0;
   const t = $('title'); t.classList.remove('hide');
   const hasSave = !!loadSave();
   t.innerHTML = `<canvas id="tc" width="96" height="40" style="width:288px;height:120px"></canvas><h1>JURAGAN<br>GELAP</h1><h2>Dari nol sampai jadi bos kampung</h2>
@@ -2280,6 +2684,7 @@ function update(dt) {
   if (S.min >= 19 * 60 && spawnedDay !== S.day) { spawnedDay = S.day; spawnBuyers(); toast('Malam tiba. Pelanggan mulai muncul di gang dekat sungai.'); }
   if (S.min >= 26 * 60) { sleep(true); return; }
   if (prevMin < 24 * 60 && S.min >= 24 * 60) toast('Udah tengah malam. Pulang tidur sebelum jam 2!', 'bad');
+  if (Math.floor(prevMin / 60) !== Math.floor(S.min / 60) && S.min >= 6 * 60 && S.min < 19 * 60) S.curiga = clamp(S.curiga - (0.4 + S.namaBaik / 120), 0, 100);
   Audio8.setMode(isNight() ? 'night' : 'day');
   // pemain
   let ix = input.jx, iy = input.jy;
@@ -2296,7 +2701,8 @@ function update(dt) {
   S.px = player.x; S.py = player.y;
   // NPC
   for (const e of ents) {
-    const vis = isVisible(e);
+    const vis = e.follow || isVisible(e);
+    if (e.follow) { if (!e.vis) e.vis = true; if (e.alert > 0) e.alert -= dt; if (e.wait > 0) { e.wait -= dt; e.anim = 0; continue; } updateFollower(e, dt); continue; }
     if (vis && !e.vis) { const b = BMAP[e.n.home]; e.x = (b.spot[0] + 0.5) * T; e.y = (b.spot[1] + 0.5) * T; e.tx = null; }
     e.vis = vis;
     if (!vis) continue;
@@ -2389,9 +2795,10 @@ function render() {
     if (d < 3.2 * T) label(e.n.name, e.x, e.y - (conf || quest ? 30 : 21), e.n.type === 'polisi' ? '#9ec5ff' : e.n.type === 'pemasok' ? '#d8b4ff' : '#ffffff');
   }
   for (const b of buyers) { if (b.done || S.min < 19 * 60) continue; if (Math.hypot(b.x - player.x, b.y - player.y) < 3.2 * T) label(b.name, b.x, b.y - 21, '#d8b4ff'); else label('$', b.x, b.y - 21, '#d8b4ff', true); }
-  for (const b of BUILDINGS) { const sx = (b.spot[0] + 0.5) * T, sy = b.spot[1] * T; if (Math.hypot(sx - player.x, sy + 8 - player.y) < 4 * T) label(b.name, sx, (b.y + b.h) * T - 2, '#ffe08a'); }
+  for (const b of BUILDINGS) { const sx = (b.spot[0] + 0.5) * T, ly = (b.y + b.h) * T - 2; if (!inView(sx, ly, 0)) continue; const near = Math.hypot(sx - player.x, b.spot[1] * T + 8 - player.y) < 4 * T; label(near ? b.name : (shortName(b) || b.name), sx, ly, S.wp === b.id ? '#8fd0ff' : near ? '#ffe08a' : '#ffffff', !near); }
   if (Math.hypot(30 * T - player.x, 68 * T - player.y) < 5 * T) label('BANDARA', 30 * T, 67.5 * T, '#9ec5ff');
   drawQuestArrow(cx, cy);
+  drawWaypoint(cx, cy);
 }
 function loop(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
@@ -2402,6 +2809,8 @@ function loop(t) {
 // ---------- TOMBOL KEMBALI (Android) ----------
 window.onBack = function () {
   if (!$('minigame').classList.contains('hide')) return 'stay';
+  if (!$('reward').classList.contains('hide')) { rewardNext(); return 'stay'; }
+  if (!$('phone').classList.contains('hide')) { if (phoneApp) phoneOpen(); else phoneClose(); return 'stay'; }
   if (!$('panel').classList.contains('hide')) { closePanel(); return 'stay'; }
   if (!$('modal').classList.contains('hide')) return 'stay';
   if (S) save(true);
