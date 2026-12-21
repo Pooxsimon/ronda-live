@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:11-->
+<!DOCTYPE html><!--JG_VERSION:12-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -1706,7 +1706,7 @@ function orangApp() {
   const KERJA = {
     jago: 'Pengedar. Tiap malam jualin barang dari gudang (6 + pangkatmu paket). Bisa disuruh "Suruh jualan sekarang" atau jualan 2x lipat lewat Pesan. Kadang dikejar warga (curiga +12).',
     kancil: 'Kurir. Tiap malam jualin barang dari gudang (3 + pangkatmu paket) lewat jalan tikus, ngisi stok warung, dan bikin curiga dari jualanmu lebih kecil. Peluang ketangkep kecil; bebasin lewat Siul Goodman.',
-    yoga: 'Tukang racik. Tiap malam racik sendiri di gudang pakai bahan yang ada (1 batch tiap jenis barang), kualitas 80-90%. Kamu cukup beli bahan dari Om Bram. Bisa disuruh "Racik sekarang" lewat Pesan.',
+    yoga: 'Tukang racik. Tiap malam racik sendiri di gudang sampai 3 kali per jenis barang (gudang lv1: 3 x 5 = 15 paket) selama bahannya cukup, kualitas 80-90%. Kamu cukup beli bahan dari Om Bram. Bisa disuruh "Racik sekarang" lewat Pesan.',
     rini: 'Bendahara. Nyuci uang gelap jadi bersih Rp 3 jt/hari, plus cucian warung +30%. Bisa disuruh "Cuci uang sekarang". Uang bersih dipakai beli rumah, mobil, toko.',
     bima: 'Pengawal. Pas razia peluang kabur +40% (+15% kalau disuruh jaga), bisik-bisik kalau pelanggan itu intel polisi.',
   };
@@ -2251,7 +2251,7 @@ function mixQ(id, n, q, where) {
 const CREW = {
   jago: { cost: 2e6, wage: 250000, heart: 6, req: () => S.rank >= 1, reqTxt: 'Jual barang pertama dulu', desc: 'Pengedar: jualin barang dari gudang tiap hari.' },
   kancil: { cost: 1.5e6, wage: 150000, heart: 4, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Kurir: tiap hari ngambil barang dari gudang terus dijualin sendiri. Kalau kamu punya warung, stok warung juga diisi. Curiga dari jualanmu turun.' },
-  yoga: { cost: 2e6, wage: 200000, heart: 4, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Tukang racik: tiap malam racik sendiri di gudang pakai bahan yang ada. Kualitasnya 80-90%. Kamu nggak perlu racik lagi, cukup beli bahan dari Om Bram.' },
+  yoga: { cost: 2e6, wage: 200000, heart: 4, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Tukang racik: tiap malam racik sendiri di gudang sampai 3 kali per jenis barang pakai bahan yang ada. Kualitasnya 80-90%. Kamu nggak perlu racik lagi, cukup beli bahan dari Om Bram.' },
   rini: { cost: 3e6, wage: 300000, heart: 6, req: () => S.warung.lele.owned || S.warung.ayam.owned, reqTxt: 'Punya warung dulu', desc: 'Bendahara: cuci uang gelap jadi bersih Rp 3 jt/hari.' },
   bima: { cost: 10e6, wage: 500000, heart: 6, req: () => S.rank >= 3, reqTxt: 'Jadi Bandar Kampung dulu', desc: 'Pengawal: bantu kabur pas razia, deteksi intel.' },
 };
@@ -2278,7 +2278,8 @@ function kancilCaughtCheck(r) {
 // Mas Yoga: racik otomatis di gudang, kualitas 80-90%
 function yogaRacik() {
   const g = S.gudang, n = batchSize(), out = [];
-  for (const p of [...PRODUCTS].reverse()) { if (p.lvl > g.lvl || g.bahan[p.id] < n) continue; const q = 80 + Math.floor(rnd() * 11); g.bahan[p.id] -= n; mixQ(p.id, n, q, 'gudang'); out.push(`${n} ${p.name} (${q}%)`); }
+  // racik sampai 3 kali per jenis barang (selama bahannya cukup)
+  for (const p of [...PRODUCTS].reverse()) { if (p.lvl > g.lvl) continue; let tot = 0, qs = 0; for (let k = 0; k < 3 && g.bahan[p.id] >= n; k++) { const q = 80 + Math.floor(rnd() * 11); g.bahan[p.id] -= n; mixQ(p.id, n, q, 'gudang'); tot += n; qs += q; } if (tot) out.push(`${tot} ${p.name} (${Math.round(qs / (tot / n))}%)`); }
   return out;
 }
 function crewLog(id, txt) { S.crewLog = S.crewLog || {}; S.crewLog[id] = `H${S.day}: ${txt}`; }
