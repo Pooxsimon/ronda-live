@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:1-->
+<!DOCTYPE html><!--JG_VERSION:2-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -84,6 +84,35 @@ html,body{font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0;ma
 .gsel{display:flex;gap:10px;margin:10px 0}
 .gsel .btn{width:115px!important;text-align:center}
 .gsel .btn.on{border-color:var(--gold)}
+
+#quest{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 112px);z-index:6;max-width:min(64vw,330px);background:rgba(22,18,28,.9);border:2px solid var(--gold2);border-radius:10px;padding:5px 10px 6px;box-shadow:0 2px 0 #0008}
+#quest .qh{font-family:'Silk';font-size:9px;color:var(--gold);letter-spacing:.5px}
+#quest .qt{font-size:14px;font-weight:700;line-height:1.2}
+#quest .qp{font-size:11px;color:var(--mut);margin-top:1px}
+@media (orientation:landscape){
+  #hud{right:76px;display:flex;flex-wrap:wrap;gap:0 6px;padding-top:calc(env(safe-area-inset-top) + 4px)}
+  #hud .hrow{margin-bottom:4px}
+  .chip{font-size:12px;padding:2px 6px}
+  .bar{flex:none;width:110px}
+  #quest{top:auto;bottom:auto;top:calc(env(safe-area-inset-top) + 70px);max-width:300px}
+  #menuBtn{top:calc(env(safe-area-inset-top) + 6px);width:56px;height:56px}
+  #joy{width:45%;height:70%}
+  #joyBase{bottom:calc(env(safe-area-inset-bottom) + 18px);left:max(24px,env(safe-area-inset-left))}
+  #act{width:78px;height:78px;bottom:calc(env(safe-area-inset-bottom) + 22px);right:max(22px,env(safe-area-inset-right))}
+  #actLabel{bottom:calc(env(safe-area-inset-bottom) + 108px)}
+  #modal{align-items:center;padding:6px}
+  .dbox{max-width:780px;max-height:calc(100vh - 12px);display:flex;flex-direction:column;padding:10px}
+  .dhead{margin-bottom:4px}.dhead canvas{width:48px;height:48px}
+  .dtext{font-size:16px;min-height:0;overflow-y:auto;flex:0 1 auto;touch-action:pan-y}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;overflow-y:auto;flex:0 1 auto;touch-action:pan-y}
+  .choices .btn{padding:7px 10px;font-size:15px}
+  .pbox{max-width:760px}
+  #title{justify-content:flex-start;overflow-y:auto;padding-top:14px;touch-action:pan-y}
+  #title canvas#tc{width:192px!important;height:80px!important;margin-bottom:4px}
+  #title h1{font-size:32px}#title h2{margin:6px 0 10px}
+  #title canvas#pc{width:64px!important;height:80px!important}
+  .gsel{margin:6px 0}
+}
 #minigame{position:fixed;inset:0;z-index:35;background:rgba(10,8,14,.85);display:flex;align-items:center;justify-content:center}
 #flash{position:fixed;inset:0;z-index:28;pointer-events:none;background:#d93a2a;opacity:0;transition:opacity .2s}
 </style>
@@ -95,6 +124,7 @@ html,body{font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0;ma
   <div class="hrow"><span class="chip" style="font-size:11px">Energi</span><div class="bar" id="enBar"><i></i><span></span></div><span class="chip" style="font-size:11px">Curiga</span><div class="bar" id="cuBar"><i></i><span></span></div></div>
   <div class="hrow"><span class="chip" id="rank">Pengangguran</span><span class="chip" id="bag" style="font-size:12px"></span></div>
 </div>
+<div id="quest" class="hide"></div>
 <div id="menuBtn" class="hide"><div class="ph"></div>HP</div>
 <div id="joy" class="hide"><div id="joyBase"><div id="joyKnob"></div></div></div>
 <div id="act" class="hide off">A</div>
@@ -672,6 +702,103 @@ const Audio8 = (() => {
   };
 })();
 
+// ===== MISI / PETUNJUK =====
+function homeId() { return S.house === 'gedong' ? 'gedong' : 'rumahku'; }
+const QUESTS = [
+  { t: 'Cari modal: kerja di pasar', h: 'Ikutin panah kuning ke Pasar Sukamaju, tekan A, pilih kerja kuli panggul atau jaga parkir.\nKerja cuma bisa jam 07:00-17:00.', tg: () => ({ b: 'pasar' }), done: () => S.qf.job, rw: 50000 },
+  { t: 'Kenalan sama 3 warga', h: 'Deketin warga mana aja (panah nunjuk yang terdekat), tekan A, pilih Ngobrol.\nNgobrol tiap hari nambah hati. Makin akrab, makin banyak yang bisa dilakuin bareng dia.', tg: () => ({ near: 1 }), done: () => NPCS.filter(n => S.npc[n.id].met).length >= 3, prog: () => 'Kenal ' + Math.min(3, NPCS.filter(n => S.npc[n.id].met).length) + ' / 3', rw: 30000 },
+  { t: 'Tunggu malam (jam 19:00)', h: 'Bisnis gelap jalannya malam. Pulang ke kontrakan, tekan A, pilih "Tunggu sampai malam".\nAtau keliling kampung dulu sambil kenalan.', tg: () => ({ b: homeId() }), done: () => S.min >= 19 * 60 },
+  { t: 'Temui Om Bram di Gudang Tua', h: 'Om Bram nongkrong di depan Gudang Tua, pinggir sungai di selatan kampung. Dia cuma keluar jam 19:00 ke atas.\nIkutin panah, terus tekan A pas udah deket.', tg: () => ({ n: 'bram' }), done: () => S.qf.bram },
+  { t: 'Beli Serbuk Bintang dari Om Bram', h: 'Ngobrol sama Om Bram, pilih "Lihat dagangan", terus beli Serbuk Bintang jadi.\nModal tipis? Beli 1-2 dulu aja.', tg: () => ({ n: 'bram' }), done: () => S.bag.bintang > 0 || S.stats.sold > 0 },
+  { t: 'Jual ke pelanggan di gang sungai', h: 'Pelanggan malam ada tanda $ ungu di gang dekat sungai. Deketin, tekan A, pilih Jual.\nJualan nambah rasa curiga. Jangan sampai dilihat warga atau polisi!', tg: () => ({ buyer: 1 }), done: () => S.stats.sold > 0, rw: 0 },
+  { t: 'Pulang tidur sebelum jam 2', h: 'Lewat jam 02:00 kamu pingsan di jalan dan kecopetan.\nPulang ke kontrakan, tekan A, pilih "Tidur sampai pagi". Game tersimpan otomatis.', tg: () => ({ b: homeId() }), done: () => S.day > (S.qf.soldDay || 0) },
+  { t: 'Kumpulin Rp 6 jt, beli Gudang Tua', h: 'Ulangi tiap malam: beli dari Om Bram, jual ke pelanggan. Siang kerja di pasar.\nKalau udah Rp 6 jt, beli Gudang Tua dari Om Bram biar bisa racik sendiri. Untungnya jauh lebih gede.', tg: () => ({ n: 'bram' }), done: () => S.gudang.owned, prog: () => fmt(S.clean + S.dirty) + ' / Rp 6 jt' },
+  { t: 'Racik barang pertama di gudang', h: 'Beli bahan dari Om Bram (malam), masuk Gudang Tua, pilih Racik.\nTekan layar pas garis putih ada di zona emas. Makin pas, kualitas makin tinggi, harga makin mahal.', tg: () => ({ b: 'gudang' }), done: () => S.qf.racik },
+  { t: 'Turunin curiga: ibadah', h: 'Ikut sholat di masjid atau ibadah di gereja. Jumat (masjid) dan Minggu (gereja) bonusnya gede.\nRonda malam di pos dan baca di perpustakaan juga nurunin curiga.', tg: () => ({ b: 'masjid' }), done: () => S.qf.ibadah },
+  { t: 'Rekrut Si Kancil jadi kurir', h: 'Si Kancil biasanya di sekitar pasar. Ngobrol tiap hari dan kasih hadiah (beli di Toko Koh Acong) sampai 2 hati, terus ajak gabung.\nDia bakal ngisi stok warung kamu tiap pagi.', tg: () => ({ n: 'kancil' }), done: () => S.crew.kancil && S.crew.kancil.hired, prog: () => 'Hati ' + Math.floor(S.npc.kancil.heart / 2) + ' / 2' },
+  { t: 'Beli Warung Pecel Lele buat kedok', h: 'Warung Pecel Lele (Rp 15 jt) buat jualan diam-diam dan nyuci uang gelap jadi bersih.\nBayar pakai uang bersih biar warga nggak heran.', tg: () => ({ b: 'w_lele' }), done: () => S.warung.lele.owned || S.warung.ayam.owned, prog: () => fmt(S.clean + S.dirty) + ' / Rp 15 jt' },
+  { t: 'Sewa pengacara Bang Fahri', h: 'Jaga-jaga kalau kena razia. Kantor Hukum Fahri & Rekan ada di dekat pasar.\nKalau ketangkep, 70% peluang dia bisa bebasin kamu.', tg: () => ({ b: 'pengacara' }), done: () => S.lawyer },
+  { t: 'Jadi Juragan Gelap', h: 'Kumpulin kekayaan Rp 100 jt dan punya 3 anak buah.\nBang Jago (pos ronda, malam), Mbak Rini (salon), dan Pak Bima (warkop) juga bisa direkrut.', tg: () => null, done: () => S.rank >= 4, prog: () => fmt(wealth()) + ' / Rp 100 jt · anak buah ' + crewCount() + '/3' },
+  { t: 'Jadi Bos Besar', h: 'Kekayaan Rp 500 jt, ada polisi yang diajak "kerja sama", dan tinggal di Rumah Gedong (dekat gereja).\nHati-hati: Iptu Sinta nggak bisa disogok.', tg: () => ({ b: 'gedong' }), done: () => S.rank >= 5, prog: () => fmt(wealth()) + ' / Rp 500 jt' },
+];
+function curQuest() { return S && S.qi < QUESTS.length ? QUESTS[S.qi] : null; }
+function checkQuest(silent) {
+  if (!S) return;
+  let guard = 0;
+  while (S.qi < QUESTS.length && QUESTS[S.qi].done() && guard++ < 30) {
+    const q = QUESTS[S.qi];
+    if (!silent) {
+      if (q.rw) { S.clean += q.rw; }
+      Audio8.sfx.coin(); toast('Misi selesai: ' + q.t + (q.rw ? ' (+' + fmt(q.rw) + ')' : ''), 'good');
+    }
+    S.qi++;
+    const nq = QUESTS[S.qi]; if (nq && nq.start) nq.start();
+    if (nq && !silent) setTimeout(() => toast('Misi baru: ' + nq.t), 900);
+  }
+  updateQuestUI();
+}
+function updateQuestUI() {
+  const el = $('quest'); if (!el || !S) return;
+  const q = curQuest();
+  if (!q) { el.innerHTML = '<div class="qh">MISI</div><div class="qt">Kamu Bos Besar! Main bebas.</div>'; return; }
+  el.innerHTML = `<div class="qh">MISI ${S.qi + 1}/${QUESTS.length} · tap buat petunjuk</div><div class="qt">${q.t}</div>${q.prog ? `<div class="qp">${q.prog()}</div>` : ''}`;
+}
+function questHint() {
+  const q = curQuest(); Audio8.sfx.blip();
+  if (!q) return dlg({ name: 'Misi', text: 'Semua misi selesai. Kampung Sukamaju milikmu. Kota lain menyusul di update berikutnya.' });
+  dlg({ name: 'Misi ' + (S.qi + 1) + ': ' + q.t, icon: '#c8952e', text: q.h + (q.prog ? '\n\nProgres: ' + q.prog() : ''), choices: [{ t: 'Siap', cls: 'gold' }, { t: 'Cara main lengkap', fn: help }] });
+}
+// posisi target misi (koordinat dunia)
+function questTarget() {
+  const q = curQuest(); if (!q) return null; const tg = q.tg(); if (!tg) return null;
+  if (tg.b) { const b = BMAP[tg.b]; return { x: (b.spot[0] + 0.5) * T, y: (b.spot[1] + 0.5) * T, name: b.name }; }
+  if (tg.n) {
+    const e = ents.find(e => e.id === tg.n); if (!e) return null;
+    if (e.vis) return { x: e.x, y: e.y - 6, name: e.n.name, ent: 1 };
+    const z = e.n.zone; return { x: (z[0] + 0.5) * T, y: (z[1] + 0.5) * T, name: e.n.name };
+  }
+  if (tg.near) {
+    let best = null, bd = 1e9;
+    for (const e of ents) { if (!e.vis || S.npc[e.id].met) continue; const d = Math.hypot(e.x - player.x, e.y - player.y); if (d < bd) { bd = d; best = e; } }
+    return best ? { x: best.x, y: best.y - 6, name: best.n.name, ent: 1 } : null;
+  }
+  if (tg.buyer) {
+    let best = null, bd = 1e9;
+    if (S.min >= 19 * 60) for (const b of buyers) { if (b.done) continue; const d = Math.hypot(b.x - player.x, b.y - player.y); if (d < bd) { bd = d; best = b; } }
+    return best ? { x: best.x, y: best.y - 6, name: 'Pelanggan', ent: 1 } : { x: 37.5 * T, y: 60 * T, name: 'Gang sungai' };
+  }
+  return null;
+}
+function drawQuestArrow(cx, cy) {
+  const tg = questTarget(); if (!tg) return;
+  const t = performance.now() / 1000;
+  const sx = (tg.x - cx) * SC, sy = (tg.y - cy) * SC;
+  const on = sx > 30 && sx < cv.width - 30 && sy > 60 && sy < cv.height - 30;
+  ctx.save();
+  if (on) {
+    // panah memantul di atas target
+    const bob = Math.sin(t * 6) * 4 * SC / 3, s = SC * 5;
+    const ty = sy - (tg.ent ? 26 : 14) * SC + bob;
+    ctx.fillStyle = '#2a1a05'; ctx.beginPath(); ctx.moveTo(sx - s - 3, ty - s - 3); ctx.lineTo(sx + s + 3, ty - s - 3); ctx.lineTo(sx, ty + s * 0.6 + 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd34e'; ctx.beginPath(); ctx.moveTo(sx - s, ty - s); ctx.lineTo(sx + s, ty - s); ctx.lineTo(sx, ty + s * 0.6); ctx.closePath(); ctx.fill();
+  } else {
+    // panah di pinggir badan pemain, nunjuk arah target
+    const px = (player.x - cx) * SC, py = (player.y - 10 - cy) * SC;
+    const a = Math.atan2(tg.y - player.y, tg.x - player.x);
+    const r = 28 * SC + Math.sin(t * 5) * 2 * SC / 3, s = SC * 6.5;
+    ctx.translate(px + Math.cos(a) * r, py + Math.sin(a) * r); ctx.rotate(a);
+    ctx.fillStyle = '#2a1a05'; ctx.beginPath(); ctx.moveTo(s + 4, 0); ctx.lineTo(-s - 2, -s * 0.8 - 3); ctx.lineTo(-s * 0.4, 0); ctx.lineTo(-s - 2, s * 0.8 + 3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd34e'; ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s, -s * 0.8); ctx.lineTo(-s * 0.4, 0); ctx.lineTo(-s, s * 0.8); ctx.closePath(); ctx.fill();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const d = Math.round(Math.hypot(tg.x - player.x, tg.y - player.y) / T);
+    const fs = Math.max(13, Math.round(SC * 4.2)); ctx.font = `${fs}px Pix, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lx = px + Math.cos(a) * (r + 30 * SC), ly = py + Math.sin(a) * (r + 14 * SC) + (Math.abs(Math.sin(a)) < 0.5 ? -10 * SC : 0);
+    const txt = tg.name + ' · ' + d + 'm'; const w = ctx.measureText(txt).width + 10;
+    ctx.fillStyle = 'rgba(22,18,28,.85)'; ctx.fillRect(lx - w / 2, ly - fs * 0.7, w, fs * 1.4); ctx.fillStyle = '#ffd34e'; ctx.fillText(txt, lx, ly);
+  }
+  ctx.restore();
+}
+
 // ===== JURAGAN GELAP: mesin game =====
 const $ = id => document.getElementById(id);
 const cv = $('game'), ctx = cv.getContext('2d');
@@ -713,7 +840,7 @@ function newState(name, gender) {
     items: {}, gudang: { owned: false, lvl: 0, stock: { bintang: 0, embun: 0, naga: 0 }, q: { bintang: 60, embun: 60, naga: 60 }, bahan: { bintang: 0, embun: 0, naga: 0 } },
     warung: { lele: { owned: false, stock: {} }, ayam: { owned: false, stock: {} } },
     crew: {}, lawyer: false, deals: {}, house: 'kontrak', spouse: null, npc, prices, sekolah: 0,
-    stats: { sold: 0, earned: 0, raids: 0 }, done: {}, quest: null, px: 5.5 * T + 8, py: 29.5 * T, warnRazia: false, sintaWatch: 0, won: false, tut: 0,
+    stats: { sold: 0, earned: 0, raids: 0 }, done: {}, qi: 0, qf: {}, quest: null, px: 5.5 * T + 8, py: 29.5 * T, warnRazia: false, sintaWatch: 0, won: false, tut: 0,
   };
 }
 function save(silent) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); if (!silent) toast('Game tersimpan', 'good'); } catch (e) { } }
@@ -828,6 +955,7 @@ function setupInput() {
   });
   addEventListener('keyup', e => { input.keys[e.key.toLowerCase()] = false; });
   $('pClose').addEventListener('click', closePanel);
+  $('quest').addEventListener('click', () => { Audio8.init(); questHint(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S) save(true); Audio8.suspend(); } else Audio8.resume(); });
 }
 
@@ -992,7 +1120,7 @@ function npcLine(n) { return pick(LINES[n.id] || ['Halo.']); }
 
 function talkTo(e) {
   const n = e.n, st = S.npc[n.id];
-  st.met = true;
+  st.met = true; if (n.id === 'bram') S.qf.bram = 1;
   // arah hadap
   const dx = player.x - e.x, dy = player.y - e.y; e.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); e.wait = 3;
   // konfrontasi tetangga
@@ -1116,6 +1244,7 @@ function talkBuyer(b) {
 function sellStreet(b, n, price) {
   b.done = true;
   if (b.intel) return raid('intel');
+  if (!S.stats.sold) S.qf.soldDay = S.day;
   S.bag[b.want] -= n; S.dirty += price * n; S.stats.sold += n; S.stats.earned += price * n; Audio8.sfx.coin();
   toast(`+${fmt(price * n)} uang gelap`, 'good');
   addCuriga(2.5 * n * (S.crew.kancil && S.crew.kancil.hired ? 0.7 : 1));
@@ -1249,7 +1378,7 @@ function enterBuilding(b) {
   if (id === 'w_lele') return warungMenu('lele', b);
   if (id === 'w_ayam') return warungMenu('ayam', b);
   if (id === 'salon') return dlg({ name: b.name, text: 'Wangi hairspray dan kipas yang muter pelan.', choices: [{ t: 'Potong rambut', sub: 'Rp 30 rb · nama baik +1', fn: () => { if (!payable(30000)) return; pay(30000, 'clean'); S.namaBaik = clamp(S.namaBaik + 1, 0, 100); spend(30); toast('Rambut rapi. Kelihatan kayak orang baik-baik.'); } }, { t: 'Keluar' }] });
-  if (id === 'pos') return dlg({ name: b.name, text: 'Ada kentongan, papan catur, dan termos kopi.', choices: [{ t: 'Ikut ronda (2 jam)', sub: 'Malam 20:00-24:00 · nama baik +2, curiga -3', fn: () => { if (S.min < 20 * 60 || S.min >= 24 * 60) return toast('Ronda cuma jam 20:00-24:00', 'bad'); if (S.done.ronda === S.day) return toast('Udah ronda malam ini', 'bad'); if (!useEnergy(15)) return; S.done.ronda = S.day; spend(120); S.namaBaik = clamp(S.namaBaik + 2, 0, 100); S.curiga = clamp(S.curiga - 3, 0, 100); for (const e of ents) if (e.vis && e.n.type === 'tetangga' && Math.hypot(e.x - player.x, e.y - player.y) < 8 * T) addHeart(e.n.id, 1, true); toast('Ronda selesai. Warga makin respek.', 'good'); } }, { t: 'Keluar' }] });
+  if (id === 'pos') return dlg({ name: b.name, text: 'Ada kentongan, papan catur, dan termos kopi.', choices: [{ t: 'Ikut ronda (2 jam)', sub: 'Malam 20:00-24:00 · nama baik +2, curiga -3', fn: () => { if (S.min < 20 * 60 || S.min >= 24 * 60) return toast('Ronda cuma jam 20:00-24:00', 'bad'); if (S.done.ronda === S.day) return toast('Udah ronda malam ini', 'bad'); if (!useEnergy(15)) return; S.done.ronda = S.day; S.qf.ibadah = 1; spend(120); S.namaBaik = clamp(S.namaBaik + 2, 0, 100); S.curiga = clamp(S.curiga - 3, 0, 100); for (const e of ents) if (e.vis && e.n.type === 'tetangga' && Math.hypot(e.x - player.x, e.y - player.y) < 8 * T) addHeart(e.n.id, 1, true); toast('Ronda selesai. Warga makin respek.', 'good'); } }, { t: 'Keluar' }] });
   if (id === 'polsek') return dlg({ name: b.name, text: S.curiga > 60 ? 'Petugas piket ngeliatin kamu lama banget. Mending cepet pergi.' : 'Petugas piket lagi nonton TV kecil. "Ada yang bisa dibantu?"', choices: [{ t: 'Nggak, makasih' }] });
   if (id === 'pengacara') { const f = NMAP.fahri; return dlg({ who: f, text: 'Silakan duduk. Masalah hukum apa yang bisa saya "selesaikan"?', choices: [{ t: S.lawyer ? 'Berhenti pakai jasa' : 'Sewa pengacara', sub: S.lawyer ? '' : 'Rp 1,5 jt/minggu · peluang bebas pas ketangkep 70%', fn: () => lawyerToggle(f) }, { t: 'Keluar' }] }); }
   if (id === 'bengkel') return dlg({ name: b.name, text: 'Bau oli dan suara kompresor.', choices: [jobChoice('bengkel'), { t: 'Keluar' }] });
@@ -1269,6 +1398,7 @@ function homeMenu(b) {
     choices: [
       { t: 'Tidur sampai pagi', sub: S.min < 18 * 60 ? 'Bisa tidur setelah jam 18:00' : 'Simpan otomatis + laporan pagi', cls: 'gold', fn: () => { if (S.min < 18 * 60 && S.energy > 25) return toast('Masih sore. Tidur setelah jam 18:00 (atau kalau energi tinggal 25).', 'bad'); sleep(false); } },
       { t: 'Istirahat 1 jam', sub: 'Energi +20', fn: () => { spend(60); S.energy = clamp(S.energy + 20, 0, maxEnergy()); } },
+      ...(S.min < 19 * 60 ? [{ t: 'Tunggu sampai malam', sub: 'Langsung jam 19:00 · energi +30', fn: () => { S.min = 19 * 60; S.energy = clamp(S.energy + 30, 0, maxEnergy()); toast('Udah malam. Om Bram dan pelanggan mulai keluar.'); } }] : []),
       { t: 'Simpan game', fn: () => save() },
       { t: 'Keluar' },
     ]
@@ -1282,7 +1412,7 @@ function worship(b, kind) {
     choices: [
       { t: kind === 'masjid' ? 'Ikut sholat berjamaah' : 'Ikut ibadah', sub: `Curiga -${bonus ? 8 : 4}, nama baik +2 · sekali sehari${bonus ? ' · bonus ' + bonusDay : ''}`, fn: () => {
         if (S.done[kind] === S.day) return toast('Udah hari ini', 'bad');
-        S.done[kind] = S.day; spend(45); S.curiga = clamp(S.curiga - (bonus ? 8 : 4), 0, 100); S.namaBaik = clamp(S.namaBaik + 2, 0, 100);
+        S.done[kind] = S.day; S.qf.ibadah = 1; spend(45); S.curiga = clamp(S.curiga - (bonus ? 8 : 4), 0, 100); S.namaBaik = clamp(S.namaBaik + 2, 0, 100);
         for (const id in S.npc) { const st = S.npc[id]; if (st.status === 'nasihat') st.ibadah = (st.ibadah || 0) + 1; }
         toast('Kamu kelihatan makin alim. Curiga turun.', 'good');
       }
@@ -1316,7 +1446,7 @@ function doJob(k) {
   if (S.min < 7 * 60 || S.min > 17 * 60) return toast('Kerja cuma jam 07:00-17:00', 'bad');
   if (j.pintar && S.pintar < j.pintar) return toast('Kamu kurang pintar. Rajin ke perpustakaan dulu.', 'bad');
   if (!useEnergy(j.en)) return;
-  spend(j.hours * 60); S.clean += j.pay; Audio8.sfx.coin(); toast(`+${fmt(j.pay)} (uang bersih)`, 'good');
+  spend(j.hours * 60); S.clean += j.pay; S.qf.job = 1; Audio8.sfx.coin(); toast(`+${fmt(j.pay)} (uang bersih)`, 'good');
 }
 function jobMenu() {
   dlg({ name: 'Pasar Sukamaju', text: 'Ramai pedagang. Ada papan pengumuman lowongan harian.', choices: [jobChoice('kuli'), jobChoice('parkir'), { t: 'Keluar' }] });
@@ -1383,7 +1513,7 @@ function miniGame(pid) {
     if (si >= 3) {
       cancelAnimationFrame(raf); mg.removeEventListener('pointerdown', tap);
       const avg = scores.reduce((a, b) => a + b, 0) / 3, q = Math.round(40 + 60 * avg), n = batchSize();
-      S.gudang.bahan[pid] -= n; mixQ(pid, n, q, 'gudang'); S.energy -= 20; spend(120);
+      S.gudang.bahan[pid] -= n; mixQ(pid, n, q, 'gudang'); S.qf.racik = 1; S.energy -= 20; spend(120);
       setTimeout(() => { mg.classList.add('hide'); Audio8.sfx.coin(); dlg({ name: 'Racikan selesai', text: `${n} paket ${p.name} masuk gudang.\nKualitas: ${q}%${q >= 90 ? ' (sempurna!)' : q < 55 ? ' (kurang bagus, harganya turun)' : ''}`, choices: [{ t: 'Buka gudang', fn: gudangMenu }, { t: 'Oke' }] }); }, 400);
     } else { $('mgStep').textContent = `Langkah ${si + 1}/3: ${steps[si]}`; zoneC = 0.2 + rnd() * 0.6; }
   };
@@ -1627,7 +1757,7 @@ function help() {
 // ---------- LAYAR JUDUL ----------
 function showTitle() {
   S = null;
-  $('hud').classList.add('hide'); $('menuBtn').classList.add('hide'); $('joy').classList.add('hide'); $('act').classList.add('hide'); $('actLabel').classList.add('hide'); closeDlg(); closePanel();
+  $('hud').classList.add('hide'); $('menuBtn').classList.add('hide'); $('quest').classList.add('hide'); $('joy').classList.add('hide'); $('act').classList.add('hide'); $('actLabel').classList.add('hide'); closeDlg(); closePanel();
   const t = $('title'); t.classList.remove('hide');
   const hasSave = !!loadSave();
   t.innerHTML = `<canvas id="tc" width="96" height="40" style="width:288px;height:120px"></canvas><h1>JURAGAN<br>GELAP</h1><h2>Dari nol sampai jadi bos kampung</h2>
@@ -1656,18 +1786,19 @@ function playerLook(g) { return g === 'f' ? { skin: SKIN[1], hair: 'long', hairC
 function startGame(state, fresh) {
   S = state;
   // migrasi aman
+  S.qf = S.qf || {}; if (S.qi === undefined) { S.qi = 0; checkQuest(true); }
   S.done = S.done || {}; S.items = S.items || {}; S.crew = S.crew || {}; S.deals = S.deals || {};
   pLook = playerLook(S.gender);
   player.x = S.px; player.y = S.py; player.dir = 'down';
   initEnts(); buyers = []; spawnedDay = -1;
-  $('title').classList.add('hide'); $('hud').classList.remove('hide'); $('menuBtn').classList.remove('hide'); $('joy').classList.remove('hide'); $('act').classList.remove('hide');
-  updateHUD();
+  $('title').classList.add('hide'); $('hud').classList.remove('hide'); $('menuBtn').classList.remove('hide'); $('quest').classList.remove('hide'); $('joy').classList.remove('hide'); $('act').classList.remove('hide');
+  updateHUD(); updateQuestUI();
   if (fresh) {
     save(true);
     dlg({
-      who: 'me', text: `Hari pertama di Kampung Sukamaju. Modal cuma ${fmt(S.clean)} dan kontrakan sempit di dekat pos ronda.\n\nKerja serabutan di pasar nggak bakal bikin kaya...`, choices: [{
+      who: 'me', text: `Hari pertama di Kampung Sukamaju. Modal cuma ${fmt(S.clean)} dan kontrakan sempit di dekat pos ronda.\n\nKerja serabutan di pasar nggak bakal bikin kaya...\n\nTujuanmu: jadi Bos Besar kampung ini. Ikutin MISI di kiri atas, dan panah kuning nunjukin ke mana harus pergi.`, choices: [{
         t: 'Lanjut', fn: () => dlg({
-          who: 'me', text: 'Katanya ada orang namanya Om Bram yang suka nongkrong di dekat Gudang Tua (pinggir sungai) tiap malam. Dia bisa kasih "kerjaan" yang duitnya gede.\n\nTapi hati-hati. Tetangga di sini pada kepo, dan Iptu Sinta terkenal nggak bisa disogok.', choices: [{ t: 'Gas!', cls: 'gold', fn: () => toast('Geser analog kiri buat jalan, tombol A buat ngobrol/masuk. Cek HP buat status.') }]
+          who: 'me', text: 'Katanya ada orang namanya Om Bram yang suka nongkrong di dekat Gudang Tua (pinggir sungai) tiap malam. Dia bisa kasih "kerjaan" yang duitnya gede.\n\nTapi hati-hati. Tetangga di sini pada kepo, dan Iptu Sinta terkenal nggak bisa disogok.', choices: [{ t: 'Gas!', cls: 'gold', fn: () => { toast('Geser analog kiri buat jalan, tombol A buat ngobrol/masuk.'); setTimeout(questHint, 600); } }]
         })
       }]
     });
@@ -1679,7 +1810,7 @@ let VW = 200, VH = 400, SC = 3, lastT = 0, camX = 0, camY = 0, night = null, ng 
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
-  SC = Math.max(2, Math.round(cv.width / (T * 11.5)));
+  SC = Math.max(2, Math.round(Math.min(cv.width, cv.height) / (T * 11.5)));
   VW = Math.ceil(cv.width / SC); VH = Math.ceil(cv.height / SC);
   night = mkCanvas(VW, VH); ng = night.getContext('2d');
 }
@@ -1730,7 +1861,7 @@ function update(dt) {
   target = findTarget();
   const lbl = $('actLabel'), act = $('act');
   if (target) { lbl.textContent = target.label; lbl.classList.remove('hide'); act.classList.remove('off'); } else { lbl.classList.add('hide'); act.classList.add('off'); }
-  hudTick += dt; if (hudTick > 0.5) { hudTick = 0; updateHUD(); }
+  hudTick += dt; if (hudTick > 0.5) { hudTick = 0; updateHUD(); checkQuest(); }
 }
 let hudTick = 0, spawnedDay = -1;
 function darkness() {
@@ -1802,6 +1933,7 @@ function render() {
   for (const b of buyers) { if (b.done || S.min < 19 * 60) continue; if (Math.hypot(b.x - player.x, b.y - player.y) < 3.2 * T) label(b.name, b.x, b.y - 21, '#c99cff'); else label('$', b.x, b.y - 21, '#c99cff', 'rgba(0,0,0,0)'); }
   for (const b of BUILDINGS) { const sx = (b.spot[0] + 0.5) * T, sy = b.spot[1] * T; if (Math.hypot(sx - player.x, sy + 8 - player.y) < 4 * T) label(b.name, sx, (b.y + b.h) * T - 2, '#f2c14e'); }
   if (Math.hypot(30 * T - player.x, 68 * T - player.y) < 5 * T) label('BANDARA →', 30 * T, 67.5 * T, '#9ec5ff');
+  drawQuestArrow(cx, cy);
 }
 function loop(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
@@ -1822,7 +1954,7 @@ window.onBack = function () {
 window.addEventListener('resize', resize);
 document.fonts && document.fonts.load('16px Pix').catch(() => { });
 prerender(); resize(); setupInput(); showTitle(); requestAnimationFrame(loop);
-window.__jg = { enterBuilding, talkTo, talkBuyer, openMenu, get S() { return S; }, player, ents, get buyers() { return buyers; }, sleep, raid, startGame, newState, BUILDINGS, solid };
+window.__jg = { checkQuest, questTarget, get qi() { return S.qi; }, enterBuilding, talkTo, talkBuyer, openMenu, get S() { return S; }, player, ents, get buyers() { return buyers; }, sleep, raid, startGame, newState, BUILDINGS, solid };
 
 </script>
 </body>
