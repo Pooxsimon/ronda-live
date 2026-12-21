@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:7-->
+<!DOCTYPE html><!--JG_VERSION:8-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -1292,6 +1292,7 @@ function appIcon(kind) {
     case 'bisnis': P(5, 6, 10, 11, '#f2d14a'); P(7, 3, 6, 3, '#f2d14a'); P(9, 8, 2, 7, '#8a6a1a'); P(7, 9, 6, 1, '#8a6a1a'); P(7, 13, 6, 1, '#8a6a1a'); break;
     case 'warga': for (const [x, y] of [[4, 5], [11, 5]]) { P(x, y, 2, 2, W); P(x + 3, y, 2, 2, W); P(x - 1, y + 2, 7, 2, W); P(x, y + 4, 5, 2, W); P(x + 1, y + 6, 3, 1, W); } break;
     case 'tas': P(4, 7, 12, 10, '#c8782e'); P(7, 4, 6, 3, '#c8782e'); P(8, 5, 4, 2, '#3a3a6a'); P(4, 10, 12, 1, '#8a4a1a'); break;
+    case 'orang': P(3, 5, 5, 5, W); P(2, 11, 7, 6, W); P(12, 5, 5, 5, '#ffd34e'); P(11, 11, 7, 6, '#ffd34e'); P(8, 2, 4, 3, '#ffd34e'); break;
     case 'atur': P(6, 6, 8, 8, W); P(9, 3, 2, 14, W); P(3, 9, 14, 2, W); P(8, 8, 4, 4, '#5a6a7a'); break;
   }
   return c;
@@ -1494,7 +1495,7 @@ function setupHotbar() {
 // ===== HP (tablet): Peta, Kontak, Pesan, Ojek, Misi, Status, dll + popup hadiah =====
 const APPS = [
   ['peta', 'Peta', '#3aa0d8'], ['kontak', 'Kontak', '#3fae4a'], ['pesan', 'Pesan', '#2f8a3a'], ['ojek', 'Ojek', '#20a05a'], ['misi', 'Misi', '#e8791f'],
-  ['status', 'Status', '#6a7a8a'], ['bisnis', 'Bisnis', '#8a6a2a'], ['warga', 'Warga', '#d9536a'], ['tas', 'Tas', '#a0602a'], ['atur', 'Pengaturan', '#4a5a6a'],
+  ['orang', 'Orang', '#7a4ab0'], ['status', 'Status', '#6a7a8a'], ['bisnis', 'Bisnis', '#8a6a2a'], ['warga', 'Warga', '#d9536a'], ['tas', 'Tas', '#a0602a'], ['atur', 'Pengaturan', '#4a5a6a'],
 ];
 let phoneApp = null;
 function phoneOpen(app) {
@@ -1523,6 +1524,7 @@ function phoneShow(app) {
   if (app === 'pesan') return chatApp();
   if (app === 'ojek') return ojekApp();
   if (app === 'misi') { const q = curQuest(); return phoneView('Misi', q ? `<div class="sec">Misi ${S.qi + 1} dari ${QUESTS.length}</div><div class="kv" style="font-size:17px"><b>${q.t}</b></div><div class="note" style="white-space:pre-line;font-size:15px;margin-top:6px">${q.h}</div>${q.prog ? `<div class="kv"><span>Progres</span><b>${q.prog()}</b></div>` : ''}<div class="sec">Selesai</div>` + QUESTS.slice(0, S.qi).map(x => `<div class="kv"><span>✓ ${x.t}</span></div>`).join('') : '<div class="note">Semua misi selesai. Kamu Bos Besar!</div>'); }
+  if (app === 'orang') return orangApp();
   if (app === 'atur') return openMenu('sistem');
   return openMenu(app);
 }
@@ -1691,6 +1693,34 @@ function updateFollower(e, dt) {
 function teleportNear(e) {
   for (let r = 1; r < 4; r++) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, x = player.x + Math.cos(a) * r * 14, y = player.y + Math.sin(a) * r * 14; if (!blocked(x, y)) { e.x = x; e.y = y; return; } }
   e.x = player.x; e.y = player.y + 4;
+}
+
+// ---------- ORANG: anak buah & orang dalam ----------
+function orangApp() {
+  const lokasi = { jago: 'Pos Ronda (malam)', kancil: 'Pasar Sukamaju', rini: 'Salon Rini', bima: 'Warkop Pak Bima', fahri: 'Kantor Hukum Siul Goodman', gatot: 'Polsek Sukamaju', yudi: 'Polsek Sukamaju', sinta: 'Polsek / patroli' };
+  const KERJA = {
+    jago: 'Pengedar. Tiap malam jualin barang dari gudang (6 + pangkatmu paket). Bisa disuruh "Suruh jualan sekarang" atau jualan 2x lipat lewat Pesan. Kadang dikejar warga (curiga +12).',
+    kancil: 'Kurir. Tiap malam jualin barang dari gudang (3 + pangkatmu paket) lewat jalan tikus, ngisi stok warung, dan bikin curiga dari jualanmu lebih kecil. Peluang ketangkep kecil; bebasin lewat Siul Goodman.',
+    rini: 'Bendahara. Nyuci uang gelap jadi bersih Rp 3 jt/hari, plus cucian warung +30%. Bisa disuruh "Cuci uang sekarang". Uang bersih dipakai beli rumah, mobil, toko.',
+    bima: 'Pengawal. Pas razia peluang kabur +40% (+15% kalau disuruh jaga), bisik-bisik kalau pelanggan itu intel polisi.',
+  };
+  const card = (id, kerja, syarat, biaya, status, col) => `<div class="row" style="align-items:flex-start"><canvas data-por="${id}" width="40" height="40"></canvas><div class="info"><div class="nm">${NMAP[id].name} <span style="font-size:12px;color:${col}">${status}</span></div><div class="ds" style="color:var(--txt)">${kerja}</div><div class="ds">Lokasi: ${lokasi[id]}${syarat ? ' · Syarat: ' + syarat : ''}</div><div class="ds">${biaya}</div></div></div>`;
+  let html = '<div class="sec">Anak buah (direkrut dengan ngobrol & kasih hadiah sampai akrab)</div>';
+  for (const id of Object.keys(CREW)) {
+    const c = CREW[id], st = S.crew[id] || {};
+    const status = st.hired ? (st.jailed ? 'DITAHAN' : 'Anak buahmu · setia ' + Math.round(st.loyal) + '%') : 'Belum direkrut';
+    html += card(id, KERJA[id], `${c.reqTxt.replace(' dulu', '')}, ${c.heart / 2} hati`, `Rekrut ${fmt(c.cost)} · gaji ${fmt(c.wage)}/hari`, status, st.hired ? '#2f8a3a' : '#7a5a3e');
+  }
+  html += '<div class="sec">Orang dalam</div>';
+  html += card('fahri', 'Pengacara. Kalau kamu ketangkep razia, 70% bisa bebasin kamu. Bisa bebasin Si Kancil (Rp 2,5 jt) dan beresin warga yang cepu (Rp 5 jt/orang).', '', 'Sewa Rp 1,5 jt/minggu', S.lawyer ? 'Pengacaramu' : 'Belum disewa', S.lawyer ? '#2f8a3a' : '#7a5a3e');
+  const pol = { gatot: 1.5e6, yudi: 2.5e6 };
+  for (const id of ['gatot', 'yudi']) {
+    const st = S.npc[id], clue = st.heart >= 4 ? (st.ptrait === 'bisa' ? ' Kayaknya dia bisa diajak kerja sama.' : ' Kayaknya dia lurus, jangan dicoba.') : ' Akrabin sampai 2 hati buat tahu dia bisa diajak atau nggak.';
+    html += card(id, 'Polisi yang mungkin bisa diajak "kerja sama". Kalau mau: pura-pura nggak liat transaksi, kabarin sebelum razia, curiga turun tiap malam. Salah satu polisi bisa aja lurus: kalau kamu nyoba nyogok dia, curiga +40.' + clue, 'Pengedar Kecil, 2,5 hati', `Setoran ${fmt(pol[id])}/minggu`, S.deals[id] ? 'Kerja sama' : 'Belum', S.deals[id] ? '#2f8a3a' : '#7a5a3e');
+  }
+  html += card('sinta', 'Polisi paling lurus, nggak bisa disogok. Dia yang mimpin razia. Kalau dia liat kamu transaksi, curiga +18 dan kamu diawasin seminggu. Hindari jualan di dekat dia.', '', 'Nggak bisa diajak kerja sama', 'Bahaya', '#d8432f');
+  phoneView('Orang', html);
+  document.querySelectorAll('#phBody canvas[data-por]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bigPortrait(NMAP[c.dataset.por].look), 8, 4, 40, 46, 0, 0, 40, 40); });
 }
 
 // ===== JURAGAN GELAP: mesin game =====
@@ -2804,6 +2834,7 @@ function openMenu(tab) {
   } else if (tab === 'warga') {
     const met = NPCS.filter(n => S.npc[n.id].met);
     html += `<div class="note">Ngobrol tiap hari & kasih hadiah buat nambah hati. Makin akrab tetangga, makin gampang dia sadar sama bisnismu. Sifatnya kelihatan di 3 hati.</div>`;
+    html += `<div class="note" style="background:#fff8ea;border:2px solid #e3c08a;border-radius:8px;padding:6px 8px;margin-top:6px"><b>Cara turunin curiga warga (bar merah tiap orang):</b><br>• Sholat di masjid / ibadah di gereja: -6 (hari spesial -10)<br>• Ronda malam di pos ronda: -5<br>• Infaq / persembahan: -4<br>• Donasi ke sekolah: -4 sampai -25<br>• Ngobrol sama orangnya: -1<br>• Hari tanpa jualan: -3 tiap malam<br>• Nama baik tinggi bikin turun tiap malam<br>• Gudang disamarin: warga lebih susah curiga</div>`;
     if (!met.length) html += '<div class="note" style="margin-top:10px">Belum kenal siapa-siapa. Jalan-jalan dan sapa warga.</div>';
     for (const n of met) {
       const st = S.npc[n.id];
@@ -2836,6 +2867,7 @@ function help() {
   <b>Naik level:</b> beli gudang dan racik sendiri, beli warung buat jualan diam-diam & cuci uang, rekrut anak buah (Bang Jago, Si Kancil, Mbak Rini, Pak Bima).<br><br>
   <b>Tetangga:</b> makin akrab, makin sadar. Kalau ketahuan, reaksinya tergantung sifat: ada yang cepu, ada yang minta uang tutup mulut, ada yang setia kawan.<br><br>
   <b>Ada 2 macam curiga:</b><br>• <b>Curiga polisi</b> (bar merah di kiri atas): kalau 100% = razia. Turun tiap tidur, dan turun banyak lewat sholat/ibadah, ronda, perpustakaan, infaq, donasi sekolah, kerja sama polisi, nyamarin gudang.<br>• <b>Curiga warga</b> (HP > Warga, bar merah tiap orang): seberapa curiga tetangga itu ke kamu. Naik kalau kamu jualan & makin akrab. Turun kalau kamu ibadah, ronda, infaq, donasi sekolah, nama baik tinggi, dan tiap hari kamu nggak jualan. Kalau penuh, dia nyamperin kamu (tanda ! merah).<br>• <b>Cepu</b>: warga yang ngelapor bikin polisi razia besok paginya. Urus lewat Siul Goodman.<br><br>
+  <b>Anak buah & orang dalam:</b> buka HP > Orang. Di situ ada tugas, lokasi, syarat, dan biaya tiap orang.<br><br>
   <b>Nikah:</b> akrab sampai 4 hati, punya cincin emas dan rumah gedong, lalu lamar. Bisa ditolak!<br><br>
   <b>Tujuan:</b> jadi Bos Besar Kampung Sukamaju.</div>`);
 }
