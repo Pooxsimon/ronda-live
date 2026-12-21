@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:9-->
+<!DOCTYPE html><!--JG_VERSION:10-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -1640,10 +1640,9 @@ function chatApp() {
 function ojekApp() {
   const cost = 10000;
   const list = PLACE_GROUPS.map(([gname, ids]) => `<div class="sec">${gname}</div>` + ids.map(id => `<div class="row slim"><div class="info"><div class="nm">${BMAP[id].name}</div></div><button class="btn" data-a="go" data-v="${id}">Berangkat</button></div>`).join('')).join('');
-  phoneView('Ojek', `<div class="note" style="font-size:15px">Ongkos ${fmt(cost)} sekali jalan (uang bersih), makan waktu 15 menit.${S.min >= 23 * 60 || S.min < 5 * 60 ? '<br><b>Ojek nggak narik jam segini.</b>' : ''}</div>${list}`);
+  phoneView('Ojek', `<div class="note" style="font-size:15px">Ongkos ${fmt(cost)} sekali jalan (uang bersih), makan waktu 15 menit. Ojek narik 24 jam.</div>${list}`);
   bindBtns({
     go: id => {
-      if (S.min >= 23 * 60 || S.min < 5 * 60) return toast('Ojek udah nggak narik malam-malam', 'bad');
       if (S.clean < cost) return toast('Uang bersih kurang', 'bad');
       S.clean -= cost; spend(15); const b = BMAP[id];
       player.x = (b.spot[0] + 0.5) * T; player.y = (b.spot[1] + 0.5) * T + 4; player.dir = 'up';
