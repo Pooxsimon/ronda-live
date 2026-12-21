@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:10-->
+<!DOCTYPE html><!--JG_VERSION:11-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -793,6 +793,7 @@ function drawBuilding(g, b) {
     else if (b.icon === 'toko') { P(10, 3, 6, 6, '#2f8fd6'); P(18, 4, W - 28, 4, '#1f4a7a'); }
     else if (b.icon === 'bike') { P(6, 5, 5, 5, '#2a2a2a'); P(14, 5, 5, 5, '#2a2a2a'); P(9, 4, 7, 2, '#d9433a'); P(22, 4, W - 28, 4, '#1f4a7a'); }
     else if (b.icon === 'motor') { P(6, 6, 4, 4, '#2a2a2a'); P(16, 6, 4, 4, '#2a2a2a'); P(8, 3, 10, 4, '#d9433a'); P(24, 4, W - 30, 4, '#7a1a1a'); }
+    else if (b.icon === 'apotek') { P(8, 2, 3, 8, '#2f9a5a'); P(5, 5, 9, 2, '#2f9a5a'); P(17, 4, W - 22, 4, '#1f5a3a'); }
     else if (b.icon === 'car') { P(8, 3, 14, 5, '#2f6fd6'); P(11, 2, 7, 2, '#bfe8ff'); P(9, 8, 3, 2, '#2a2a2a'); P(18, 8, 3, 2, '#2a2a2a'); P(26, 4, W - 32, 4, '#2a3a4a'); }
     // tenda / awning bergaris
     for (let k = 0; k < W; k += 6) for (let j = 0; j < 7; j++) P(k + (j > 4 ? 1 : 0), wy + j, j > 4 ? 4 : 6, 1, (k / 6) % 2 ? '#fff4e0' : awn);
@@ -913,6 +914,7 @@ const BUILDINGS = [
   { id: 'gudang', name: 'Gudang Tua', style: 'gudang', x: 45, y: 56, w: 9, h: 6 },
   { id: 't_sepeda', name: 'Toko Sepeda Gowes', style: 'warung', x: 47, y: 38, w: 4, h: 4, awn: '#3aa0d8', sign: '#e6f4ff', icon: 'bike', wall: '#eef4f6' },
   { id: 't_motor', name: 'Dealer Motor Ngebut', style: 'warung', x: 52, y: 38, w: 5, h: 4, awn: '#d9433a', sign: '#fff0e0', icon: 'motor', wall: '#f4eeea' },
+  { id: 'apotek', name: 'Apotek Sehat Sentosa', style: 'warung', x: 55, y: 13, w: 4, h: 5, awn: '#2f9a5a', sign: '#eaf7ee', icon: 'apotek', wall: '#f2f6f2' },
   { id: 't_mobil', name: 'Showroom Mobil Jaya', style: 'warung', x: 21, y: 57, w: 7, h: 4, awn: '#4a5a6a', sign: '#e8eef4', icon: 'car', wall: '#eef0f2' },
 ];
 BUILDINGS.forEach(b => { if (!b.door) b.door = [b.x + Math.floor(b.w / 2), b.y + b.h - 1]; b.spot = [b.door[0], b.door[1] + 1]; });
@@ -1039,6 +1041,7 @@ const NPCS = [
   { id: 'jago', name: 'Bang Jago', type: 'calon', home: 'pos', job: 'Jagoan pos ronda', look: { skin: SKIN[4], hair: 'spiky', hairColor: '#1a1a1a', shirt: '#2a2a2a', pants: '#3a4a6b' }, zone: [5, 37, 2], eve: [5, 37, 2], nightOnly: 1, role: 'pengedar' },
   { id: 'kancil', name: 'Si Kancil', type: 'calon', home: 'pasar', job: 'Kurir pasar, larinya kenceng', look: { skin: SKIN[3], hair: 'short', hairColor: '#4a2a1a', shirt: '#e5732e', pants: '#3a3a3a' }, zone: [39, 32, 4], eve: [29, 40, 6], role: 'kurir' },
   { id: 'rini', name: 'Mbak Rini', type: 'calon', home: 'salon', job: 'Pemilik salon, jago ngitung duit', look: { skin: SKIN[0], hair: 'long', hairColor: '#7a2a2a', shirt: '#d96aa0', pants: '#3a2a3a', skirt: 1, blush: 1 }, zone: [24, 43, 1], eve: [24, 43, 1], role: 'bendahara' },
+  { id: 'yoga', name: 'Mas Yoga', type: 'calon', home: 'apotek', job: 'Asisten apoteker, teliti banget', look: { skin: SKIN[1], hair: 'short', hairColor: '#2a1d16', shirt: '#f4f4f0', pants: '#3a4a5a', glasses: 1 }, zone: [57, 19, 1], eve: [57, 19, 1], role: 'peracik' },
   { id: 'bima', name: 'Pak Bima', type: 'calon', home: 'warkop', job: 'Mantan tentara, pendiam', look: { skin: SKIN[2], hair: 'short', hairColor: '#8a8a8a', shirt: '#4a5a3a', pants: '#2a2a2a', mustache: 1 }, zone: [54, 51, 1], eve: [54, 51, 1], role: 'pengawal' },
   // calon pasangan (bukan tetangga)
   { id: 'dinda', name: 'Dinda', type: 'jodoh', g: 'f', home: 'sekolah', job: 'Guru SD', look: { skin: SKIN[0], hair: 'hijab', hijab: '#e8a0b8', shirt: '#f4f0e8', pants: '#5a6a8a', skirt: 1, blush: 1 }, zone: [51, 12, 3], eve: [50, 19, 3], likes: ['bunga', 'kue'], dislikes: ['rokok'], strict: 1 },
@@ -1264,6 +1267,7 @@ function bigPortrait(look) {
     P(ex, eyeY - (style === 'hijab' ? 3 : 4), 6, 1, style === 'hijab' ? '#3a2a20' : hp[3]);
     if (look.sly) { P(ex, eyeY, 6, 2, sk[2]); P(ex, eyeY + 1, 6, 1, '#1a1210'); }
   }
+  if (look.glasses) { for (const ex of [20, 31]) { P(ex - 1, eyeY - 2, 8, 1, '#2a2a2e'); P(ex - 1, eyeY + 4, 8, 1, '#2a2a2e'); P(ex - 1, eyeY - 2, 1, 7, '#2a2a2e'); P(ex + 6, eyeY - 2, 1, 7, '#2a2a2e'); } P(27, eyeY, 4, 1, '#2a2a2e'); }
   // hidung, mulut, pipi
   P(28, 29, 1, 3, sk[2]); P(27, 32, 3, 1, sk[3]);
   P(25, 35, 6, 1, '#8a3a32'); P(26, 36, 4, 1, fem ? '#d96a6a' : '#a0524a');
@@ -1542,7 +1546,7 @@ function buildMapCanvas() {
 const PLACE_GROUPS = [
   ['Rumah & usaha kamu', ['rumahku', 'gedong', 'gudang', 'w_lele', 'w_ayam']],
   ['Ibadah & umum', ['masjid', 'gereja', 'sekolah', 'perpus', 'puskesmas', 'pos', 'polsek']],
-  ['Belanja & kerja', ['pasar', 'toko', 'w_iza', 'warkop', 'salon', 'bengkel', 'pengacara']],
+  ['Belanja & kerja', ['pasar', 'toko', 'w_iza', 'warkop', 'salon', 'bengkel', 'pengacara', 'apotek']],
   ['Kendaraan', ['t_sepeda', 't_motor', 't_mobil']],
 ];
 function mapApp() {
@@ -1571,7 +1575,7 @@ function mapApp() {
   };
   bindBtns({ wp: id => { setWaypoint(S.wp === id ? null : id); mapApp(); } });
 }
-function shortName(b) { return ({ rumahku: 'Rumahmu', gedong: 'Gedong', gudang: S && S.gudang.kedok ? 'Toko Bangunan' : 'Gudang', w_lele: S && S.warung.lele.nama ? S.warung.lele.nama : 'Pecel Lele', w_ayam: S && S.warung.ayam.nama ? S.warung.ayam.nama : 'Ayam Goreng', t_sepeda: 'Sepeda', t_motor: 'Motor', t_mobil: 'Mobil', masjid: 'Masjid', gereja: 'Gereja', sekolah: 'SD', perpus: 'Perpus', puskesmas: 'Puskesmas', pos: 'Pos Ronda', polsek: 'Polsek', pasar: 'Pasar', toko: 'Toko', w_iza: 'Gorengan', warkop: 'Warkop', salon: 'Salon', bengkel: 'Bengkel', pengacara: 'Pengacara' })[b.id] || ''; }
+function shortName(b) { return ({ rumahku: 'Rumahmu', gedong: 'Gedong', gudang: S && S.gudang.kedok ? 'Toko Bangunan' : 'Gudang', w_lele: S && S.warung.lele.nama ? S.warung.lele.nama : 'Pecel Lele', w_ayam: S && S.warung.ayam.nama ? S.warung.ayam.nama : 'Ayam Goreng', t_sepeda: 'Sepeda', t_motor: 'Motor', t_mobil: 'Mobil', masjid: 'Masjid', gereja: 'Gereja', sekolah: 'SD', perpus: 'Perpus', puskesmas: 'Puskesmas', pos: 'Pos Ronda', polsek: 'Polsek', pasar: 'Pasar', toko: 'Toko', w_iza: 'Gorengan', warkop: 'Warkop', salon: 'Salon', bengkel: 'Bengkel', pengacara: 'Pengacara', apotek: 'Apotek' })[b.id] || ''; }
 function setWaypoint(id) { S.wp = id; if (id) toast('Ditandai: ' + BMAP[id].name + '. Ikutin panah biru.', 'good'); }
 
 // ---------- KONTAK ----------
@@ -1611,10 +1615,11 @@ function chatApp() {
   if (!S.gudang.owned) return phoneView('Pesan', `<div class="note" style="font-size:15px">Aplikasi pesan kebuka pas kamu udah punya <b>gudang</b>.\n\nNanti kamu tinggal nyuruh anak buah dari sini, nggak perlu nyamperin.</div>`);
   const crew = Object.keys(CREW).filter(id => S.crew[id] && S.crew[id].hired);
   const truk = S.veh && S.veh.truk ? `<div class="sec">Truk Engkel</div><div class="row slim"><div class="info"><div class="nm">Kirim barang gudang ke luar kota</div><div class="ds">${S.crewDone && S.crewDone.truk === S.day ? 'Udah jalan hari ini' : 'Sampai 20 paket, sekali sehari'}</div></div><button class="btn" data-a="ord" data-v="truk">Kirim</button></div>` : '';
-  if (!crew.length && !truk) return phoneView('Pesan', '<div class="note">Belum ada anak buah. Rekrut Bang Jago, Si Kancil, Mbak Rini, atau Pak Bima dulu.</div>');
+  if (!crew.length && !truk) return phoneView('Pesan', '<div class="note">Belum ada anak buah. Rekrut Bang Jago, Si Kancil, Mas Yoga, Mbak Rini, atau Pak Bima dulu.</div>');
   const ORD = {
     jago: [['Jualan dari gudang sekarang', 'now_jago'], ['Jualan dua kali lipat malam ini', 'jual']],
     kancil: [['Jualan dari gudang sekarang', 'now_kancil'], ['Antar stok ke warung sekarang', 'antar']],
+    yoga: [['Racik di gudang sekarang', 'now_yoga']],
     rini: [['Cuci uang sekarang (Rp 2 jt)', 'now_rini']],
     bima: [['Jaga gudang malam ini', 'jaga']],
   };
@@ -1697,10 +1702,11 @@ function teleportNear(e) {
 
 // ---------- ORANG: anak buah & orang dalam ----------
 function orangApp() {
-  const lokasi = { jago: 'Pos Ronda (malam)', kancil: 'Pasar Sukamaju', rini: 'Salon Rini', bima: 'Warkop Pak Bima', fahri: 'Kantor Hukum Siul Goodman', gatot: 'Polsek Sukamaju', yudi: 'Polsek Sukamaju', sinta: 'Polsek / patroli' };
+  const lokasi = { jago: 'Pos Ronda (malam)', kancil: 'Pasar Sukamaju', yoga: 'Apotek Sehat Sentosa (pojok kanan atas, sebelah perpus)', rini: 'Salon Rini', bima: 'Warkop Pak Bima', fahri: 'Kantor Hukum Siul Goodman', gatot: 'Polsek Sukamaju', yudi: 'Polsek Sukamaju', sinta: 'Polsek / patroli' };
   const KERJA = {
     jago: 'Pengedar. Tiap malam jualin barang dari gudang (6 + pangkatmu paket). Bisa disuruh "Suruh jualan sekarang" atau jualan 2x lipat lewat Pesan. Kadang dikejar warga (curiga +12).',
     kancil: 'Kurir. Tiap malam jualin barang dari gudang (3 + pangkatmu paket) lewat jalan tikus, ngisi stok warung, dan bikin curiga dari jualanmu lebih kecil. Peluang ketangkep kecil; bebasin lewat Siul Goodman.',
+    yoga: 'Tukang racik. Tiap malam racik sendiri di gudang pakai bahan yang ada (1 batch tiap jenis barang), kualitas 80-90%. Kamu cukup beli bahan dari Om Bram. Bisa disuruh "Racik sekarang" lewat Pesan.',
     rini: 'Bendahara. Nyuci uang gelap jadi bersih Rp 3 jt/hari, plus cucian warung +30%. Bisa disuruh "Cuci uang sekarang". Uang bersih dipakai beli rumah, mobil, toko.',
     bima: 'Pengawal. Pas razia peluang kabur +40% (+15% kalau disuruh jaga), bisik-bisik kalau pelanggan itu intel polisi.',
   };
@@ -2062,6 +2068,7 @@ const LINES = {
   bram: ['Jangan banyak tanya. Mau barang atau nggak?', 'Di bisnis ini, yang cerewet cepet ketangkep.', 'Gudang tua itu punya saya. Bisa jadi punya kamu, kalau duitnya ada.'],
   jago: ['Pos ronda ini wilayah gue.', 'Butuh orang yang berani? Gue orangnya.', 'Preman sebelah nggak berani lewat sini.'],
   kancil: ['Mau nganter apa? Gue paling cepet sekampung.', 'Polisi? Gue kenal semua gang tikus di sini.', 'Duit dulu, lari kemudian.'],
+  yoga: ['Obatnya diminum sesudah makan ya, Mas.', 'Takaran itu seni. Salah dikit, hasilnya beda jauh.', 'Gaji apotek kecil. Tangan gue sayang kalau cuma ngitung pil.'],
   rini: ['Rambutnya mau dirapihin? Atau mau ngobrol soal duit?', 'Salon ini omsetnya bisa "naik" kalau perlu, hihi.', 'Pembukuan itu seni.'],
   bima: ['...', 'Saya cuma ngopi. Jangan ganggu.', 'Dulu saya tugas di perbatasan. Sekarang cari ketenangan.'],
   dinda: ['Anak-anak hari ini lucu banget.', 'Aku suka orang yang jujur dan baik.', 'Kamu tinggal di kontrakan dekat pos ronda ya?'],
@@ -2244,6 +2251,7 @@ function mixQ(id, n, q, where) {
 const CREW = {
   jago: { cost: 2e6, wage: 250000, heart: 6, req: () => S.rank >= 1, reqTxt: 'Jual barang pertama dulu', desc: 'Pengedar: jualin barang dari gudang tiap hari.' },
   kancil: { cost: 1.5e6, wage: 150000, heart: 4, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Kurir: tiap hari ngambil barang dari gudang terus dijualin sendiri. Kalau kamu punya warung, stok warung juga diisi. Curiga dari jualanmu turun.' },
+  yoga: { cost: 2e6, wage: 200000, heart: 4, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Tukang racik: tiap malam racik sendiri di gudang pakai bahan yang ada. Kualitasnya 80-90%. Kamu nggak perlu racik lagi, cukup beli bahan dari Om Bram.' },
   rini: { cost: 3e6, wage: 300000, heart: 6, req: () => S.warung.lele.owned || S.warung.ayam.owned, reqTxt: 'Punya warung dulu', desc: 'Bendahara: cuci uang gelap jadi bersih Rp 3 jt/hari.' },
   bima: { cost: 10e6, wage: 500000, heart: 6, req: () => S.rank >= 3, reqTxt: 'Jadi Bandar Kampung dulu', desc: 'Pengawal: bantu kabur pas razia, deteksi intel.' },
 };
@@ -2267,11 +2275,18 @@ function kancilCaughtCheck(r) {
   crewLog('kancil', `ketangkep polisi, ${r.n} paket disita`);
   return true;
 }
+// Mas Yoga: racik otomatis di gudang, kualitas 80-90%
+function yogaRacik() {
+  const g = S.gudang, n = batchSize(), out = [];
+  for (const p of [...PRODUCTS].reverse()) { if (p.lvl > g.lvl || g.bahan[p.id] < n) continue; const q = 80 + Math.floor(rnd() * 11); g.bahan[p.id] -= n; mixQ(p.id, n, q, 'gudang'); out.push(`${n} ${p.name} (${q}%)`); }
+  return out;
+}
 function crewLog(id, txt) { S.crewLog = S.crewLog || {}; S.crewLog[id] = `H${S.day}: ${txt}`; }
 function crewNow(n) {
   const id = n.id; S.crewDone = S.crewDone || {};
   if (S.crewDone[id] === S.day) return dlg({ who: n, text: 'Hari ini gue udah jalan, Bos. Besok lagi.' });
   if (id === 'rini') { if (S.dirty <= 0) return dlg({ who: n, text: 'Nggak ada uang gelap yang perlu dicuci, Bos.' }); const m = Math.min(2e6, S.dirty); S.dirty -= m; S.clean += m; S.crewDone[id] = S.day; crewLog(id, `nyuci ${fmt(m)}`); return dlg({ who: n, text: `Beres. ${fmt(m)} udah bersih.` }); }
+  if (id === 'yoga') { const out = yogaRacik(); if (!out.length) { crewLog(id, 'nganggur, bahan habis'); return dlg({ who: n, text: `Bahannya kurang, Bos. Sekali racik butuh ${batchSize()} bahan. Beli dulu dari Om Bram (malam, di depan gudang).` }); } S.crewDone[id] = S.day; crewLog(id, 'racik ' + out.join(', ')); Audio8.sfx.coin(); return dlg({ who: n, text: `Beres, Bos. Udah masuk gudang:\n${out.join('\n')}` }); }
   if (id === 'kancil' && kancilJailed()) return dlg({ name: 'Si Kancil', text: 'Si Kancil lagi ditahan di Polsek. Sewa Siul Goodman, terus minta dia bebasin Si Kancil.' });
   const r = crewSell(id);
   if (id === 'kancil' && kancilCaughtCheck(r)) { S.crewDone[id] = S.day; flash(); return dlg({ name: 'Kabar buruk', text: `Si Kancil ketangkep polisi pas jualan! ${r.n} paket disita.\n\nDia nggak nyebut nama kamu, jadi kamu aman. Tapi dia nggak bakal tahan lama di sel. Bebasin lewat pengacara Siul Goodman.` }); }
@@ -2283,6 +2298,7 @@ function crewOptions(n, ch) {
   const c = CREW[n.id], st = S.crew[n.id];
   if (st && st.hired) {
     if (n.id === 'jago' || n.id === 'kancil') ch.push({ t: 'Suruh jualan sekarang', sub: 'Ambil dari gudang · sekali sehari', cls: 'gold', fn: () => crewNow(n) });
+    if (n.id === 'yoga') ch.push({ t: 'Suruh racik sekarang', sub: 'Pakai bahan di gudang · sekali sehari', cls: 'gold', fn: () => crewNow(n) });
     if (n.id === 'rini') ch.push({ t: 'Suruh cuci uang sekarang', sub: 'Sampai Rp 2 jt · sekali sehari', cls: 'gold', fn: () => crewNow(n) });
     ch.push({ t: 'Cek anak buah', sub: 'Kesetiaan ' + Math.round(st.loyal) + '%', fn: () => dlg({ who: n, text: `${c.desc}\nGaji: ${fmt(c.wage)}/hari (dibayar otomatis pas kamu tidur).\nKesetiaan: ${Math.round(st.loyal)}%${S.crewLog && S.crewLog[n.id] ? '\nLaporan terakhir: ' + S.crewLog[n.id] : ''}` }) });
     ch.push({ t: 'Kasih bonus', sub: 'Rp 500 rb · kesetiaan +15', fn: () => { if (!payable(500000)) return toast('Uangnya kurang', 'bad'); pay(500000); st.loyal = clamp(st.loyal + 15, 0, 100); dlg({ who: n, text: 'Siap, Bos! Makasih!' }); } });
@@ -2292,7 +2308,7 @@ function crewOptions(n, ch) {
     ch.push({ t: 'Ajak gabung jadi anak buah', sub: `${fmt(c.cost)} · butuh ${c.heart / 2} hati${okR ? '' : ' · ' + c.reqTxt}`, cls: okH && okR ? 'gold' : '', dis: !(okH && okR), why: !okR ? c.reqTxt : 'Belum cukup akrab (' + c.heart / 2 + ' hati)', fn: () => {
       if (!payable(c.cost)) return toast('Uangnya kurang', 'bad');
       pay(c.cost); S.crew[n.id] = { hired: true, loyal: 70 }; Audio8.sfx.coin();
-      dlg({ who: n, text: pick(['Siap, Bos. Gue langsung kerja.', 'Deal. Jangan bikin gue nyesel.', 'Akhirnya ada bos yang ngerti.']) + (n.id === 'jago' || n.id === 'kancil' ? '\n\nMau langsung disuruh jualan? Ngobrol lagi sama gue, pilih "Suruh jualan sekarang". Kalau nggak, gue jualan sendiri tiap malam.' : '') + '\n\n' + c.desc }); checkRank();
+      dlg({ who: n, text: pick(['Siap, Bos. Gue langsung kerja.', 'Deal. Jangan bikin gue nyesel.', 'Akhirnya ada bos yang ngerti.']) + (n.id === 'jago' || n.id === 'kancil' ? '\n\nMau langsung disuruh jualan? Ngobrol lagi sama gue, pilih "Suruh jualan sekarang". Kalau nggak, gue jualan sendiri tiap malam.' : n.id === 'yoga' ? '\n\nMulai malam ini gue yang racik di gudang. Lu tinggal beliin bahannya dari Om Bram.' : '') + '\n\n' + c.desc }); checkRank();
     }
     });
   }
@@ -2375,6 +2391,7 @@ function enterBuilding(b) {
   if (id === 'bengkel') return dlg({ name: b.name, text: 'Bau oli dan suara kompresor.', choices: [jobChoice('bengkel'), { t: 'Keluar' }] });
   if (id === 'puskesmas') return dlg({ name: b.name, text: 'Antrean pasien, bau obat.', choices: [{ t: 'Periksa & vitamin', sub: 'Rp 50 rb · energi penuh', fn: () => { if (!payable(50000)) return; pay(50000, 'clean'); S.energy = maxEnergy(); spend(60); toast('Energi penuh!', 'good'); } }, { t: 'Keluar' }] });
   if (id === 'warkop') return dlg({ name: b.name, text: 'Kopi tubruk dan obrolan politik.', choices: [{ t: 'Ngopi', sub: 'Rp 8 rb · energi +10', fn: () => { if (!payable(8000)) return; pay(8000, 'clean'); S.energy = clamp(S.energy + 10, 0, maxEnergy()); spend(20); } }, { t: 'Beli kopi saset (hadiah)', sub: 'Rp 5 rb', fn: () => { if (!payable(5000)) return; pay(5000, 'clean'); S.items.kopi = (S.items.kopi || 0) + 1; toast('+1 Kopi Saset', 'good'); } }, { t: 'Keluar' }] });
+  if (id === 'apotek') return dlg({ name: b.name, text: 'Bau minyak kayu putih. Rak obat rapi sampai ke langit-langit.', choices: [{ t: 'Beli vitamin', sub: 'Rp 25 rb · energi +20', fn: () => { if (!payable(25000)) return toast('Uangnya kurang', 'bad'); pay(25000, 'clean'); S.energy = clamp(S.energy + 20, 0, maxEnergy()); toast('Energi +20', 'good'); } }, { t: 'Keluar' }] });
   if (VSHOP[id]) return vehShop(id);
   if (id === 'gudang') return S.gudang.owned ? gudangMenu() : dlg({ name: b.name, text: 'Gudang tua dengan gembok besar. Katanya yang pegang kunci itu Om Bram, yang suka nongkrong di sini malam hari (19:00 ke atas).' });
   if (id === 'h_hendra' || id.startsWith('h_')) {
@@ -2652,6 +2669,11 @@ function sleep(passOut) {
   const kedokF = 1 - 0.3 * (S.gudang.kedok || 0);
   S.crewDone = S.crewDone || {};
   const hired = id => S.crew[id] && S.crew[id].hired;
+  // Mas Yoga racik dulu, biar Kancil & Bang Jago bisa langsung jualin
+  if (hired('yoga')) {
+    if (S.crewDone.yoga === S.day) rep.push('Mas Yoga: udah racik hari ini.');
+    else { const out = yogaRacik(); const t = out.length ? 'racik ' + out.join(', ') : 'nganggur, bahan habis. Beli bahan dari Om Bram'; crewLog('yoga', t); rep.push('Mas Yoga: ' + t + '.'); }
+  }
   // Si Kancil: isi stok warung dulu (kalau ada), lalu jualin sisanya dari gudang
   if (hired('kancil') && kancilJailed()) {
     const c = S.crew.kancil; c.loyal = clamp(c.loyal - 8, 0, 100);
@@ -2874,7 +2896,7 @@ function help() {
   panel('Cara Main', `<div class="note" style="font-size:15px;line-height:1.5">
   <b>Gerak:</b> geser analog di kiri bawah. <b>Tombol A:</b> ngobrol / masuk bangunan.<br><br>
   <b>Mulai dari nol:</b> kerja di pasar buat modal. Malam hari (jam 19:00 ke atas) cari Om Bram di dekat Gudang Tua (pinggir sungai), beli barang, terus jual ke pelanggan di gang gelap dekat sungai.<br><br>
-  <b>Naik level:</b> beli gudang dan racik sendiri, beli warung buat jualan diam-diam & cuci uang, rekrut anak buah (Bang Jago, Si Kancil, Mbak Rini, Pak Bima).<br><br>
+  <b>Naik level:</b> beli gudang dan racik sendiri, beli warung buat jualan diam-diam & cuci uang, rekrut anak buah (Bang Jago, Si Kancil, Mas Yoga, Mbak Rini, Pak Bima).<br><br>
   <b>Tetangga:</b> makin akrab, makin sadar. Kalau ketahuan, reaksinya tergantung sifat: ada yang cepu, ada yang minta uang tutup mulut, ada yang setia kawan.<br><br>
   <b>Ada 2 macam curiga:</b><br>• <b>Curiga polisi</b> (bar merah di kiri atas): kalau 100% = razia. Turun tiap tidur, dan turun banyak lewat sholat/ibadah, ronda, perpustakaan, infaq, donasi sekolah, kerja sama polisi, nyamarin gudang.<br>• <b>Curiga warga</b> (HP > Warga, bar merah tiap orang): seberapa curiga tetangga itu ke kamu. Naik kalau kamu jualan & makin akrab. Turun kalau kamu ibadah, ronda, infaq, donasi sekolah, nama baik tinggi, dan tiap hari kamu nggak jualan. Kalau penuh, dia nyamperin kamu (tanda ! merah).<br>• <b>Cepu</b>: warga yang ngelapor bikin polisi razia besok paginya. Urus lewat Siul Goodman.<br><br>
   <b>Anak buah & orang dalam:</b> buka HP > Orang. Di situ ada tugas, lokasi, syarat, dan biaya tiap orang.<br><br>
@@ -2917,6 +2939,7 @@ function startGame(state, fresh, resume) {
   S.qf = S.qf || {}; if (S.qi === undefined) { S.qi = 0; checkQuest(true); }
   S.done = S.done || {}; S.items = S.items || {}; S.crew = S.crew || {}; S.deals = S.deals || {}; S.veh = S.veh || {}; S.ride = S.ride || null;
   if (S.soldAtDayStart === undefined) S.soldAtDayStart = S.stats.sold;
+  for (const n of NPCS) if (!S.npc[n.id]) S.npc[n.id] = { heart: 0, tahu: 0, talked: 0, gifted: 0, confronted: false, status: 'normal', hush: 0, met: false };
   for (const id in S.npc) if (S.npc[id].status === 'cepu' && S.npc[id].cepuOld === undefined) S.npc[id].cepuOld = false;
   applyNames(); rerenderBuilding('gudang');
   pLook = playerLook(S.gender);
