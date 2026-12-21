@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:8-->
+<!DOCTYPE html><!--JG_VERSION:9-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -103,6 +103,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 .note{font-size:14px;color:var(--mut);line-height:1.35}
 .mini{height:8px;background:#ecd3a6;border-radius:4px;overflow:hidden;margin-top:4px}
 .mini i{display:block;height:100%;background:#d8432f}
+.sbar{background:#fff8ea;border:2px solid #e3c08a;border-radius:10px;padding:6px 9px;margin-bottom:7px}.sbt{display:flex;justify-content:space-between;font-size:15px}.sbt span{font-family:'Silk';font-weight:700;font-size:11px;color:#b9540e}.sbar .ds{font-size:12px;color:var(--mut);margin-top:3px}
 /* layar judul */
 #title{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 30%,#3a2440,#120c16 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;color:#f4ecdf}
 #title h1{font-family:'Silk';font-weight:700;font-size:42px;line-height:1;margin:0;color:#ffd34e;text-shadow:0 4px 0 #b9540e,0 0 30px #ffd34e55;letter-spacing:2px}
@@ -2812,6 +2813,15 @@ function openMenu(tab) {
   let html = '';
   if (tab === 'status') {
     const next = RANKS[S.rank + 1];
+    const warga = NPCS.filter(n => (n.type === 'tetangga' || n.type === 'jodoh') && S.npc[n.id].status === 'normal');
+    const cw = warga.length ? Math.round(warga.reduce((t, n) => t + S.npc[n.id].tahu, 0) / warga.length) : 0;
+    const bar = (lbl, v, max, col, tip, txt) => `<div class="sbar"><div class="sbt"><b>${lbl}</b><span>${txt || Math.round(v) + ' / ' + max}</span></div><div class="mini" style="height:12px"><i style="width:${clamp(v / max * 100, 0, 100)}%;background:${col}"></i></div><div class="ds">${tip}</div></div>`;
+    html += `<div class="row" style="align-items:center"><canvas data-me="1" width="40" height="40"></canvas><div class="info"><div class="nm">${S.name}</div><div class="ds">Pangkat: <b style="color:#b9540e">${RANKS[S.rank].name}</b> · Hari ke-${S.day}</div></div></div>` +
+      bar('Kepintaran', S.pintar, 100, '#3a8ad9', 'Naikin: baca buku di Perpustakaan (+3, sekali sehari). Bikin racik lebih gampang, bohong pas ketahuan lebih berhasil, buka kerja bengkel (butuh 15).') +
+      bar('Nama baik', S.namaBaik, 100, '#3fae4a', 'Naikin: sholat/ibadah (+2), ronda (+2), infaq (+3), donasi sekolah. Makin tinggi, curiga polisi & warga makin cepet turun tiap malam.') +
+      bar('Energi', S.energy, maxEnergy(), '#8ad03a', 'Isi: tidur, makan/minum dari tas, istirahat di rumah. Kerja, racik, ronda makan energi.') +
+      bar('Curiga polisi', S.curiga, 100, '#d93a2a', 'Turunin: ibadah, ronda, perpus, infaq, donasi sekolah, kerja sama polisi, samarin gudang. 100% = razia.', Math.round(S.curiga) + '%') +
+      bar('Curiga warga (rata-rata)', cw, 100, '#e5732e', 'Turunin: ibadah, ronda, infaq, donasi sekolah, ngobrol, hari tanpa jualan. Detail per orang di HP > Warga.', cw + '%');
     html += `<div class="sec">${S.name} · ${RANKS[S.rank].name}</div>` +
       `<div class="kv"><span>Target berikutnya</span><b>${next ? next.name : 'Kamu udah di puncak'}</b></div>` + (next ? `<div class="note">${next.need}</div>` : '') +
       `<div class="kv"><span>Uang bersih</span><b>${fmt(S.clean)}</b></div><div class="kv"><span>Uang gelap</span><b style="color:#c99cff">${fmt(S.dirty)}</b></div>` +
@@ -2857,6 +2867,7 @@ function openMenu(tab) {
   }
   phoneApp = tab === 'sistem' ? 'atur' : tab;
   phoneView({ status: 'Status', bisnis: 'Bisnis', warga: 'Warga', tas: 'Tas', sistem: 'Pengaturan' }[tab], html);
+  document.querySelectorAll('#phBody canvas[data-me]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bigPortrait(pLook), 8, 4, 40, 46, 0, 0, 40, 40); });
   document.querySelectorAll('#phBody canvas[data-por]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(bigPortrait(NMAP[c.dataset.por].look), 8, 4, 40, 46, 0, 0, 40, 40); });
   bindBtns({ mus: () => { Audio8.toggleMusic(); openMenu('sistem'); }, sfx: () => { Audio8.toggleSfx(); openMenu('sistem'); }, save: () => save(), help: () => { phoneClose(); help(); }, title: () => { save(true); phoneClose(); showTitle(); } });
 }
