@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:20-->
+<!DOCTYPE html><!--JG_VERSION:21-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -1629,7 +1629,7 @@ const ROOM_DEFS = {
   gudang: { name: 'Gudang', w: 16, h: 11, wall: '#6a5a52', trim: '#3a2f2a', floor: 'concrete', dark: 1, brick: 1, out: 'gudang' },
   puskesmas: { name: 'Puskesmas', w: 16, h: 11, wall: '#d6efe6', paper: '#cbe8dd', trim: '#3a8a6a', floor: 'tile', out: 'puskesmas' },
 };
-const roomHasInterior = id => (id === 'puskesmas' || id === 'bank' || id === 'rumahku' || (id === 'gedong' && S.house === 'gedong') || (id === 'garasi' && S.house === 'gedong' && S.garasi) || (id === 'gudang' && S.gudang.owned));
+const roomHasInterior = id => (id === 'puskesmas' || (id === 'sekolah' && schoolOpen()) || id === 'bank' || id === 'rumahku' || (id === 'gedong' && S.house === 'gedong') || (id === 'garasi' && S.house === 'gedong' && S.garasi) || (id === 'gudang' && S.gudang.owned));
 function homeOut() { return S.house === 'gedong' ? (S.garasi ? 'garasi' : 'gedong') : 'rumahku'; }
 function kampungDef(nid) {
   const n = NMAP[nid], s = n.story;
@@ -1719,6 +1719,7 @@ function pick2s(arr, seed) { return arr[Math.abs(seed * 9301 + 49297) % arr.leng
 // item: {k, x, y, w, h (tile), solid, use: {label, fn}, o, wall (gambar nempel dinding, nggak solid)}
 function roomItems(id, arg) {
   const I = (k, x, y, w = 1, h = 1, extra = {}) => Object.assign({ k, x, y, w, h, solid: true }, extra);
+  const sc = typeof schoolItems === 'function' && schoolItems(id, arg, I); if (sc) return sc;
   const kids = (S.family && S.family.kids) || [];
   if (id === 'gedong') return [
     I('rug', 1, 5, 8, 5, { solid: false, o: { c: '#7a2a3a', d: '#f2d870' } }),
@@ -1898,6 +1899,7 @@ function drawRoomCanvas(id, arg) {
     else if (id === 'gudang') { P(4 * T, 8, 3 * T, 10, '#2a2a2a'); P(4 * T + 2, 10, 3 * T - 4, 6, '#f2c94c'); for (let x = 4 * T + 4; x < 7 * T - 4; x += 8) P(x, 11, 4, 4, '#2a2a2a'); }
     if (id === 'puskesmas') { win(8 * T + 4, 22); P(2 * T, 8, 3 * T, 12, '#ffffff'); P(2 * T + 2, 10, 3 * T - 4, 3, '#3a8a6a'); P(2 * T + 2, 15, 2 * T, 2, '#3a8a6a'); P(11 * T, 8, 22, 16, '#ffffff'); P(11 * T + 9, 10, 4, 12, '#d9433a'); P(11 * T + 5, 14, 12, 4, '#d9433a'); }
     if (id === 'kampung') { win(4 * T, 22, '#c8a060'); win(10 * T + 4, 20, '#c8a060'); P(1 * T + 4, 9, 14, 14, '#8a5a32'); P(1 * T + 6, 11, 10, 10, '#f2e6c8'); P(1 * T + 9, 13, 4, 6, '#3a2a20'); }
+    if (typeof schoolDecor === 'function') schoolDecor(id, P, d, W, win);
     // dinding samping & bawah
     const sd = shade(d.trim, -0.2);
     P(0, 3 * T, T, H - 3 * T, sd); P(W - T, 3 * T, T, H - 3 * T, sd); P(T - 2, 3 * T, 2, H - 4 * T, shade(d.trim, -0.45)); P(W - T, 3 * T, 2, H - 4 * T, shade(d.trim, -0.45));
@@ -1916,7 +1918,7 @@ function drawRoomCanvas(id, arg) {
 // ---------- masuk / keluar ----------
 function enterRoom(id, spawn, arg) {
   if (id === 'bank' && (S.min < 8 * 60 || S.min >= 16 * 60)) return dlg({ name: 'Bank Sukamaju', text: 'Bank udah tutup. Buka jam 08:00 - 16:00.\n\nATM di depan cuma bisa cek saldo.', choices: [{ t: 'Cek saldo', fn: () => toast(`Saldo tabungan: ${fmt(S.bank || 0)}`) }, { t: 'Oke' }] });
-  let d = id === 'kampung' ? kampungDef(arg) : ROOM_DEFS[id];
+  let d = id === 'kampung' ? kampungDef(arg) : id === 'kelas' ? kelasDef(arg) : ROOM_DEFS[id];
   if (id === 'gudang' && S.gudang.kedok) d = Object.assign({}, d, { name: 'Toko Bangunan Jaya (pabrik)', wall: '#f4e8d8', paper: '#ead8c0', trim: '#a8302a', floor: 'tile', dark: 0, brick: 0 });
   const prev = room; room = { id, d, arg }; // sementara (buat drawRoomCanvas)
   const { c, items } = drawRoomCanvas(id, arg);
@@ -1936,6 +1938,7 @@ function enterRoom(id, spawn, arg) {
 }
 function leaveRoom() {
   if (!room) return;
+  if (room.d.back) return enterRoom(room.d.back[0], room.d.back[1]);
   const wasKampung = room.id === 'kampung' ? NMAP[room.arg] : null;
   const b = BMAP[room.d.out] || BMAP.rumahku; room = null;
   player.x = (b.spot[0] + 0.5) * T; player.y = (b.spot[1] + 0.5) * T + 2; player.dir = 'down';
@@ -1995,6 +1998,7 @@ function roomPeople(id, arg) {
       out.push(mkRoomEnt(n, 4, 7, [3, 7, 6, 7], { kRole: 'pasangan' }));
     }
   }
+  if (typeof schoolPeople === 'function') out.push(...schoolPeople(id, arg));
   return out;
 }
 function roomUpdate(dt) {
@@ -2021,7 +2025,7 @@ function roomTarget() {
     const cx = clamp(player.x, x0, x1), cy = clamp(player.y - 4, y0, y1), d = Math.hypot(cx - player.x, cy - (player.y - 4));
     if (d < 14) consider({ kind: 'room', label: it.use.label, fn: it.use.fn }, d + 3);
   }
-  if (!room.d.noExit) { const ed = Math.hypot((room.ex + 0.5) * T - player.x, (room.d.h - 1.5) * T - player.y); if (ed < 14) consider({ kind: 'room', label: room.id === 'kampung' ? 'Pulang ke Sukamaju' : 'Keluar', fn: leaveRoom }, ed + 2); }
+  if (!room.d.noExit) { const ed = Math.hypot((room.ex + 0.5) * T - player.x, (room.d.h - 1.5) * T - player.y); if (ed < 14) consider({ kind: 'room', label: room.id === 'kampung' ? 'Pulang ke Sukamaju' : room.d.back ? 'Keluar ke lorong' : 'Keluar', fn: leaveRoom }, ed + 2); }
   return best;
 }
 function roomTalk(e) {
@@ -2032,6 +2036,7 @@ function roomTalk(e) {
   if (e.n.id === 'boss') return bossTalk(e.n);
   if (e.n.id === 'satpam') return dlg({ name: 'Satpam', text: pick(['Selamat datang di Bank Sukamaju. Ambil nomor antrean ya.', 'Helm dilepas, Pak.', 'Mau setor atau tarik? Ke teller ya.']) });
   if (e.n.id === 'dokter') return dlg({ name: 'dr. Hana', text: pick(['Silakan duduk. Keluhannya apa?', 'Jangan begadang terus, ya. Mukamu pucat.', 'Banyak minum air putih.']) + (S.family && S.family.due ? `\n\nKandungannya sehat. Kira-kira ${Math.max(1, S.family.due - S.day)} hari lagi lahir.` : ''), choices: [{ t: 'Periksa & vitamin', sub: 'Rp 50 rb · energi penuh', cls: 'gold', fn: () => { if (!payable(50000)) return toast('Uangnya kurang', 'bad'); pay(50000, 'clean'); S.energy = maxEnergy(); spend(60); toast('Energi penuh!', 'good'); } }, { t: 'Makasih, Dok' }] });
+  if (e.n.lines) return dlg({ who: e.n, text: pick(e.n.lines) });
   if (e.n.type === 'staf') return dlg({ name: e.n.name, text: pick(['Antrenya lama banget...', 'Saya cuma mau minta obat batuk.', 'Mas juga sakit?']) });
   talkTo(e);
 }
@@ -2763,6 +2768,108 @@ function orangApp() {
   phoneView('Orang', html);
   document.querySelectorAll('#phBody canvas[data-por]').forEach(c => drawPorHead(c, NMAP[c.dataset.por].look));
 }
+
+// ===== SD NEGERI SUKAMAJU: lorong, 6 kelas, ruang kepala sekolah =====
+const SCHOOL_DOORS = [['k1', 2], ['k2', 6], ['k3', 10], ['kepsek', 14], ['k4', 18], ['k5', 22], ['k6', 26]];
+Object.assign(ROOM_DEFS, {
+  sekolah: { name: 'SD Negeri Sukamaju · Lorong', w: 30, h: 9, wall: '#f2eedd', paper: '#e8e2c8', trim: '#b8402f', floor: 'tile', out: 'sekolah' },
+  kepsek: { name: 'Ruang Kepala Sekolah', w: 12, h: 9, wall: '#e8eef2', paper: '#dde6ec', trim: '#2c4a7a', floor: 'wood', out: 'sekolah', back: ['sekolah', [14.5, 3]] },
+});
+const GURU_KELAS = { k1: null, k2: { id: 'g2', name: 'Bu Endang', look: { skin: SKIN[1], hair: 'hijab', hijab: '#7a5a9a', shirt: '#e8d8b0', pants: '#4a3a5a', skirt: 1 } }, k3: { id: 'g3', name: 'Pak Darmaji', look: { skin: SKIN[2], hair: 'short', hairColor: '#3a3a3a', shirt: '#c8b88a', pants: '#3a3a3a', mustache: 1 } }, k4: { id: 'g4', name: 'Bu Yanti', look: { skin: SKIN[0], hair: 'bun', hairColor: '#2a1a14', shirt: '#7ab0d0', pants: '#2a3a5a', skirt: 1 } }, k5: { id: 'g5', name: 'Pak Sutrisno', look: { skin: SKIN[3], hair: 'peci', hairColor: '#1a1a1a', shirt: '#e8e2d0', pants: '#3a3a3a' } }, k6: { id: 'g6', name: 'Pak Herman', look: { skin: SKIN[2], hair: 'short', hairColor: '#1a1a1a', shirt: '#4a6a8a', pants: '#2a2a2a', glasses: 1 } } };
+const GURU_LINES = ['Anak-anak, buka buku halaman 45.', 'Yang belum ngerjain PR, berdiri di depan!', 'Bapak/Ibu wali murid? Silakan, ada yang bisa dibantu?', 'Sekarang pelajaran matematika. Siapa yang hafal perkalian tujuh?', 'Kelas ini paling rame se-sekolah, tapi pinter-pinter kok.'];
+const MURID_LINES = ['Om siapa? Ayahnya siapa?', 'Aku mau jadi polisi kalau udah gede!', 'Om, ada permen nggak?', 'PR-ku dimakan kucing...', 'Jam istirahat masih lama ya?', 'Tadi aku dapet seratus!', 'Om, jangan bilang Bu Guru aku nggak bawa buku ya.'];
+const SATPAM_SD = { id: 'satsd', name: 'Pak Ujang', job: 'Satpam sekolah', look: { skin: SKIN[3], hair: 'short', hairColor: '#1a1a1a', shirt: '#f2f2f2', pants: '#2a2a3a', hat: 'fedora', hatColor: '#1f2a4a', bandColor: '#f2c94c', mustache: 1 }, lines: ['Selamat pagi. Mau jemput anak? Tunggu bel pulang ya.', 'Jangan parkir di depan gerbang, Pak.', 'Di sekolah ini nggak boleh ada yang merokok.', 'Tiap hari saya hafalin muka orang tua murid. Yang asing, saya tanya.'] };
+function kelasDef(k) {
+  const no = k.slice(1), door = SCHOOL_DOORS.find(d => d[0] === k)[1];
+  return { name: `Kelas ${no} · SD Negeri Sukamaju`, w: 14, h: 10, wall: '#f4eed8', paper: '#ebe2c4', trim: '#3a6a3a', floor: 'tile', out: 'sekolah', back: ['sekolah', [door + 0.5, 3]], kelas: no };
+}
+function schoolOpen() { return S.min >= 6 * 60 && S.min < 17 * 60; }
+function schoolHours() { return (S.day - 1) % 7 < 6 && S.min >= 6.5 * 60 && S.min < 13 * 60; }
+function muridLook(i) {
+  const g = i % 2 ? 'f' : 'm', skins = [SKIN[0], SKIN[1], SKIN[2], SKIN[3]];
+  return { skin: skins[i % 4], hair: g === 'f' ? (i % 3 ? 'long' : 'hijab') : 'short', hijab: '#f4f4f0', hairColor: '#1f1612', shirt: '#f4f4f0', pants: '#b8302a', skirt: g === 'f' ? 1 : 0, blush: g === 'f' ? 1 : 0 };
+}
+function muridEnt(i, x, y, zone, dir) { return mkRoomEnt({ id: 'murid' + i, name: 'Murid', look: muridLook(i), lines: MURID_LINES }, x, y, zone, { small: 0.72, dir: dir || 'down' }); }
+
+// ---------- isi ruangan ----------
+function schoolItems(id, arg, I) {
+  if (id === 'sekolah') {
+    const out = SCHOOL_DOORS.map(([k, x]) => I('classdoor', x, 1, 2, 2, { o: { n: k === 'kepsek' ? 'K' : k.slice(1), kep: k === 'kepsek' }, use: { label: k === 'kepsek' ? 'Masuk Ruang Kepala Sekolah' : 'Masuk Kelas ' + k.slice(1), fn: () => k === 'kepsek' ? enterRoom('kepsek', [5.5, 7]) : enterRoom('kelas', [7, 8], k) } }));
+    out.push(I('bench', 3, 7, 3, 1), I('bench', 24, 7, 3, 1), I('plant', 1, 7), I('plant', 28, 7), I('plant', 1, 3), I('plant', 28, 3));
+    out.push(I('trophycab', 8, 7, 2, 1, { use: { label: 'Lemari piala', fn: () => toast('Piala lomba gerak jalan 2019, juara 2 cerdas cermat, dan satu piala sepak bola yang gagangnya patah.') } }));
+    out.push(I('mading', 20, 7, 2, 1, { use: { label: 'Mading sekolah', fn: () => toast(pick(['Pengumuman: libur semester mulai tanggal 20. Rapor dibagikan Sabtu.', 'Puisi kelas 5: "Ibu, engkau pahlawanku."', 'Dicari: sepatu hitam ukuran 32, hilang di musala.', 'Lomba 17-an: balap karung, makan kerupuk, panjat pinang.'])) } }));
+    return out;
+  }
+  if (id === 'kelas') {
+    const out = [I('blackboard', 4, 1, 6, 2, { use: { label: 'Papan tulis', fn: () => toast(pick(['Di papan tulis: "7 x 8 = 56. Jangan lupa PR halaman 20!"', 'Di papan tulis ada gambar kucing, kayaknya bukan dari guru.', 'Tulisan kapur: "Piket hari ini: Dimas, Putri, Raka."'])) } }), I('tdesk', 2, 3, 3, 1)];
+    for (const y of [5, 7]) for (const x of [1, 4, 8, 11]) out.push(I('sdesk', x, y, 2, 1));
+    out.push(I('plant', 12, 3));
+    return out;
+  }
+  if (id === 'kepsek') return [
+    I('shelf', 1, 3, 2, 1), I('displaycab', 9, 3, 2, 1),
+    I('kdesk', 3, 4, 4, 1, { use: { label: 'Meja kepala sekolah', fn: () => toast('Tumpukan map: laporan dana BOS, surat dinas, dan daftar murid yang nunggak SPP.') } }),
+    I('chairs', 3, 6, 4, 1), I('plant', 10, 7), I('plant', 1, 7),
+  ];
+  return null;
+}
+function schoolPeople(id, arg) {
+  const out = [];
+  if (id === 'sekolah') {
+    out.push(mkRoomEnt(SATPAM_SD, 17, 7, null, { dir: 'down' }));
+    if (schoolHours()) { for (let i = 0; i < 6; i++) out.push(muridEnt(i, 3 + i * 4, 4 + (i % 3), [2, 4, 27, 6])); }
+  }
+  if (id === 'kelas') {
+    const g = arg === 'k1' ? (S.spouse === 'dinda' && S.family && S.family.work === false ? null : NMAP.dinda) : GURU_KELAS[arg];
+    if (schoolHours()) {
+      if (g) out.push(mkRoomEnt(g.lines || g === NMAP.dinda ? g : Object.assign({ lines: GURU_LINES, job: 'Wali kelas ' + arg.slice(1) }, g), 6, 3, [6, 3, 9, 3], { dir: 'down' }));
+      let i = 0; for (const y of [6, 8]) for (const x of [1, 4, 8, 11]) { if ((i + arg.charCodeAt(1)) % 5 !== 0) out.push(muridEnt(i + 10 * +arg[1], x + 0.5, y, null, 'up')); i++; }
+    }
+  }
+  if (id === 'kepsek' && S.min >= 7 * 60 && S.min < 15 * 60 && (S.day - 1) % 7 < 6) out.push(mkRoomEnt(NMAP.ratna, 8, 4, [8, 4, 8, 5], { dir: 'left' }));
+  return out;
+}
+
+// ---------- dinding ----------
+function schoolDecor(id, P, d, W, win) {
+  const T_ = T;
+  if (id === 'sekolah') {
+    // papan nama + jendela di antara pintu
+    for (const x of [4, 8, 12, 16, 20, 24]) win(x * T_ + 4, 24);
+    P(W / 2 - 40, 3, 80, 4, '#b8402f');
+    // bendera merah putih kecil di ujung kiri & kanan
+    for (const fx of [T_ + 2, W - T_ - 10]) { P(fx, 8, 1, 22, '#6a6a6a'); P(fx + 1, 8, 8, 4, '#d9302a'); P(fx + 1, 12, 8, 4, '#f6f6f6'); }
+  }
+  if (id === 'kelas') {
+    win(11 * T_ + 4, 22); win(1 * T_ + 4, 18);
+    // jam dinding + bingkai garuda (bingkai emas polos)
+    P(10 * T_ + 4, 8, 10, 10, '#2a1d18'); P(10 * T_ + 5, 9, 8, 8, '#f6f3ec'); P(10 * T_ + 8, 11, 1, 4, '#2a1d18'); P(10 * T_ + 8, 13, 3, 1, '#2a1d18');
+    P(6 * T_ + 2, 2, 12, 6, '#c8a040'); P(6 * T_ + 3, 3, 10, 4, '#f2d870');
+  }
+  if (id === 'kepsek') {
+    win(8 * T_, 24, '#2c4a7a');
+    P(4 * T_ + 4, 7, 22, 18, '#c8a040'); P(4 * T_ + 6, 9, 18, 14, '#f4efe4'); P(4 * T_ + 12, 11, 6, 8, '#c8a040');
+    P(2 * T_, 8, 1, 22, '#6a6a6a'); P(2 * T_ + 1, 8, 10, 5, '#d9302a'); P(2 * T_ + 1, 13, 10, 5, '#f6f6f6');
+  }
+}
+
+// ---------- furnitur sekolah ----------
+const DIG = { 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '011', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'], 6: ['111', '100', '111', '101', '111'], K: ['101', '110', '100', '110', '101'] };
+function digit(P, x, y, ch, col) { const g = DIG[ch]; if (!g) return; g.forEach((r, j) => [...r].forEach((b, i) => { if (b === '1') P(x + i, y + j, 1, 1, col); })); }
+Object.assign(FURN, {
+  classdoor(P, x, y, w, h, o) {
+    P(x + 2, y + 2, w - 4, h - 2, O_); P(x + 3, y + 3, w - 6, h - 3, o.kep ? '#5a3a22' : '#8a5a32');
+    P(x + 4, y + 5, w / 2 - 5, h - 8, o.kep ? '#6a4a2a' : '#a87448'); P(x + w / 2 + 1, y + 5, w / 2 - 5, h - 8, o.kep ? '#6a4a2a' : '#a87448');
+    P(x + w - 8, y + h / 2 + 2, 2, 2, '#f2d14a');
+    P(x + w / 2 - 6, y - 2, 12, 9, O_); P(x + w / 2 - 5, y - 1, 10, 7, o.kep ? '#2c4a7a' : '#2f7a3a'); digit(P, x + w / 2 - 1, y, o.n, '#ffffff');
+  },
+  blackboard(P, x, y, w, h) { P(x, y + 2, w, h - 4, '#6a4a2a'); P(x + 2, y + 4, w - 4, h - 8, '#2f5a3a'); P(x + 6, y + 8, 18, 1, '#e8f0e8'); P(x + 6, y + 12, 26, 1, '#e8f0e8'); P(x + 6, y + 16, 12, 1, '#e8f0e8'); P(x + w - 30, y + 9, 8, 6, '#e8f0e8'); P(x + 2, y + h - 5, w - 4, 2, '#8a6a42'); P(x + 10, y + h - 6, 4, 1, '#ffffff'); },
+  tdesk(P, x, y, w, h) { P(x, y, w, h, O_); P(x + 1, y + 1, w - 2, 5, '#b07a48'); P(x + 1, y + 6, w - 2, h - 8, '#7a5432'); P(x + 5, y - 3, 8, 4, '#f2f2ee'); P(x + 6, y - 4, 6, 1, '#d9433a'); P(x + w - 10, y - 5, 4, 6, '#3a6ab5'); },
+  sdesk(P, x, y, w, h) { P(x + 1, y, w - 2, h - 4, O_); P(x + 2, y + 1, w - 4, 4, '#c89a62'); P(x + 2, y + 5, w - 4, h - 10, '#8a6040'); P(x + 6, y + 2, 6, 2, '#f4f4f0'); P(x + w - 12, y + 2, 5, 2, '#f4f4f0'); P(x + 4, y + h - 4, 2, 4, '#5a3a22'); P(x + w - 6, y + h - 4, 2, 4, '#5a3a22'); },
+  kdesk(P, x, y, w, h) { P(x, y - 2, w, h + 2, O_); P(x + 1, y - 1, w - 2, 6, '#7a4a28'); P(x + 1, y + 5, w - 2, h - 7, '#5a3420'); P(x + 6, y - 6, 10, 6, '#2a2a30'); P(x + 7, y - 5, 8, 3, '#7ac0e8'); P(x + w - 18, y - 4, 12, 3, '#e8e2d0'); P(x + w - 14, y - 8, 3, 4, '#2f7a3a'); P(x + w / 2 - 6, y + 1, 12, 3, '#c8a040'); },
+  trophycab(P, x, y, w, h) { P(x, y - 16, w, h + 16, O_); P(x + 1, y - 15, w - 2, h + 13, '#6a4a2a'); P(x + 2, y - 14, w - 4, 20, '#cfe8f2'); for (let k = x + 4; k < x + w - 6; k += 8) { P(k, y - 10, 5, 4, '#f2c94c'); P(k + 1, y - 6, 3, 3, '#c8a040'); } P(x + 2, y - 4, w - 4, 1, '#8a6a4a'); },
+  mading(P, x, y, w, h) { P(x, y - 14, w, h + 10, O_); P(x + 1, y - 13, w - 2, h + 8, '#b88a4a'); P(x + 3, y - 11, 9, 7, '#ffffff'); P(x + 14, y - 10, 8, 9, '#f2d870'); P(x + 4, y - 2, 10, 5, '#8ad0f0'); P(x + 17, y - 1, 9, 4, '#e58ab0'); P(x + w / 2, y + h - 4, 2, 4, '#5a3a22'); },
+});
 
 // ---------- CURHAT 4 HATI ----------
 // Tiap NPC punya satu cerita serius yang keluar pas hatinya udah 4 (st.heart >= 8).
@@ -3590,6 +3697,7 @@ function talkTo(e) {
   if (n.type === 'pengacara') ch.push({ t: S.lawyer ? 'Berhenti pakai jasa' : 'Sewa pengacara', sub: S.lawyer ? 'Kontrak diputus' : 'Rp 1,5 jt per minggu', fn: () => lawyerToggle(n) });
   if (n.type === 'jodoh' || n.nikah) jodohOptions(n, ch);
   familyOptions(n, ch);
+  if (n.id === 'ratna') ch.push({ t: 'Kerja sampingan di sekolah', sub: 'Guru honorer atau satpam sekolah', fn: () => dlg({ who: n, text: 'Sekolah ini kekurangan tenaga. Mau bantu? Bayarannya nggak gede, tapi berkah.', choices: [jobChoice('guru'), jobChoice('satpamsd'), { t: 'Nanti dulu' }] }) });
   if (n.id === 'ratna') ch.push({ t: 'Investasi ke sekolah', sub: 'Nama baik + perlindungan', fn: () => schoolMenu() });
   if (st.status !== 'cepu' && st.status !== 'menjauh' && !e.inRoom) {
     if (e.follow) ch.push({ t: 'Udah, stop ikutin', sub: 'Dia balik ke kegiatannya', fn: () => stopFollow(e) });
@@ -3865,7 +3973,7 @@ function enterBuilding(b) {
   if (id === 'masjid') return worship(b, 'masjid');
   if (id === 'gereja') return worship(b, 'gereja');
   if (id === 'perpus') return dlg({ name: b.name, text: 'Rak-rak buku tua dan kipas angin yang berisik.', choices: [{ t: 'Baca buku (1 jam)', sub: 'Pintar +3, curiga -4 · sekali sehari', fn: () => { if (S.done.perpus === S.day) return toast('Udah baca hari ini', 'bad'); if (!useEnergy(5)) return; S.done.perpus = S.day; spend(60); S.pintar = clamp(S.pintar + 3, 0, 100); S.curiga = clamp(S.curiga - 4, 0, 100); wargaTenang(2, true); toast('Pintar +3 (sekarang ' + S.pintar + ')', 'good'); } }, { t: 'Keluar' }] });
-  if (id === 'sekolah') return dlg({ name: b.name, text: 'Suara anak-anak lagi nyanyi lagu wajib. Ruang kepala sekolah di ujung lorong.', choices: [{ t: 'Investasi ke sekolah', sub: 'Uang bersih · nama baik & perlindungan', cls: 'gold', fn: schoolMenu }, { t: 'Keluar' }] });
+  if (id === 'sekolah') return dlg({ name: b.name, text: 'Gerbang sekolah udah dikunci (buka jam 06:00 - 17:00). Ada kotak sumbangan di depan pos satpam.', choices: [{ t: 'Investasi ke sekolah', sub: 'Uang bersih · nama baik & perlindungan', cls: 'gold', fn: schoolMenu }, { t: 'Keluar' }] });
   if (id === 'pasar') return jobMenu();
   if (id === 'toko') return shopMenu('toko');
   if (id === 'w_iza') return dlg({ name: b.name, text: 'Bakwan, tahu isi, pisang goreng. Anget semua.', choices: [{ t: 'Makan gorengan', sub: 'Rp 10 rb · energi +15', fn: () => { if (!payable(10000)) return toast('Uangnya kurang', 'bad'); pay(10000, 'clean'); S.energy = clamp(S.energy + 15, 0, maxEnergy()); spend(15); } }, { t: 'Beli buat hadiah', sub: 'Rp 10 rb', fn: () => { if (!payable(10000)) return; pay(10000, 'clean'); S.items.gorengan = (S.items.gorengan || 0) + 1; toast('+1 Gorengan', 'good'); } }, { t: 'Keluar' }] });
@@ -3879,6 +3987,7 @@ function enterBuilding(b) {
   if (id === 'puskesmas') return dlg({ name: b.name, text: 'Antrean pasien, bau obat.', choices: [{ t: 'Periksa & vitamin', sub: 'Rp 50 rb · energi penuh', fn: () => { if (!payable(50000)) return; pay(50000, 'clean'); S.energy = maxEnergy(); spend(60); toast('Energi penuh!', 'good'); } }, { t: 'Keluar' }] });
   if (id === 'warkop') return dlg({ name: b.name, text: 'Kopi tubruk dan obrolan politik.', choices: [{ t: 'Ngopi', sub: 'Rp 8 rb · energi +10', fn: () => { if (!payable(8000)) return; pay(8000, 'clean'); S.energy = clamp(S.energy + 10, 0, maxEnergy()); spend(20); } }, { t: 'Beli kopi saset (hadiah)', sub: 'Rp 5 rb', fn: () => { if (!payable(5000)) return; pay(5000, 'clean'); S.items.kopi = (S.items.kopi || 0) + 1; toast('+1 Kopi Saset', 'good'); } }, { t: 'Keluar' }] });
   if (id === 'apotek') return dlg({ name: b.name, text: 'Bau minyak kayu putih. Rak obat rapi sampai ke langit-langit.', choices: [{ t: 'Beli vitamin', sub: 'Rp 25 rb · energi +20', fn: () => { if (!payable(25000)) return toast('Uangnya kurang', 'bad'); pay(25000, 'clean'); S.energy = clamp(S.energy + 20, 0, maxEnergy()); toast('Energi +20', 'good'); } }, { t: 'Keluar' }] });
+  if (VSHOP[id] && (id === 't_motor' || id === 't_mobil')) return dlg({ name: b.name, text: id === 't_motor' ? 'Motor-motor baru dipajang mengkilap. Ada tulisan: "DICARI SALES, KOMISI MENARIK".' : 'Showroom ber-AC. Ada lowongan sales di meja depan.', choices: [{ t: 'Lihat kendaraan', cls: 'gold', fn: () => vehShop(id) }, jobChoice(id === 't_motor' ? 'salesmotor' : 'salesmobil'), { t: 'Keluar' }] });
   if (VSHOP[id]) return vehShop(id);
   if (id === 'gudang') return S.gudang.owned ? gudangMenu() : dlg({ name: b.name, text: 'Gudang tua dengan gembok besar. Katanya yang pegang kunci itu Om Bram, yang suka nongkrong di sini malam hari (19:00 ke atas).' });
   if (id === 'h_hendra' || id.startsWith('h_')) {
@@ -3933,6 +4042,12 @@ const JOBS = {
   kuli: { name: 'Kuli panggul pasar', pay: 60000, hours: 2, en: 25 },
   parkir: { name: 'Jaga parkir pasar', pay: 70000, hours: 3, en: 15 },
   bengkel: { name: 'Bantu di bengkel', pay: 120000, hours: 3, en: 30, pintar: 15 },
+  kurir: { daily: 1, name: 'Bantu Bayu antar paket', pay: 90000, hours: 3, en: 25, msg: ['Nganter 40 paket keliling kampung. Satu paket isinya sendal jepit doang tapi beratnya kayak batu.', 'Ada yang nggak di rumah, paketnya dititip ke Nenek Ijah.'] },
+  ojek: { daily: 1, name: 'Narik ojek pangkalan', pay: 130000, hours: 3, en: 20, motor: 1, msg: ['Narik 6 penumpang. Satu ibu-ibu bawa ayam hidup.', 'Nganter anak sekolah sama mbak-mbak pabrik. Lumayan.'] },
+  guru: { daily: 1, name: 'Guru honorer (ngajar 1 kelas)', pay: 150000, hours: 4, en: 30, pintar: 25, school: 1, to: 11, nb: 2, msg: ['Ngajar matematika kelas 3. Ada murid yang nanya "Pak, perkalian itu buat apa?" Kamu jawab, "Buat ngitung duit." Dia langsung semangat.', 'Ngajar bahasa Indonesia. Tugas mengarang "Cita-citaku". Tiga anak pengen jadi YouTuber.', 'Gantiin Bu Endang ngajar IPA. Anak-anak seneng banget pas praktik bikin gunung meletus dari soda kue.'] },
+  satpamsd: { daily: 1, name: 'Satpam sekolah (jaga gerbang)', pay: 90000, hours: 4, en: 20, school: 1, to: 12, nb: 1, cur: -2, msg: ['Jaga gerbang bareng Pak Ujang. Nyebrangin anak-anak, ngusir tukang cilok yang mangkal di depan gerbang.', 'Nemu dua anak kelas 6 mau bolos lewat pagar belakang. Kamu anterin balik ke kelasnya.'] },
+  salesmotor: { daily: 1, name: 'Sales motor', pay: 70000, hours: 3, en: 15, pintar: 10, bonus: [0.35, 300000, 'Ada yang beli motor lewat kamu! Komisi'], msg: ['Nawarin motor ke pengunjung dealer. Kebanyakan cuma nanya harga terus pulang.', 'Bagi-bagi brosur kredit motor di depan pasar.'] },
+  salesmobil: { daily: 1, name: 'Sales mobil', pay: 100000, hours: 4, en: 20, pintar: 20, bonus: [0.2, 750000, 'Mobil kejual lewat kamu! Komisi'], msg: ['Nemenin calon pembeli test drive keliling kampung. Dia nanya, "Bisa muat kambing?"', 'Ngelap mobil pajangan sambil nunggu pembeli. Sepi, tapi AC-nya dingin.'] },
 };
 function jobChoice(k) {
   const j = JOBS[k];
@@ -3940,13 +4055,20 @@ function jobChoice(k) {
 }
 function doJob(k) {
   const j = JOBS[k];
-  if (S.min < 7 * 60 || S.min > 17 * 60) return toast('Kerja cuma jam 07:00-17:00', 'bad');
-  if (j.pintar && S.pintar < j.pintar) return toast('Kamu kurang pintar. Rajin ke perpustakaan dulu.', 'bad');
+  if (S.min < 7 * 60 || S.min > (j.to || 17) * 60) return toast(`Kerja ${j.name.split(' (')[0]} cuma jam 07:00-${String(j.to || 17).padStart(2, '0')}:00`, 'bad');
+  if (j.school && (S.day - 1) % 7 >= 6) return toast('Hari Minggu sekolah libur.', 'bad');
+  if (j.motor && !(S.veh && S.veh.motor)) return toast('Narik ojek butuh motor. Beli di Dealer Motor Ngebut.', 'bad');
+  if (j.pintar && S.pintar < j.pintar) return toast(`Kamu kurang pintar (butuh ${j.pintar}). Rajin ke perpustakaan dulu.`, 'bad');
+  if (j.daily && S.done['job_' + k] === S.day) return toast('Kerjaan ini udah kamu ambil hari ini. Besok lagi.', 'bad');
   if (!useEnergy(j.en)) return;
-  spend(j.hours * 60); S.clean += j.pay; S.qf.job = 1; reward(`Kerja ${j.name} selesai.\nAku mendapatkan uang sebanyak ${fmt(j.pay)}`, moneyIcon());
+  spend(j.hours * 60); S.done['job_' + k] = S.day; let pay = j.pay, extra = '';
+  if (j.bonus && rnd() < j.bonus[0]) { pay += j.bonus[1]; extra = `\n${j.bonus[2]} ${fmt(j.bonus[1])}!`; }
+  if (j.nb) S.namaBaik = clamp(S.namaBaik + j.nb, 0, 100);
+  if (j.cur) S.curiga = clamp(S.curiga + j.cur, 0, 100);
+  S.clean += pay; S.qf.job = 1; reward(`${j.msg ? pick(j.msg) + '\n\n' : ''}Kerja ${j.name} selesai.${extra}\nAku mendapatkan uang sebanyak ${fmt(pay)}`, moneyIcon());
 }
 function jobMenu() {
-  dlg({ name: 'Pasar Sukamaju', text: 'Ramai pedagang. Ada papan pengumuman lowongan harian.', choices: [jobChoice('kuli'), jobChoice('parkir'), { t: 'Keluar' }] });
+  dlg({ name: 'Pasar Sukamaju', text: 'Ramai pedagang. Ada papan pengumuman lowongan harian.', choices: [jobChoice('kuli'), jobChoice('parkir'), jobChoice('kurir'), jobChoice('ojek'), { t: 'Keluar' }] });
 }
 function shopMenu() {
   const items = SHOP_ITEMS;
@@ -4444,6 +4566,7 @@ function showTitle() {
 }
 // daftar update (paling baru di atas), biar kelihatan update udah masuk atau belum
 const UPDATES = [
+  ['22 Des (sekolah & kerja)', ['SD Negeri Sukamaju bisa dimasukin (jam 06:00-17:00): lorong, 6 kelas, ruang kepala sekolah', 'Di kelas ada guru dan murid pas jam sekolah. Dinda ngajar di Kelas 1', 'Kerja sampingan baru: guru honorer & satpam sekolah (ngomong ke Bu Ratna), sales motor & sales mobil (di dealer & showroom, ada komisi), antar paket & narik ojek (di pasar)', 'Kerjaan baru bisa diambil sekali sehari']],
   ['22 Des (curhat 4 hati)', ['Semua karakter punya cerita serius yang keluar pas hatinya udah 4: pilih "Ngobrol serius"', 'Bang Jago curhat soal ditakutin warga padahal udah taubat dan nggak punya kerjaan', 'Mbak Rini curhat soal gosip LC yang nggak bener', 'Rekrut anak buah sekarang: 4 hati, curhat, tawarin kerjaan (jujur nggak halal + gajinya), terus ketemuan di belakang Gudang Tua jam 7 malam ke atas', 'Anak buah, istri, dan anak yang udah ada tetap aman']],
   ['22 Des (di dalam rumah)', ['Di dalam ruangan (rumah, toko, gudang, dll) jam dan hari berhenti. Waktu cuma jalan kalau kamu kerja, racik, atau tidur', 'Ketiduran di dalam ruangan nggak bakal kecopetan lagi', 'Bangun tidur langsung di dalam rumah, dekat kasur', 'Buka game lagi juga mulai di dalam rumah', 'Perbaikan: ketemu orang tua & lamar sekarang beneran butuh 4 hati penuh, ajak jalan 2 hati']],
   ['22 Des (jodoh baru)', ['Mbak Rini sekarang bisa dinikahin: malu-malu pas dilamar, dan kalau nikah dia langsung jadi bendahara bisnis kamu (cuci uang lebih banyak)', 'Mbak Lina (janda) bisa dinikahin: orang tuanya bakal nanya soal beda umur', 'Kampung halaman Mbak Rini: orang tuanya sedih karena gosip tetangga', 'Ketemu orang tua dan lamar sekarang mulai 4 hati (makin banyak hati makin gampang diterima)']],
