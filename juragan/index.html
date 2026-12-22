@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:17-->
+<!DOCTYPE html><!--JG_VERSION:18-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -1059,7 +1059,7 @@ const NPCS = [
   { id: 'joko', name: 'Mas Joko', type: 'tetangga', home: 'h_joko', job: 'Ojek online', look: { skin: SKIN[3], hair: 'spiky', hairColor: '#2a1d16', shirt: '#2faa4a', pants: '#2a2f3a' , f: ['ojol', 'gingsul'] }, zone: [29, 33, 8], eve: [5, 36, 3], likes: ['rokok', 'kopi', 'jam'], dislikes: ['kain'] },
   { id: 'wati', name: 'Bu Wati', type: 'tetangga', home: 'h_wati', job: 'Guru ngaji', look: { skin: SKIN[1], hair: 'hijab', hijab: '#f2f2f2', shirt: '#4a7a5a', pants: '#2f4a3a', skirt: 1, blush: 1 , f: ['tasbih'] }, zone: [38, 12, 3], eve: [14, 31, 3], likes: ['kue', 'kain'], dislikes: ['rokok'] },
   { id: 'hendra', name: 'Om Hendra', type: 'tetangga', home: 'h_hendra', job: 'Juragan kos-kosan', look: { skin: SKIN[0], hair: 'short', hairColor: '#4a4a4a', shirt: '#e8e2d0', pants: '#5a4a3a', mustache: 1 , f: ['kalungemas', 'cincin', 'kumis', 'batik'], ph: 'klimis' }, zone: [23, 31, 3], eve: [54, 51, 2], likes: ['jam', 'parfum'], dislikes: ['gorengan'] },
-  { id: 'lina', name: 'Mbak Lina', type: 'tetangga', home: 'h_lina', job: 'Teller bank', look: { skin: SKIN[0], hair: 'long', hairColor: '#3a2418', shirt: '#2c4a7a', pants: '#2a2a3a', skirt: 1, blush: 1 , f: ['kacamata', 'bros'], ph: 'bob', glassc: '#c8302a' }, zone: [50, 28, 3], eve: [12, 38, 3], likes: ['parfum', 'bunga'], dislikes: ['kopi'] },
+  { id: 'lina', name: 'Mbak Lina', type: 'tetangga', g: 'f', nikah: 1, kampung: 'Cirebon', story: 'janda', home: 'h_lina', job: 'Teller bank', look: { skin: SKIN[0], hair: 'long', hairColor: '#3a2418', shirt: '#2c4a7a', pants: '#2a2a3a', skirt: 1, blush: 1 , f: ['kacamata', 'bros'], ph: 'bob', glassc: '#c8302a' }, zone: [50, 28, 3], eve: [12, 38, 3], likes: ['parfum', 'bunga'], dislikes: ['kopi'] },
   { id: 'slamet', name: 'Pak RT Slamet', type: 'tetangga', home: 'h_rt', job: 'Ketua RT', look: { skin: SKIN[2], hair: 'peci', hairColor: '#2a2220', shirt: '#a85a2a', pants: '#3a3a3a', mustache: 1 , f: ['kumis', 'kambing', 'tahilalat', 'batik'] }, zone: [20, 38, 5], eve: [5, 35, 3], likes: ['kopi', 'kue', 'rokok'], dislikes: ['parfum'] },
   { id: 'ijah', name: 'Nenek Ijah', type: 'tetangga', home: 'h_ijah', job: 'Nenek yang selalu di teras', look: { skin: SKIN[2], hair: 'hijab', hijab: '#8a6a9a', shirt: '#9a7a5a', pants: '#5a4a3a', skirt: 1 , f: ['ompong', 'keriput'], ph: 'sanggul' }, zone: [17, 62, 2], eve: [17, 62, 2], likes: ['kue', 'gorengan'], dislikes: ['jam'] },
   { id: 'mansur', name: 'Pak Haji Mansur', type: 'tetangga', home: 'h_mansur', job: 'Imam masjid', look: { skin: SKIN[3], hair: 'peci', hairColor: '#e6e6e6', shirt: '#f2f2f2', pants: '#e2e2e2', mustache: 1 , f: ['janggutputih', 'alisputih'], pecic: '#f4f4f0' }, zone: [38, 12, 3], eve: [38, 12, 3], likes: ['kain', 'kue'], dislikes: ['rokok'] },
@@ -1074,7 +1074,7 @@ const NPCS = [
   { id: 'bram', name: 'Om Bram', type: 'pemasok', home: 'gudang', job: 'Pemasok misterius', look: { skin: SKIN[2], hair: 'short', hairColor: '#3a3a3a', shirt: '#1f1f26', pants: '#141418', mustache: 1 , f: ['kacamatahitam', 'kumis', 'tusukgigi', 'rantai'] }, zone: [42, 60, 2], eve: [42, 60, 2], nightOnly: 1 },
   { id: 'jago', name: 'Bang Jago', type: 'calon', home: 'pos', job: 'Jagoan pos ronda', look: { skin: SKIN[4], hair: 'long', hairColor: '#1a1a1a', shirt: '#2a2a2a', pants: '#3a4a6b' , f: ['codet', 'tato', 'rantai', 'tanktop', 'brewok'], ph: 'gondrong' }, zone: [5, 37, 2], eve: [5, 37, 2], nightOnly: 1, role: 'pengedar' },
   { id: 'kancil', name: 'Si Kancil', type: 'calon', home: 'pasar', job: 'Kurir pasar, larinya kenceng', look: { skin: SKIN[3], hair: 'short', hairColor: '#4a2a1a', shirt: '#e5732e', pants: '#3a3a3a' , f: ['bandana', 'kelinci'] }, zone: [39, 32, 4], eve: [29, 40, 6], role: 'kurir' },
-  { id: 'rini', name: 'Mbak Rini', type: 'calon', home: 'salon', job: 'Pemilik salon, jago ngitung duit', look: { skin: SKIN[0], hair: 'long', hairColor: '#7a2a2a', shirt: '#d96aa0', pants: '#3a2a3a', skirt: 1, blush: 1 , f: ['antinggede', 'lipstik', 'bulumata'], ph: 'ikal' }, zone: [24, 43, 1], eve: [24, 43, 1], role: 'bendahara' },
+  { id: 'rini', name: 'Mbak Rini', type: 'calon', g: 'f', nikah: 1, kampung: 'Karawang', story: 'gosip', home: 'salon', job: 'Pemilik salon, jago ngitung duit', look: { skin: SKIN[0], hair: 'long', hairColor: '#7a2a2a', shirt: '#d96aa0', pants: '#3a2a3a', skirt: 1, blush: 1 , f: ['antinggede', 'lipstik', 'bulumata'], ph: 'ikal' }, zone: [24, 43, 1], eve: [24, 43, 1], role: 'bendahara' },
   { id: 'yoga', name: 'Mas Yoga', type: 'calon', home: 'apotek', job: 'Asisten apoteker, teliti banget', look: { skin: SKIN[1], hair: 'short', hairColor: '#2a1d16', shirt: '#f4f4f0', pants: '#3a4a5a', glasses: 1 , f: ['jasputih', 'kacamata'], ph: 'klimis' }, zone: [57, 19, 1], eve: [57, 19, 1], role: 'peracik' },
   { id: 'bima', name: 'Pak Bima', type: 'calon', home: 'warkop', job: 'Mantan tentara, pendiam', look: { skin: SKIN[2], hair: 'short', hairColor: '#8a8a8a', shirt: '#4a5a3a', pants: '#2a2a2a', mustache: 1 , f: ['codet', 'penutupmata', 'brewok', 'baret'], ph: 'cepak' }, zone: [54, 51, 1], eve: [54, 51, 1], role: 'pengawal' },
   // calon pasangan (bukan tetangga)
@@ -1634,7 +1634,7 @@ function homeOut() { return S.house === 'gedong' ? (S.garasi ? 'garasi' : 'gedon
 function kampungDef(nid) {
   const n = NMAP[nid], s = n.story;
   if (s === 'yatim') return { name: `Makam orang tua ${n.name} · ${n.kampung}`, w: 14, h: 9, floor: 'grass', outdoor: 1, out: homeOut() };
-  const look = { bahagia: ['#f2e6c8', '#e8d8b0', '#7a5a3a', 'wood'], sedih: ['#d8ccb4', '#cfc0a4', '#5a4a3a', 'concrete'], biasa: ['#e8e0d0', '#ddd2bc', '#4a5a3a', 'tile'] }[s];
+  const LK = { bahagia: ['#f2e6c8', '#e8d8b0', '#7a5a3a', 'wood'], sedih: ['#d8ccb4', '#cfc0a4', '#5a4a3a', 'concrete'], biasa: ['#e8e0d0', '#ddd2bc', '#4a5a3a', 'tile'], gosip: ['#e8dcd8', '#dccfcc', '#6a4a4a', 'tile'], janda: ['#e6e2d6', '#dad4c4', '#5a5a4a', 'wood'] }, look = LK[s] || LK.biasa;
   return { name: `Rumah orang tua ${n.name} · ${n.kampung}`, w: 14, h: 9, wall: look[0], paper: look[1], trim: look[2], floor: look[3], out: homeOut() };
 }
 
@@ -2086,6 +2086,20 @@ function storyTalk(e) {
     ch.push({ t: 'Nanti dulu' });
     return dlg({ who: n, text: 'Ini makam Bapak sama Ibu... Aku pengen mereka kenal kamu.', choices: ch });
   }
+  if (n.story === 'gosip') {
+    if (role === 'pasangan') return dlg({ who: n, text: '(Mbak Rini nunduk terus dari tadi.)\n\nMaaf ya suasananya gini... Bapak sama Ibu udah capek dengerin omongan tetangga soal aku.' });
+    if (role === 'ibu') return dlg({ who: e.n, text: `(Ibunya ngusap mata.)\n\nOrang sini bilang Rini kerja jadi LC, katanya sering jalan sama om-om. Padahal dia cuma buka salon, ${me}. Dari pagi sampai malam motong rambut orang.\n\nGara-gara omongan itu, nggak ada yang mau ngelamar dia. Ibu sedih tiap ada kondangan, orang pada nanya kapan Rini nikah.` });
+    return dlg({ who: P.ayah, text: `(Bapaknya ngeliatin kamu lama.)\n\nKamu pasti udah denger gosipnya. Satu kampung ngomongin anak saya. Saya malu, ${me}... bukan malu sama Rini, tapi malu nggak bisa ngebela dia.\n\nSekarang saya tanya: kamu percaya sama anak saya?`, choices: [
+      { t: '"Saya percaya Rini, Pak. Saya yang bakal nikahin dia."', cls: 'gold', fn: () => restu(`(Bapaknya diem, terus meluk kamu kenceng.)\n\nAkhirnya ada yang ngeliat Rini kayak saya ngeliat dia. Saya restuin, ${me}. Biar tetangga ngomong apa juga.\n\n(Di belakang, Mbak Rini nangis sambil ketawa.)`) },
+      { t: '"Emang gosipnya bener, Pak?"', fn: () => { addHeart(n.id, -2, true); dlg({ who: P.ayah, text: 'Kalau kamu aja masih ragu, ngapain jauh-jauh ke sini? Pulang dulu. Pikirin lagi.\n\n(Mbak Rini keluar kamar tanpa ngomong apa-apa.)' }); } }] });
+  }
+  if (n.story === 'janda') {
+    if (role === 'pasangan') return dlg({ who: n, text: 'Ini rumah tempat aku tumbuh. Foto di dinding itu almarhum suamiku... Bapak sama Ibu pasti bakal nanya banyak. Jawab jujur aja ya.' });
+    if (role === 'ibu') return dlg({ who: e.n, text: `Lina itu jadi janda umur 29, suaminya meninggal kena demam berdarah. Tiga tahun dia nggak mau ketemu siapa-siapa.\n\nIbu seneng dia mau senyum lagi, ${me}. Tapi Ibu takut dia sakit hati lagi.` });
+    return dlg({ who: P.ayah, text: `Saya terus terang aja. Kamu masih muda. Lina janda, umurnya jauh di atas kamu. Orang pasti ngomong macem-macem, "cari yang perawan aja", segala macem.\n\nKamu yakin nggak bakal nyesel?`, choices: [
+      { t: '"Umur cuma angka, Pak. Saya serius sama Lina."', cls: 'gold', fn: () => restu(`Hm. Jawabannya cepet, nggak mikir. Bagus.\n\nSaya restuin. Jaga dia, ${me}. Dia udah cukup kehilangan.`) },
+      { t: '"Saya belum kepikiran sejauh itu, Pak."', fn: () => dlg({ who: P.ayah, text: 'Kalau gitu jangan dulu. Lina nggak butuh orang yang setengah-setengah. Datang lagi kalau udah yakin.' }) }] });
+  }
   if (role === 'pasangan') return dlg({ who: n, text: { bahagia: 'Keluargaku seru kan? Ngobrol aja sama Bapak, dia udah nungguin.', sedih: 'Maaf ya rumahku kayak gini... Bapak udah setahun sakit.', biasa: 'Bapak emang gitu. Jawab yang jujur aja... tapi hati-hati.' }[n.story] });
   if (role === 'ibu' && n.story !== 'sedih') return dlg({ who: e.n, text: n.story === 'bahagia' ? `Ayo makan dulu, ${me}! Ibu masak banyak. ${n.name} sering cerita soal kamu lho.` : `Silakan diminum tehnya. Bapak memang begitu, jangan diambil hati.` });
   if (n.story === 'bahagia') return dlg({ who: P.ayah, text: `Jadi kamu yang sering diceritain ${n.name}? Hahaha! Duduk, duduk.\n\nBapak cuma mau tanya satu: kamu serius sama anak Bapak?`, choices: [
@@ -2487,7 +2501,7 @@ function useItem(it) {
     return dlg({ name: it.name, icon: PMAP[it.id].col, text: `Kamu bawa ${it.n} paket (kualitas ${S.bagQ[it.id]}%).\nHarga hari ini sekitar ${fmt(S.prices[it.id])} per paket.\n\nJual ke pelanggan malam di gang sungai, atau taruh di warung atau gudang kamu.` });
   }
   const id = it.id;
-  if (id === 'cincin') { const e = nearNpc(e => e.n.type === 'jodoh'); if (e) return propose(e.n); return toast('Deketin orang yang mau kamu lamar dulu', 'bad'); }
+  if (id === 'cincin') { const e = nearNpc(e => e.n.type === 'jodoh' || e.n.nikah); if (e) return propose(e.n); return toast('Deketin orang yang mau kamu lamar dulu', 'bad'); }
   const e = GMAP[id] ? nearNpc(e => S.npc[e.id].status !== 'cepu' && S.npc[e.id].status !== 'menjauh') : null;
   const ch = [];
   if (e) ch.push({ t: 'Kasih ke ' + e.n.name, cls: 'gold', fn: () => giveGift(e.n, id) });
@@ -3142,7 +3156,7 @@ function talkTo(e) {
   const cepus = NPCS.filter(x => S.npc[x.id].status === 'cepu');
   if (n.type === 'pengacara' && cepus.length) ch.push({ t: 'Urus warga yang cepu', sub: S.lawyer ? `${cepus.length} orang · Rp 5 jt per orang` : 'Sewa Siul Goodman dulu', dis: !S.lawyer, why: 'Sewa Siul Goodman dulu', fn: () => { const x = cepus[0]; if (!payable(5e6)) return toast('Uangnya kurang. Butuh Rp 5 jt.', 'bad'); pay(5e6); S.npc[x.id].status = 'menjauh'; S.curiga = clamp(S.curiga - 10, 0, 100); dlg({ who: n, text: `${x.name} udah saya "ajak ngobrol". Laporannya dicabut, dan dia nggak bakal ganggu kamu lagi. Jangan tanya caranya.\n\n(${x.name} berhenti ngawasin kamu, curiga -10.)` }); } });
   if (n.type === 'pengacara') ch.push({ t: S.lawyer ? 'Berhenti pakai jasa' : 'Sewa pengacara', sub: S.lawyer ? 'Kontrak diputus' : 'Rp 1,5 jt per minggu', fn: () => lawyerToggle(n) });
-  if (n.type === 'jodoh') jodohOptions(n, ch);
+  if (n.type === 'jodoh' || n.nikah) jodohOptions(n, ch);
   familyOptions(n, ch);
   if (n.id === 'ratna') ch.push({ t: 'Investasi ke sekolah', sub: 'Nama baik + perlindungan', fn: () => schoolMenu() });
   if (st.status !== 'cepu' && st.status !== 'menjauh' && !e.inRoom) {
@@ -3386,7 +3400,7 @@ function jodohOptions(n, ch) {
   if (S.spouse === n.id) return;
   const opp = (S.gender === 'm' && n.g === 'f') || (S.gender === 'f' && n.g === 'm');
   if (!opp || S.spouse) return;
-  if (st.heart >= 4) ch.push({ t: 'Ajak jalan sore', sub: 'Rp 100 rb · hati +2 · sekali sehari', fn: () => {
+  if (st.heart >= 2) ch.push({ t: 'Ajak jalan sore', sub: 'Rp 100 rb · hati +2 · sekali sehari', fn: () => {
     if (st.dated === S.day) return toast('Udah jalan hari ini', 'bad');
     if (S.min < 15 * 60) return toast('Ajak jalannya sore aja (setelah jam 15:00)', 'bad');
     if (!payable(100000)) return toast('Uangnya kurang', 'bad');
@@ -3394,9 +3408,9 @@ function jodohOptions(n, ch) {
     dlg({ who: n, text: pick(['Makasih ya, seru banget hari ini.', 'Aku jarang ketawa selepas ini.', 'Bakso tadi enak. Kapan-kapan lagi ya.']) });
   }
   });
-  if (st.heart >= 6 && st.restu !== true && st.restu !== 'tolak' && n.kampung) ch.push({ t: 'Ketemu orang tuanya', sub: `Kampung halaman: ${n.kampung} · butuh mobil · bensin Rp 150 rb`, cls: 'gold', fn: () => goKampung(n) });
-  if (st.heart >= 6) lamaranOption(n, ch);
-  if (st.heart >= 8) ch.push({ t: 'Lamar!', sub: 'Butuh restu + permintaannya + Cincin Emas + Rumah Gedong', cls: 'gold', fn: () => propose(n) });
+  if (st.heart >= 4 && st.restu !== true && st.restu !== 'tolak' && n.kampung) ch.push({ t: 'Ketemu orang tuanya', sub: `Kampung halaman: ${n.kampung} · butuh mobil · bensin Rp 150 rb`, cls: 'gold', fn: () => goKampung(n) });
+  if (st.heart >= 4) lamaranOption(n, ch);
+  if (st.heart >= 4) ch.push({ t: 'Lamar!', sub: 'Butuh restu + permintaannya + Cincin Emas + Rumah Gedong', cls: 'gold', fn: () => propose(n) });
 }
 function propose(n) {
   const st = S.npc[n.id];
@@ -3405,10 +3419,11 @@ function propose(n) {
   if (!(S.items.cincin > 0)) return dlg({ name: 'Hmm', text: 'Kamu belum punya Cincin Emas. Beli di Toko Koh Acong (Rp 5 jt).' });
   if (S.house !== 'gedong') return dlg({ name: 'Hmm', text: 'Masa ngajak nikah tinggal di kontrakan sempit? Beli Rumah Gedong dulu (dekat gereja).' });
   if (n.strict && st.tahu >= 50) { addHeart(n.id, -3, true); return dlg({ who: n, text: 'Aku... nggak bisa. Aku tahu kamu jualan barang haram. Kamu jahat. Aku nggak mau keseret.' }); }
-  const chance = clamp(55 + (st.heart - 8) * 20 + S.namaBaik / 5 - S.curiga / 4 - (st.tahu >= 70 ? 25 : 0), 5, 95);
+  const chance = clamp(55 + (st.heart - 6) * 12 + S.namaBaik / 5 - S.curiga / 4 - (st.tahu >= 70 ? 25 : 0), 5, 95);
   if (rnd() * 100 < chance) {
     S.items.cincin--; S.spouse = n.id; Audio8.sfx.heart();
-    dlg({ who: n, mood: 'senang', text: 'Ya... Aku mau! Aku mau nikah sama kamu!', choices: [{ t: 'Gelar pernikahan', cls: 'gold', fn: () => { S.namaBaik = clamp(S.namaBaik + 15, 0, 100); dlg({ name: 'Pernikahan', text: `Seluruh kampung datang ke pernikahan ${S.name} dan ${n.name}. Pak Haji Mansur kasih doa, Pak RT kasih sambutan, Bu Tata sibuk motret.\n\n${n.name} sekarang tinggal di rumahmu. Energi maksimal +10.` }); } }] });
+    if (n.id === 'rini') { S.crew.rini = Object.assign({ loyal: 100 }, S.crew.rini || {}, { hired: true }); st.tahu = 0; }
+    dlg({ who: n, mood: 'senang', text: n.id === 'rini' ? '(Mbak Rini nutup muka pakai dua tangan, pipinya merah.)\n\nAduh... kamu serius? Mbak udah umur segini lho... Iya. Iya, Mbak mau.\n\nDan soal kerjaan kamu, tenang aja. Mulai sekarang buku duitnya Mbak yang pegang. Kita jalanin bareng.' : n.id === 'lina' ? '(Mbak Lina lama ngeliatin cincinnya.)\n\nAku janda, umurku jauh di atas kamu, orang pasti ngomong macem-macem... Tapi kamu tetap milih aku.\n\nIya. Aku mau. Makasih udah bikin aku berani mulai lagi.' : 'Ya... Aku mau! Aku mau nikah sama kamu!', choices: [{ t: 'Gelar pernikahan', cls: 'gold', fn: () => { S.namaBaik = clamp(S.namaBaik + 15, 0, 100); dlg({ name: 'Pernikahan', text: `Seluruh kampung datang ke pernikahan ${S.name} dan ${n.name}. Pak Haji Mansur kasih doa, Pak RT kasih sambutan, Bu Tata sibuk motret.\n\n${n.name} sekarang tinggal di rumahmu. Energi maksimal +10.` }); } }] });
   } else { addHeart(n.id, -3, true); dlg({ who: n, text: pick(['Maaf... aku belum siap. Kamu terlalu misterius buat aku.', 'Aku nggak mau keseret masalah. Orang-orang ngomongin kamu terus.']) }); }
 }
 
@@ -3773,6 +3788,7 @@ function sleep(passOut) {
   if (S.veh && S.veh.boks && (S.warung.ayam.owned || S.warung.lele.owned)) { const extra = Math.round(cleanIn * 0.6); cleanIn += extra; launderCap += 2e6; rep.push(`Mobil boks nganter pesanan ke luar kota: +${fmt(extra)} uang bersih, cuci uang +Rp 2 jt.`); }
   S.dirty += dirtyIn; S.clean += cleanIn; if (cleanIn) rep.push(`Omzet resmi warung: +${fmt(cleanIn)} uang bersih.`);
   if (S.crew.rini && S.crew.rini.hired) launderCap += 3e6;
+  if (S.spouse === 'rini') launderCap += 2e6;
   launderCap += familyNight(rep);
   if (hired('bima')) rep.push('Pak Bima: jaga gudang & rumah semalaman.');
   const washed = Math.min(S.dirty, launderCap); if (washed > 0) { S.dirty -= washed; S.clean += washed; rep.push(`Uang dicuci: ${fmt(washed)} gelap jadi bersih.`); if (hired('rini')) crewLog('rini', `nyuci ${fmt(washed)}`); } else if (hired('rini')) rep.push('Mbak Rini: nggak ada uang gelap buat dicuci.');
@@ -3991,6 +4007,7 @@ function showTitle() {
 }
 // daftar update (paling baru di atas), biar kelihatan update udah masuk atau belum
 const UPDATES = [
+  ['22 Des (jodoh baru)', ['Mbak Rini sekarang bisa dinikahin: malu-malu pas dilamar, dan kalau nikah dia langsung jadi bendahara bisnis kamu (cuci uang lebih banyak)', 'Mbak Lina (janda) bisa dinikahin: orang tuanya bakal nanya soal beda umur', 'Kampung halaman Mbak Rini: orang tuanya sedih karena gosip tetangga', 'Ketemu orang tua dan lamar sekarang mulai 4 hati (makin banyak hati makin gampang diterima)']],
   ['22 Des (potret pixel)', ['Semua potret karakter digambar ulang: gaya pixel, muka & rahang lebih rapi, tiap orang punya baju dan ciri khas sendiri', 'Bang Jago sekarang preman berotot: singlet, rompi kulit, rantai, tangan dilipat gaya bos', 'Karakter ketawa pas dikasih hadiah (gorengan, cincin, apa aja) atau pas lamaran diterima', 'Iptu Sinta sekarang jelas polwan berhijab', 'Mobil Sedan cuma buat perjalanan keluar kampung (pulang kampung calon istri). Di dalam kampung jalan kaki, sepeda, atau motor']],
   ['22 Des (besar)', ['Potret karakter pas ngobrol sekarang halus, bukan pixel, tiap NPC punya ciri khas (codet, gondrong, gigi emas, kacamata, dll)', 'Calon istri cuma cewek, 11 orang (8 baru), tokoh utama cowok', 'Sebelum lamar: ketemu orang tuanya di kampung halaman (butuh mobil). Ceritanya beda-beda: bahagia, sedih, galak, sebatang kara', 'Tiap calon punya permintaan sendiri sebelum dilamar', 'Mobil Sedan bisa dikendarai', 'Rumah Gedong 2 lantai luas ala sultan + garasi yang nyambung ke rumah', 'Bank Sukamaju: nabung, bunga 1%/minggu, aman dari razia', 'Misi Om Bram buat ketemu bosnya, Gus Kering (pabrik lv 3 + toko bangunan)', 'Gus Kering: transfer lewat bank, bahan diantar mobil boks ke pabrik', 'Toko Bangunan Jaya merah, dalamnya dicat', 'Polisi lebih galak: curiga lebih susah turun, razia lebih sering']],
   ['22 Des', ['Rumah Gedong, kontrakan, gudang, dan puskesmas bisa dimasukin, lengkap sama isinya', 'Di dalam rumah: kasur, kulkas, dapur, TV, sofa, 2 kasur anak', 'Bisa punya anak (maks 2), main sama anak, kasih uang jajan', 'Pasangan bisa disuruh berhenti kerja atau kerja lagi', 'Ngaku kerjaan ke pasangan: 50:50 dia dukung atau minta cerai & bisa ngelapor', 'Puskesmas ada dr. Hana, gudang ada anak buahmu', 'Tombol Update terbaru ini']],
