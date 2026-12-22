@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:12-->
+<!DOCTYPE html><!--JG_VERSION:13-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -1633,7 +1633,7 @@ function chatApp() {
       if (S.orders[k] === S.day) return toast('Udah dikerjain hari ini', 'bad');
       S.orders[k] = S.day;
       if (k === 'jual') { S.qf.jagoDouble = S.day; toast('Bang Jago: "Siap Bos, malam ini gue gas."', 'good'); }
-      if (k === 'antar') { let n = 0; for (const w of ['ayam', 'lele']) { if (!S.warung[w].owned) continue; for (const p of PRODUCTS) { const m = Math.min(WARUNG[w].cap * 2 - (S.warung[w].stock[p.id] || 0), S.gudang.stock[p.id]); if (m > 0) { S.gudang.stock[p.id] -= m; S.warung[w].stock[p.id] = (S.warung[w].stock[p.id] || 0) + m; n += m; } } } toast(n ? `Si Kancil nganter ${n} paket ke warung.` : 'Si Kancil: "Gudang kosong, Bos."', n ? 'good' : 'bad'); }
+      if (k === 'antar') { let n = 0; for (const w of ['ayam', 'lele']) { if (!S.warung[w].owned) continue; for (const p of PRODUCTS) { const m = Math.min(wCap(p.id) * 2 - (S.warung[w].stock[p.id] || 0), S.gudang.stock[p.id]); if (m > 0) { S.gudang.stock[p.id] -= m; S.warung[w].stock[p.id] = (S.warung[w].stock[p.id] || 0) + m; n += m; } } } toast(n ? `Si Kancil nganter ${n} paket ke warung.` : 'Si Kancil: "Gudang kosong, Bos."', n ? 'good' : 'bad'); }
       if (k === 'cuci') { const m = Math.min(2e6, S.dirty); S.dirty -= m; S.clean += m; toast(`Mbak Rini nyuci ${fmt(m)}.`, 'good'); }
       if (k === 'jaga') { S.qf.bimaGuard = S.day; toast('Pak Bima: "Gudang aman sama saya."', 'good'); }
       chatApp(); updateHUD();
@@ -1705,7 +1705,7 @@ function orangApp() {
   const lokasi = { jago: 'Pos Ronda (malam)', kancil: 'Pasar Sukamaju', yoga: 'Apotek Sehat Sentosa (pojok kanan atas, sebelah perpus)', rini: 'Salon Rini', bima: 'Warkop Pak Bima', fahri: 'Kantor Hukum Siul Goodman', gatot: 'Polsek Sukamaju', yudi: 'Polsek Sukamaju', sinta: 'Polsek / patroli' };
   const KERJA = {
     jago: 'Pengedar. Tiap malam jualin barang dari gudang (6 + pangkatmu paket). Bisa disuruh "Suruh jualan sekarang" atau jualan 2x lipat lewat Pesan. Kadang dikejar warga (curiga +12).',
-    kancil: 'Kurir. Tiap malam jualin barang dari gudang (3 + pangkatmu paket) lewat jalan tikus, ngisi stok warung, dan bikin curiga dari jualanmu lebih kecil. Peluang ketangkep kecil; bebasin lewat Siul Goodman.',
+    kancil: 'Kurir. Tiap malam jualin Serbuk Bintang banyak sekaligus (10 + pangkatmu paket) plus barang lain (3 + pangkatmu paket) dari gudang lewat jalan tikus, ngisi stok warung, dan bikin curiga dari jualanmu lebih kecil. Peluang ketangkep kecil; bebasin lewat Siul Goodman.',
     yoga: 'Tukang racik. Tiap malam racik sendiri di gudang sampai 3 kali per jenis barang (gudang lv1: 3 x 5 = 15 paket) selama bahannya cukup, kualitas 80-90%. Kamu cukup beli bahan dari Om Bram. Bisa disuruh "Racik sekarang" lewat Pesan.',
     rini: 'Bendahara. Nyuci uang gelap jadi bersih Rp 3 jt/hari, plus cucian warung +30%. Bisa disuruh "Cuci uang sekarang". Uang bersih dipakai beli rumah, mobil, toko.',
     bima: 'Pengawal. Pas razia peluang kabur +40% (+15% kalau disuruh jaga), bisik-bisik kalau pelanggan itu intel polisi.',
@@ -1831,7 +1831,7 @@ function spawnBuyers() {
     const p = pick(unlocked);
     const intel = S.curiga > 60 && rnd() < 0.18;
     const lk = Object.assign({}, pick(looks));
-    buyers.push({ id: 'b' + i, x: (spots[i][0] + 0.5) * T, y: (spots[i][1] + 0.5) * T, dir: pick(['down', 'left', 'right']), anim: 0, spr: charSprites(lk), look: lk, want: p.id, qty: ri(2, 4) + (S.rank >= 3 ? ri(0, 3) : 0), intel, done: false, name: pick(['Pelanggan', 'Cowok berjaket', 'Orang bermasker', 'Pelanggan setia', 'Mas-mas misterius']) });
+    buyers.push({ id: 'b' + i, x: (spots[i][0] + 0.5) * T, y: (spots[i][1] + 0.5) * T, dir: pick(['down', 'left', 'right']), anim: 0, spr: charSprites(lk), look: lk, want: p.id, qty: (p.id === 'bintang' ? ri(5, 8) : ri(2, 4)) + (S.rank >= 3 ? ri(0, 3) : 0), intel, done: false, name: pick(['Pelanggan', 'Cowok berjaket', 'Orang bermasker', 'Pelanggan setia', 'Mas-mas misterius']) });
   }
 }
 
@@ -2211,7 +2211,7 @@ function sellStreet(b, n, price) {
   if (!S.stats.sold) S.qf.soldDay = S.day;
   S.bag[b.want] -= n; S.dirty += price * n; S.stats.sold += n; S.stats.earned += price * n; Audio8.sfx.coin();
   toast(`+${fmt(price * n)} uang gelap`, 'good');
-  addCuriga(1.2 * n * (S.crew.kancil && S.crew.kancil.hired ? 0.7 : 1));
+  addCuriga(1.2 * n * (S.crew.kancil && S.crew.kancil.hired ? 0.7 : 1) * (b.want === 'bintang' ? 0.5 : 1));
   witnessCheck();
   checkRank();
 }
@@ -2259,9 +2259,11 @@ const CREW = {
 const CREW_SELL = { jago: { mul: 0.85, cur: 0.6 }, kancil: { mul: 0.8, cur: 0.5 } };
 function crewCap(id) { return id === 'jago' ? (6 + S.rank) * (S.qf.jagoDouble === S.day ? 2 : 1) : 3 + S.rank; }
 function crewSell(id) {
-  let cap = crewCap(id), n = 0, earn = 0; const cs = CREW_SELL[id];
+  let cap = crewCap(id), n = 0, earn = 0, half = 0; const cs = CREW_SELL[id];
+  // Si Kancil: Serbuk Bintang dijual banyak sekaligus (10 + pangkat), di luar jatah barang lain
+  if (id === 'kancil') { const k = Math.min(10 + S.rank, S.gudang.stock.bintang); if (k > 0) { S.gudang.stock.bintang -= k; n += k; earn += Math.round(k * S.prices.bintang * cs.mul * (0.6 + 0.6 * S.gudang.q.bintang / 100)); half = k; } }
   for (const p of [...PRODUCTS].reverse()) { const k = Math.min(cap, S.gudang.stock[p.id]); if (k <= 0) continue; S.gudang.stock[p.id] -= k; cap -= k; n += k; earn += Math.round(k * S.prices[p.id] * cs.mul * (0.6 + 0.6 * S.gudang.q[p.id] / 100)); }
-  S.curiga = clamp(S.curiga + n * cs.cur, 0, 100);
+  S.curiga = clamp(S.curiga + (n - half * 0.5) * cs.cur, 0, 100);
   return { n, earn };
 }
 // Si Kancil bisa ketangkep (kecil peluangnya, dia lewat jalan tikus). Kamu tetap aman.
@@ -2538,6 +2540,9 @@ function miniGame(pid) {
 }
 
 // ---------- WARUNG ----------
+// jual rahasia per hari per warung: Serbuk Bintang 10, jenis lain 5
+const wCap = pid => pid === 'bintang' ? 10 : 5;
+const WCAP_TXT = '10 Serbuk Bintang + 5 tiap jenis lain';
 const WARUNG = {
   lele: { name: 'Warung Pecel Lele', price: 15e6, legal: 250000, launder: 1.5e6, cap: 5, eat: 20000 },
   ayam: { name: 'Ayam Goreng Mas Bro', price: 45e6, legal: 700000, launder: 4e6, cap: 12, eat: 35000 },
@@ -2644,13 +2649,13 @@ function warungMenu(k, b) {
         if (!payable(W.price)) return toast('Uangnya kurang', 'bad');
         const usedDirty = Math.max(0, W.price - S.clean); pay(W.price, 'clean'); w.owned = true; Audio8.sfx.coin();
         if (usedDirty > W.price * 0.3) { addCuriga(15, 'Warga heran kamu bisa beli warung!'); for (const id in S.npc) if (NMAP[id].type === 'tetangga') S.npc[id].tahu = clamp(S.npc[id].tahu + 8, 0, 100); }
-        dlg({ name: wName(k), text: `Warung ini sekarang punya kamu!\n\nTiap hari: omzet resmi ${fmt(W.legal)}, cuci uang gelap sampai ${fmt(W.launder)}, dan jual menu rahasia sampai ${W.cap} paket dari stok warung.` }); checkRank();
+        dlg({ name: wName(k), text: `Warung ini sekarang punya kamu!\n\nTiap hari: omzet resmi ${fmt(W.legal)}, cuci uang gelap sampai ${fmt(W.launder)}, dan jual menu rahasia ${WCAP_TXT} per hari dari stok warung.` }); checkRank();
       }
       }, { t: 'Keluar' }]
   });
   const stockTxt = PRODUCTS.map(p => `${p.name}: ${w.stock[p.id] || 0}`).join(' · ');
   dlg({
-    name: wName(k) + ' (punyamu)', text: `Stok menu rahasia: ${stockTxt}\nOmzet resmi ${fmt(W.legal)}/hari · cuci uang ${fmt(W.launder)}/hari · jual rahasia maks ${W.cap}/hari.${S.crew.kancil && S.crew.kancil.hired ? '\nSi Kancil ngisi stok dari gudang tiap pagi.' : ''}`,
+    name: wName(k) + ' (punyamu)', text: `Stok menu rahasia: ${stockTxt}\nOmzet resmi ${fmt(W.legal)}/hari · cuci uang ${fmt(W.launder)}/hari · jual rahasia per hari: ${WCAP_TXT}.${S.crew.kancil && S.crew.kancil.hired ? '\nSi Kancil ngisi stok dari gudang tiap pagi.' : ''}`,
     choices: [
       { t: 'Taruh barang dari tas', sub: 'Semua barang di tas masuk stok rahasia', fn: () => { let n = 0; for (const p of PRODUCTS) { if (S.bag[p.id]) { w.stock[p.id] = (w.stock[p.id] || 0) + S.bag[p.id]; n += S.bag[p.id]; S.bag[p.id] = 0; } } toast(n ? n + ' paket masuk stok warung' : 'Tas kosong', n ? 'good' : 'bad'); } },
       { t: 'Makan gratis', sub: 'Energi +35', fn: () => { S.energy = clamp(S.energy + 35, 0, maxEnergy()); spend(30); } },
@@ -2683,7 +2688,7 @@ function sleep(passOut) {
   }
   else if (hired('kancil')) {
     let antar = 0;
-    for (const k of ['ayam', 'lele']) { const w = S.warung[k]; if (!w.owned) continue; for (const p of PRODUCTS) { const need = WARUNG[k].cap * 2 - (w.stock[p.id] || 0); if (need > 0 && S.gudang.stock[p.id] > 0) { const n = Math.min(need, S.gudang.stock[p.id]); S.gudang.stock[p.id] -= n; w.stock[p.id] = (w.stock[p.id] || 0) + n; antar += n; } } }
+    for (const k of ['ayam', 'lele']) { const w = S.warung[k]; if (!w.owned) continue; for (const p of PRODUCTS) { const need = wCap(p.id) * 2 - (w.stock[p.id] || 0); if (need > 0 && S.gudang.stock[p.id] > 0) { const n = Math.min(need, S.gudang.stock[p.id]); S.gudang.stock[p.id] -= n; w.stock[p.id] = (w.stock[p.id] || 0) + n; antar += n; } } }
     if (S.crewDone.kancil === S.day) rep.push(`Si Kancil: udah jualan hari ini${antar ? `, plus nganter ${antar} paket ke warung` : ''}.`);
     else if (S.crewDone.kancil !== S.day) { const r = crewSell('kancil'); if (kancilCaughtCheck(r)) { rep.push(`Si Kancil ketangkep polisi pas jualan! ${r.n} paket disita. Dia nggak nyebut nama kamu. Bebasin lewat Siul Goodman.`); } else { dirtyIn += r.earn; soldTot += r.n;
       const t = r.n ? `jual ${r.n} paket (${fmt(r.earn)})` : (antar ? '' : 'nganggur, gudang kosong. Racik dulu di gudang');
@@ -2695,8 +2700,7 @@ function sleep(passOut) {
   for (const k of ['lele', 'ayam']) {
     const w = S.warung[k], W = WARUNG[k]; if (!w.owned) continue;
     cleanIn += W.legal; launderCap += W.launder * (S.crew.rini && S.crew.rini.hired ? 1.3 : 1);
-    let cap = W.cap;
-    for (const p of [...PRODUCTS].reverse()) { const n = Math.min(cap, w.stock[p.id] || 0); if (n <= 0) continue; w.stock[p.id] -= n; cap -= n; const earn = Math.round(n * S.prices[p.id] * 0.9 * (0.6 + 0.6 * S.gudang.q[p.id] / 100)); dirtyIn += earn; soldTot += n; S.curiga = clamp(S.curiga + n * (S.crew.kancil && S.crew.kancil.hired ? 0.25 : 0.4), 0, 100); }
+    for (const p of PRODUCTS) { const n = Math.min(wCap(p.id), w.stock[p.id] || 0); if (n <= 0) continue; w.stock[p.id] -= n; const earn = Math.round(n * S.prices[p.id] * 0.9 * (0.6 + 0.6 * S.gudang.q[p.id] / 100)); dirtyIn += earn; soldTot += n; S.curiga = clamp(S.curiga + n * (S.crew.kancil && S.crew.kancil.hired ? 0.25 : 0.4) * (p.id === 'bintang' ? 0.5 : 1), 0, 100); }
   }
   // Bang Jago jual dari gudang
   if (hired('jago')) {
