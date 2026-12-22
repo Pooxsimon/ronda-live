@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:25-->
+<!DOCTYPE html><!--JG_VERSION:26-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -67,7 +67,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 .dbox{position:relative;z-index:2;width:100%;background:var(--cream);border:3px solid var(--org);border-radius:12px;box-shadow:0 0 0 2px var(--org2),0 4px 0 2px #000a;padding:14px 14px 10px;color:var(--txt)}
 .dhead{position:absolute;left:12px;top:-25px;display:flex;align-items:flex-end;gap:6px}
 .dtab{background:var(--org);border:2px solid var(--org2);border-bottom:none;border-radius:8px 8px 0 0;padding:2px 12px 3px;color:#fff;font-weight:700;font-size:16px;text-shadow:0 1px 0 #6a2a00;white-space:nowrap}
-.dsub{font-size:11px;color:#ffe8cc;margin-left:6px;font-weight:600}
+.dsub{font-size:11px;color:#ffe8cc;margin-left:6px;font-weight:600}#minigame .dsub{color:#7a4a1a;font-size:13px;margin:4px 0 0}#minigame .dbox{max-height:96vh;overflow:auto}
 .dheart{background:var(--cream);border:2px solid var(--org2);border-radius:7px;padding:1px 6px 0;margin-bottom:3px;line-height:14px}
 .dtext{font-size:17px;line-height:1.35;min-height:44px;max-height:30vh;overflow-y:auto;white-space:pre-line;color:var(--txt);touch-action:pan-y}
 .choices{display:grid;grid-template-columns:1fr;gap:6px;max-height:calc(100vh - 200px);overflow-y:auto;touch-action:pan-y;padding:2px}
@@ -1254,6 +1254,7 @@ const Audio8 = (() => {
     bad() { if (!ac) return; const t = ac.currentTime; tone(300, t, 0.25, 'sawtooth', 0.05, sfxGain, 120); },
     siren() { if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 4; i++) { tone(700, t + i * 0.5, 0.25, 'square', 0.05, sfxGain, 1000); tone(1000, t + i * 0.5 + 0.25, 0.25, 'square', 0.05, sfxGain, 700); } },
     door() { if (!ac) return; const t = ac.currentTime; tone(220, t, 0.06, 'square', 0.05, sfxGain); tone(330, t + 0.06, 0.06, 'square', 0.05, sfxGain); },
+    hit() { if (!ac) return; const t = ac.currentTime; noise(t, 0.08, 0.08, sfxGain, 600); tone(150, t, 0.1, 'square', 0.05, sfxGain, 60); },
     step() { if (!ac) return; noise(ac.currentTime, 0.02, 0.015, sfxGain, 3000); },
   };
   return {
@@ -2339,7 +2340,7 @@ function spouseBuffNight(rep) {
   return SPOUSE_BUFF[S.spouse].night(!S.family || S.family.work !== false, rep) || 0;
 }
 function spouseBuffText() { const b = S.spouse && SPOUSE_BUFF[S.spouse]; return b ? b.t(!S.family || S.family.work !== false) : ''; }
-function shopMul() { return S.spouse === 'mira' ? (S.family && S.family.work === false ? 0.9 : 0.8) : 1; }
+function shopMul() { return (S.spouse === 'mira' ? (S.family && S.family.work === false ? 0.9 : 0.8) : 1) * (S.sq && S.sq.preman && S.sq.preman.st === 9 ? 0.9 : 1); }
 
 // kapasitas 'Suruh cuci uang sekarang' Mbak Rini (istri: ikut buff)
 function riniCap() { if (S.spouse !== 'rini') return 2e6; const w = !S.family || S.family.work !== false; return w ? 10e6 : S.warung.ayam.owned ? 6e6 : 3e6; }
@@ -2758,7 +2759,7 @@ function phoneShow(app) {
   if (app === 'ebank') return ebankApp();
   if (app === 'pesan') return chatApp();
   if (app === 'ojek') return ojekApp();
-  if (app === 'misi') { const q = curQuest(); return phoneView('Misi', (q ? `<div class="sec">Misi utama ${S.qi + 1} dari ${QUESTS.length}</div><div class="kv" style="font-size:17px"><b>${q.t}</b></div><div class="note" style="white-space:pre-line;font-size:15px;margin-top:6px">${q.h}</div>${q.prog ? `<div class="kv"><span>Progres</span><b>${q.prog()}</b></div>` : ''}` : '<div class="note">Semua misi utama selesai. Kamu Bos Besar!</div>') + sideQuestHTML() + (S.qi ? `<div class="sec">Misi utama selesai</div>` + QUESTS.slice(0, S.qi).map(x => `<div class="kv"><span>✓ ${x.t}</span></div>`).join('') : '')); }
+  if (app === 'misi') { const q = curQuest(); return phoneView('Misi', (q ? `<div class="sec">Misi utama ${S.qi + 1} dari ${QUESTS.length}</div><div class="kv" style="font-size:17px"><b>${q.t}</b></div><div class="note" style="white-space:pre-line;font-size:15px;margin-top:6px">${q.h}</div>${q.prog ? `<div class="kv"><span>Progres</span><b>${q.prog()}</b></div>` : ''}` : '<div class="note">Semua misi utama selesai. Kamu Bos Besar!</div>') + sideQuestHTML() + (S.qi ? `<div class="sec">Misi utama selesai</div>` + QUESTS.slice(0, S.qi).map(x => `<div class="kv"><span>✓ ${x.t}</span></div>`).join('') : '')), bindBtns({ track: id => { S.mTrack = S.mTrack === id ? null : id; phoneShow('misi'); } }); }
   if (app === 'orang') return orangApp();
   if (app === 'atur') return openMenu('sistem');
   return openMenu(app);
@@ -2968,6 +2969,7 @@ function sideQuestHTML() {
   if (S.quest) add('Titipan ' + NMAP[S.quest.npc].name, `Beliin ${IMAP[S.quest.item].name}, terus kasih ke ${NMAP[S.quest.npc].name}. Batas: hari ke-${S.quest.until}.`);
   if (S.siulQ) add('Beresin ' + NMAP[S.siulQ.id].name, 'Siul Goodman udah nyuruh dia nunggu di belakang Gudang Tua, malam jam 19:00 ke atas.');
   const tr = crewTrouble(); if (tr.length && !S.siulQ) add('Anak buah bermasalah', tr.map(id => NMAP[id].name).join(', ') + ': kesetiaan rendah, cepu, atau kabur. Kasih bonus, atau minta tolong Siul Goodman (Rp 5 jt).');
+  misiHTML(add);
   if (S.meet) add('Ketemuan sama ' + NMAP[S.meet.id].name, 'Di belakang Gudang Tua, malam jam 19:00 ke atas. Siapin uang muka ' + fmt(CREW[S.meet.id].cost) + '.');
   const cur = NPCS.filter(n => CURHAT[n.id] && S.npc[n.id].heart >= 8 && !S.npc[n.id].curhat && S.npc[n.id].status === 'normal');
   if (cur.length) add('Ada yang mau curhat', cur.map(n => n.name).join(', ') + ' pengen cerita sesuatu. Ajak "Ngobrol serius".');
@@ -3057,6 +3059,546 @@ function ebankSend(n, a, mode) {
   else if (st.tf !== S.day && a >= 100000) { st.tf = S.day; const h = S.spouse === n.id || isDate(n) ? (a >= 500000 ? 2 : 1) : (a >= 500000 ? 1 : 0); if (h) { addHeart(n.id, h, true); msg += ` ${n.name} seneng banget!`; } }
   else msg += ' (Hatinya udah naik dari transferan hari ini.)';
   toast(msg, 'good');
+}
+
+// ===== MISI BARU: Perang Wilayah (Geng Kalajengking), Mama Laras, Geng Macan, side quest, tempur =====
+const MLOOK = {
+  kroco: { skin: SKIN[3], hair: 'short', hairColor: '#1a1a1a', shirt: '#1c1c22', pants: '#2a2a2a', bandana: '#c8302a', f: ['bandana', 'tato'] },
+  kroco2: { skin: SKIN[2], hair: 'spiky', hairColor: '#2a1a12', shirt: '#24242c', pants: '#1a1a1a', f: ['rantai', 'tanktop'] },
+  codet: { skin: SKIN[4], hair: 'short', hairColor: '#1a1a1a', shirt: '#1a1a1e', pants: '#2a2020', mustache: 1, f: ['codet', 'brewok', 'rantai', 'kacamatahitam'], ph: 'cepak' },
+  macan: { skin: SKIN[3], hair: 'spiky', hairColor: '#1a1a1a', shirt: '#c8701e', pants: '#2a2a2a', f: ['tato', 'tanktop'] },
+  macan2: { skin: SKIN[2], hair: 'short', hairColor: '#1a1a1a', shirt: '#d9822a', pants: '#1f1f1f', bandana: '#1a1a1a', f: ['bandana', 'rantai'] },
+  tigor: { skin: SKIN[4], hair: 'long', hairColor: '#1a1a1a', shirt: '#b5561a', pants: '#1f1f1f', mustache: 1, f: ['gemuk', 'brewok', 'tato', 'kalungemas'], ph: 'gondrong' },
+  laras: { skin: SKIN[0], hair: 'bun', hairColor: '#1a1210', shirt: '#7a1f3a', pants: '#3a1a24', skirt: 1, blush: 1, f: ['antinggede', 'lipstik', 'kalungemas'], ph: 'sanggul' },
+  preman: { skin: SKIN[3], hair: 'short', hairColor: '#1a1a1a', shirt: '#6a5a2a', pants: '#2a2a2a', mustache: 1, f: ['codet', 'kumis'] },
+  maling: { skin: SKIN[2], hair: 'short', hairColor: '#1a1a1a', shirt: '#2a2a3a', pants: '#1a1a24', bandana: '#2a2a2a', f: ['bandana'] },
+  ucok: { skin: SKIN[2], hair: 'short', hairColor: '#2a2a2a', shirt: '#e8e2d0', pants: '#3a3a3a', mustache: 1, f: ['gemuk', 'kalungemas', 'kumis'], ph: 'klimis' },
+};
+const MSPOT = { jembatan: [33.5, 63.5], lapangan: [45.5, 21.5], dermaga: [32.5, 67.6] };
+const CAT_SPOTS = [[27.5, 20.5], [8.5, 30.5], [44.5, 44.5], [12.5, 62.5], [56.5, 21.5], [30.5, 9.5]];
+const THIEF = [[6.5, 9.5], [14.5, 9.5], [22.5, 9.5]];
+const KURIR_TO = ['pos', 'bengkel', 'h_ijah', 'perpus', 't_mobil', 'apotek', 'h_eko', 'toko', 'warkop', 'h_joko'];
+const CREW_FIGHT = { bima: [110, 15], jago: [95, 13], kancil: [60, 7], rini: [55, 6], yoga: [50, 5] };
+function mWar() { S.war = S.war || { st: 0, clue: {}, jobs: 0 }; S.war.clue = S.war.clue || {}; return S.war; }
+function mSq() { S.sq = S.sq || {}; return S.sq; }
+function kuat() { return S.kuat || 0; }
+function mWho(id, name) { return { look: MLOOK[id], name }; }
+function nightIn(a, b) { return S.min >= a * 60 && S.min < b * 60; }
+
+// ---------- TEMPUR ----------
+function fightAllies() {
+  const out = [], nolak = [];
+  for (const id of ['bima', 'jago', 'kancil', 'rini', 'yoga']) {
+    const c = S.crew[id]; if (!c || !c.hired || c.kabur || c.jailed) continue;
+    if (c.mogok === S.day || (c.loyal != null && c.loyal < 50)) { nolak.push(NMAP[id].name); continue; }
+    if (out.length < 2) out.push(id);
+  }
+  return { out, nolak };
+}
+// o: { title, intro, waves: [[{name, look, hp, atk}]], solo, onWin, onLose }
+function startFight(o) {
+  const A = o.solo ? { out: [], nolak: [] } : fightAllies();
+  const side = [{ me: 1, name: S.name, look: pLook, hp: 120 + kuat() * 2, atk: 12 + kuat() * 0.3 }];
+  for (const id of A.out) { const s = CREW_FIGHT[id]; side.push({ id, name: NMAP[id].name, look: NMAP[id].look, hp: s[0], atk: s[1] }); }
+  for (const f of side) f.max = f.hp;
+  let txt = (o.intro || '') + '\n\n';
+  if (o.solo) txt += 'Ini urusan kamu sendiri, tanpa anak buah.';
+  else txt += A.out.length ? 'Kamu bawa: ' + A.out.map(id => NMAP[id].name).join(', ') + '.' : 'Kamu sendirian. Rekrut Pak Bima atau Bang Jago biar ada yang bantu.';
+  if (A.nolak.length) txt += '\n' + A.nolak.join(', ') + ' nggak mau ikut (kesetiaan di bawah 50% atau lagi mogok).';
+  txt += `\nDarah kamu ${side[0].max}. Kekuatan ${kuat()} (latihan sama Pak Bima di warkop biar makin kuat).`;
+  if ((S.items.obat || 0) > 0) txt += `\nObat Warung di tas: ${S.items.obat} (bisa diminum pas tempur, darah +35).`;
+  dlg({ name: o.title, text: txt.trim(), choices: [{ t: 'Hajar!', cls: 'red', fn: () => fightRun(o, side) }, { t: 'Nanti dulu' }] });
+}
+function fightRun(o, side) {
+  closeDlg();
+  const mg = $('minigame'); mg.classList.remove('hide');
+  let wave = 0, foes = [], sel = 0, busy = false, block = false, pos = 0, dir = 1, raf = 0, last = performance.now(), over = false;
+  const fx = [], lunge = new Map();
+  const zoneW = clamp(0.16 + S.pintar / 600, 0.16, 0.3); let zoneC = 0.5;
+  const mk = w => w.map(f => Object.assign({}, f, { max: f.hp, foe: 1 }));
+  foes = mk(o.waves[0]);
+  mg.innerHTML = `<div class="dbox" style="max-width:560px;text-align:center;padding:8px 10px"><div class="dname">${o.title}</div><div class="dsub" id="fgMsg">Tap musuh buat milih target. Pukul pas penunjuk putih di zona emas.</div><canvas id="fgC" width="320" height="270" style="height:min(270px,58vh);width:auto;max-width:100%;image-rendering:pixelated;display:block;margin:4px auto;touch-action:none"></canvas><div id="fgB" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"></div></div>`;
+  const c = $('fgC'), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const msg = t => { const el = $('fgMsg'); if (el) el.textContent = t; };
+  const liveF = () => foes.filter(f => f.hp > 0), liveS = () => side.filter(f => f.hp > 0);
+  const rows = n => n === 1 ? [150] : n === 2 ? [105, 180] : [80, 142, 204];
+  const xy = f => { const L = f.foe ? foes : side, i = L.indexOf(f), r = rows(L.length), mid = L.length === 3 && i === 1 ? 34 : 0; return { x: f.foe ? 262 - mid : 58 + mid, y: r[i] }; };
+  const fxAdd = (f, t, col) => { const p = xy(f); fx.push({ x: p.x, y: p.y - 56, t, col: col || '#fff', a: 1 }); };
+  const hurt = (f, d, crit) => { f.hp = Math.max(0, f.hp - d); fxAdd(f, (crit ? 'MANTAP ' : '') + '-' + d, f.foe ? (crit ? '#ffd34e' : '#fff') : '#ff6a5a'); (Audio8.sfx.hit || Audio8.sfx.bad)(); if (f.foe && f.hp <= 0 && foes[sel] === f) { const i = foes.findIndex(x => x.hp > 0); sel = i < 0 ? 0 : i; } };
+  const hit = (a, b) => lunge.set(a, { t: 0.22, dx: a.foe ? -1 : 1 }) || b;
+  function buttons() {
+    const B = $('fgB'); if (!B) return;
+    const ob = S.items.obat || 0;
+    B.innerHTML = [['pukul', 'Pukul', 'gold'], ['tendang', 'Tendang', 'red'], ['tahan', 'Tahan', ''], ...(ob ? [['obat', 'Obat (' + ob + ')', '']] : []), ['kabur', 'Kabur', '']].map(b => `<button class="btn ${b[2]}" data-f="${b[0]}" style="min-width:58px;padding:6px 10px">${b[1]}</button>`).join('');
+    B.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); act(b.dataset.f); });
+  }
+  function draw() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!busy && !over) { pos += dir * dt * (1.0 + wave * 0.15); if (pos > 1) { pos = 1; dir = -1; } if (pos < 0) { pos = 0; dir = 1; } }
+    const night = S.min >= 19 * 60 || S.min < 5.5 * 60;
+    g.fillStyle = night ? '#1a1830' : '#7fb8e6'; g.fillRect(0, 0, 320, 270);
+    g.fillStyle = night ? '#2a2a3a' : '#8a9a6a'; g.fillRect(0, 60, 320, 178);
+    g.fillStyle = night ? '#24242f' : '#7a8a5a'; for (let i = 0; i < 16; i++) g.fillRect(i * 22 + (i % 2) * 6, 90 + (i % 3) * 40, 12, 3);
+    g.font = '700 10px Silk, monospace'; g.textAlign = 'center'; g.fillStyle = '#fff';
+    if (o.waves.length > 1) g.fillText(`GELOMBANG ${wave + 1}/${o.waves.length}`, 160, 14);
+    for (const L of [side, foes]) for (const f of L) {
+      const p = xy(f), lg = lunge.get(f); let ox = 0;
+      if (lg) { lg.t -= dt; ox = Math.sin((0.22 - lg.t) / 0.22 * Math.PI) * 26 * lg.dx; if (lg.t <= 0) lunge.delete(f); }
+      const spr = charSprites(f.look), fr = (f.foe ? spr.left : spr.right)[f.hp > 0 && lg ? 1 : 0];
+      g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(p.x + ox, p.y + 1, 16, 5, 0, 0, 7); g.fill();
+      if (f.hp <= 0) { g.save(); g.globalAlpha = 0.45; g.translate(p.x, p.y - 8); g.rotate(f.foe ? 1.4 : -1.4); g.drawImage(fr, -20, -25, 40, 50); g.restore(); continue; }
+      g.drawImage(fr, Math.round(p.x - 20 + ox), p.y - 50, 40, 50);
+      const w = 46, r = f.hp / f.max; g.fillStyle = '#120e17'; g.fillRect(p.x - w / 2 - 1, p.y + 4, w + 2, 7);
+      g.fillStyle = r > 0.5 ? '#5bc66a' : r > 0.25 ? '#f2c14e' : '#e5533d'; g.fillRect(p.x - w / 2, p.y + 5, w * r, 5);
+      g.fillStyle = '#fff'; g.font = '700 8px Silk, monospace'; g.fillText(f.name.length > 14 ? f.name.slice(0, 13) + '.' : f.name, p.x, p.y + 20);
+      if (f.foe && foes[sel] === f && !over) { g.fillStyle = '#ffd34e'; const ty = p.y - 62 + Math.sin(now / 150) * 2; g.beginPath(); g.moveTo(p.x - 6, ty); g.lineTo(p.x + 6, ty); g.lineTo(p.x, ty + 7); g.fill(); }
+      if (f.me && block) { g.strokeStyle = '#8fd0ff'; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y - 25, 28, 0, 7); g.stroke(); }
+    }
+    for (let i = fx.length - 1; i >= 0; i--) { const e = fx[i]; e.y -= dt * 30; e.a -= dt * 1.1; if (e.a <= 0) { fx.splice(i, 1); continue; } g.globalAlpha = Math.max(0, e.a); g.font = '700 12px Silk, monospace'; g.lineWidth = 3; g.strokeStyle = '#1a1210'; g.strokeText(e.t, e.x, e.y); g.fillStyle = e.col; g.fillText(e.t, e.x, e.y); g.globalAlpha = 1; }
+    // meter pukulan
+    g.fillStyle = '#120e17'; g.fillRect(20, 246, 280, 18);
+    g.fillStyle = '#c8952e'; g.fillRect(20 + (zoneC - zoneW / 2) * 280, 246, zoneW * 280, 18);
+    g.fillStyle = '#f2c14e'; g.fillRect(20 + (zoneC - zoneW / 6) * 280, 246, zoneW / 3 * 280, 18);
+    g.fillStyle = busy ? '#777' : '#fff'; g.fillRect(18 + pos * 280, 241, 4, 28);
+    raf = requestAnimationFrame(draw);
+  }
+  c.addEventListener('pointerdown', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * 320 / r.width, y = (e.clientY - r.top) * 270 / r.height;
+    if (x < 170) return;
+    let best = -1, bd = 1e9; foes.forEach((f, i) => { if (f.hp <= 0) return; const p = xy(f), d = Math.abs(p.y - 25 - y); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) { sel = best; Audio8.sfx.blip(); }
+  });
+  function act(k) {
+    if (busy || over) return;
+    const me = side[0]; busy = true;
+    if (k === 'kabur') {
+      if (rnd() < 0.6) { msg('Kamu kabur!'); return end(false, true); }
+      msg('Gagal kabur!'); return setTimeout(foesTurn, 350);
+    }
+    if (k === 'tahan') { block = true; msg('Kamu pasang kuda-kuda. Pukulan musuh ke kamu cuma 30%.'); return setTimeout(alliesTurn, 350); }
+    if (k === 'obat') { S.items.obat--; me.hp = Math.min(me.max, me.hp + 35); fxAdd(me, '+35', '#5bc66a'); Audio8.sfx.heart(); buttons(); msg('Kamu minum Obat Warung.'); return setTimeout(alliesTurn, 400); }
+    const f = foes[sel] && foes[sel].hp > 0 ? foes[sel] : liveF()[0];
+    const w = k === 'tendang' ? zoneW * 0.55 : zoneW, d = Math.abs(pos - zoneC);
+    const acc = d < w / 6 ? 1 : d < w / 2 ? 0.7 : d < w ? 0.35 : 0;
+    hit(me);
+    if (!acc) { fxAdd(f, 'MELESET', '#cccccc'); msg('Meleset!'); }
+    else { const dmg = Math.round(me.atk * (k === 'tendang' ? 1.7 : 1) * (0.6 + acc * 0.6)); hurt(f, dmg, acc === 1); msg(acc === 1 ? 'Pukulan telak!' : 'Kena!'); }
+    zoneC = 0.2 + rnd() * 0.6;
+    setTimeout(alliesTurn, 420);
+  }
+  function alliesTurn() {
+    let i = 1;
+    const next = () => {
+      if (over || checkWin()) return;
+      if (i >= side.length) return setTimeout(foesTurn, 200);
+      const a = side[i++]; if (a.hp <= 0) return next();
+      const L = liveF(), f = L[Math.floor(rnd() * L.length)];
+      hit(a); hurt(f, Math.round(a.atk * (0.75 + rnd() * 0.5)));
+      setTimeout(next, 360);
+    };
+    next();
+  }
+  function foesTurn() {
+    if (over || checkWin()) return;
+    const L = liveF(); let i = 0;
+    const next = () => {
+      if (over || checkLose()) return;
+      if (i >= L.length) { block = false; busy = false; msg('Giliran kamu.'); return; }
+      const f = L[i++]; if (f.hp <= 0) return next();
+      const al = liveS().filter(s => !s.me), tg = !al.length || rnd() < 0.45 ? side[0] : al[Math.floor(rnd() * al.length)];
+      hit(f);
+      if (rnd() < 0.12) fxAdd(tg, 'MELESET', '#cccccc');
+      else { let dmg = Math.round(f.atk * (0.7 + rnd() * 0.6)); if (tg.me && block) dmg = Math.max(1, Math.round(dmg * 0.3)); hurt(tg, dmg); }
+      setTimeout(next, 360);
+    };
+    next();
+  }
+  function checkWin() {
+    if (liveF().length) return false;
+    if (wave + 1 < o.waves.length) {
+      wave++; foes = mk(o.waves[wave]); sel = 0; side[0].hp = Math.min(side[0].max, side[0].hp + 40);
+      fxAdd(side[0], '+40', '#5bc66a'); msg(o.waveMsg ? o.waveMsg[wave] || 'Gelombang berikutnya!' : 'Gelombang berikutnya!');
+      setTimeout(() => { block = false; busy = false; }, 700);
+      return true;
+    }
+    end(true); return true;
+  }
+  function checkLose() { if (side[0].hp > 0) return false; end(false); return true; }
+  function end(win, fled) {
+    if (over) return; over = true; busy = true;
+    setTimeout(() => {
+      cancelAnimationFrame(raf); mg.classList.add('hide'); mg.innerHTML = '';
+      if (win) {
+        Audio8.sfx.coin();
+        for (const s of side) if (s.id && S.crew[s.id]) S.crew[s.id].loyal = clamp((S.crew[s.id].loyal || 60) + 5, 0, 100);
+        o.onWin && o.onWin(side.filter(s => s.id).map(s => s.name));
+      } else if (fled) {
+        spend(30); dlg({ name: o.title, text: 'Kamu kabur sebelum babak belur. Coba lagi kapan-kapan, siapin anak buah sama Obat Warung dulu.' });
+      } else {
+        const loss = Math.min(2e6, Math.round(S.dirty * 0.1)); S.dirty -= loss; S.energy = Math.min(S.energy, 10); spend(60); Audio8.sfx.bad();
+        o.onLose && o.onLose();
+        dlg({ name: 'Kamu kalah', text: `Kamu babak belur dan pingsan.${loss ? ' Pas bangun, ' + fmt(loss) + ' uang gelap di kantong udah raib.' : ''}\n\nLatihan dulu sama Pak Bima di warkop biar makin kuat, bawa Obat Warung, terus coba lagi.` });
+      }
+      updateHUD();
+    }, 800);
+  }
+  buttons(); raf = requestAnimationFrame(draw);
+}
+
+// ---------- entitas misi di dunia ----------
+const MOBJ = {};
+function mObj(id, look, xy) { let o = MOBJ[id]; if (!o) o = MOBJ[id] = { id, dir: 'down', anim: 0 }; if (look && !o.spr) o.spr = charSprites(look); o.x = xy[0] * T; o.y = xy[1] * T; return o; }
+function mActive() {
+  if (!S || room) return [];
+  const L = [], W = mWar(), Q = mSq();
+  const add = (id, look, xy, name, talk, col) => L.push({ o: mObj(id, look, xy), name, talk, col: col || '#ff8a5a', look });
+  if (W.st === 2 && nightIn(19, 26)) { add('kroco1', MLOOK.kroco, [33.5, 63.5], 'Anak Kalajengking', krocoTalk); add('kroco2', MLOOK.kroco2, [35.5, 63.5], 'Anak Kalajengking', krocoTalk); }
+  if (W.st === 4 && nightIn(21, 26)) { add('codet', MLOOK.codet, MSPOT.lapangan, 'Bang Codet', codetTalk); add('kg1', MLOOK.kroco, [43.5, 22.2], 'Pengawal Codet', codetTalk); add('kg2', MLOOK.kroco2, [47.5, 22.2], 'Pengawal Codet', codetTalk); }
+  if (W.st === 46 && nightIn(20, 26)) { add('codet', MLOOK.codet, MSPOT.jembatan, 'Bang Codet', codetTalk); add('kg1', MLOOK.kroco, [35.5, 63.5], 'Pengawal Codet', codetTalk); }
+  if (W.st >= 6 && W.st !== 8 && nightIn(22, 26)) add('laras', MLOOK.laras, MSPOT.dermaga, 'Mama Laras', larasTalk, '#ffd34e');
+  if (W.st === 8 && nightIn(20, 26)) { add('macan1', MLOOK.macan, [30.5, 63.5], 'Geng Macan', macanTalk); add('macan2', MLOOK.macan2, [28.5, 63.3], 'Geng Macan', macanTalk); add('tigor', MLOOK.tigor, [31.5, 62.7], 'Bang Tigor', macanTalk); }
+  if (Q.kucing && Q.kucing.st === 1 && nightIn(7, 18)) L.push({ o: mObj('kucing', null, CAT_SPOTS[Q.kucing.spot || 0]), name: 'Si Belang', talk: catTalk, cat: 1, col: '#ffd34e' });
+  if (Q.preman && Q.preman.st === 1 && Q.preman.paid !== S.day && nightIn(8, 17)) add('preman', MLOOK.preman, [39.5, 32.6], 'Preman Pasar', premanTalk);
+  if (Q.jemuran && Q.jemuran.st === 1 && nightIn(20, 24)) add('maling', MLOOK.maling, THIEF[Q.jemuran.hop || 0], 'Maling Jemuran', malingTalk);
+  if (Q.ucok && Q.ucok.st === 1 && nightIn(9, 17)) add('ucok', MLOOK.ucok, [29.5, 33.5], 'Bang Ucok', ucokTalk);
+  if (Q.ronda && Q.ronda.st === 1 && nightIn(22, 26)) add('malingm', MLOOK.maling, [12.5, 44.5], 'Maling Motor', rondaTalk);
+  return L;
+}
+function misiTargets(consider) {
+  for (const a of mActive()) { const d = Math.hypot(a.o.x - player.x, a.o.y - player.y); if (d < 22) consider({ kind: 'misi', label: (a.cat ? 'Tangkap: ' : 'Ngobrol: ') + a.name, fn: () => a.talk(a) }, d - 3); }
+  const W = mWar();
+  if (W.job) { const b = BMAP[W.job.to], x = (b.spot[0] + 0.5) * T, y = (b.spot[1] + 0.5) * T, d = Math.hypot(x - player.x, y - player.y); if (d < 20) consider({ kind: 'misi', label: 'Serahin kiriman Mama Laras', fn: kurirDrop }, d - 6); }
+}
+function drawCat(o, x, y) {
+  const t = performance.now() / 300, bob = Math.round(Math.sin(t) * 0.6);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(x, y + 1, 5, 2, 0, 0, 7); ctx.fill();
+  const P = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a), Math.round(y + b + bob), w, h); };
+  P('#24180f', -6, -7, 11, 6); P('#f2ead8', -5, -6, 9, 4); P('#c8701e', -3, -6, 3, 2); P('#3a2a1a', 1, -5, 2, 2);
+  P('#24180f', 3, -11, 6, 6); P('#f2ead8', 4, -10, 4, 4); P('#24180f', 3, -12, 2, 2); P('#24180f', 7, -12, 2, 2); P('#1a1424', 5, -9, 1, 1); P('#1a1424', 7, -9, 1, 1);
+  P('#24180f', -8, -9 + Math.round(Math.sin(t * 2)), 2, 4); P('#24180f', -5, -2, 2, 2); P('#24180f', 2, -2, 2, 2);
+}
+function misiDraws(draws, inView) {
+  for (const a of mActive()) { const o = a.o; if (!inView(o.x, o.y, 20)) continue; draws.push({ y: o.y, f: () => a.cat ? drawCat(o, o.x, o.y) : drawChar(o.spr, o, o.x, o.y) }); }
+}
+function misiLabels(label) {
+  for (const a of mActive()) { const o = a.o; if (Math.hypot(o.x - player.x, o.y - player.y) < 3.2 * T) label(a.name, o.x, o.y - (a.cat ? 14 : 21), a.col); else label('!', o.x, o.y - (a.cat ? 14 : 21), a.col, true); }
+}
+function misiUpdate(dt) {
+  const W = mWar(); if (!W.job || room) return;
+  if (S.min > W.job.until) { W.job = null; Audio8.sfx.bad(); toast('Telat! Orang Mama Laras udah pergi. Kirimannya batal.', 'bad'); return; }
+  if (!W.job.cek) for (const e of ents) {
+    if (!e.vis || e.n.type !== 'polisi') continue;
+    if (Math.hypot(e.x - player.x, e.y - player.y) < 3 * T) {
+      W.job.cek = 1;
+      if (rnd() < (e.n.id === 'sinta' ? 0.5 : 0.3)) { W.job = null; addCuriga(15, `${e.n.name} ngegeledah koper kamu!`); Audio8.sfx.siren(); dlg({ who: e.n, text: 'Berhenti. Koper apa ini?\n\n(Kopernya disita. Mama Laras nggak bakal seneng.)' }); }
+      else toast(`${e.n.name} ngeliatin kamu... tapi nggak curiga. Aman.`, 'good');
+      break;
+    }
+  }
+}
+function misiTrackTarget() {
+  const W = mWar(), Q = mSq(), id = S.mTrack;
+  const at = (xy, name) => ({ x: xy[0] * T, y: xy[1] * T, name });
+  const npc = nid => { const e = ents.find(e => e.id === nid); if (!e) return null; if (e.vis) return { x: e.x, y: e.y - 6, name: e.n.name, ent: 1 }; const z = e.n.zone; return at([z[0] + 0.5, z[1] + 0.5], e.n.name); };
+  if (W.job) { const b = BMAP[W.job.to]; return at([b.spot[0] + 0.5, b.spot[1] + 0.5], 'Kiriman: ' + (shortName(b) || b.name)); }
+  if (!id) return null;
+  if (id === 'war') return W.st === 2 || W.st === 46 || W.st === 8 ? at(MSPOT.jembatan, 'Jembatan') : W.st === 4 ? at(MSPOT.lapangan, 'Lapangan') : W.st >= 6 ? at(MSPOT.dermaga, 'Dermaga') : null;
+  if (id === 'kucing') return Q.kucing.st === 1 ? at(CAT_SPOTS[Q.kucing.spot || 0], 'Si Belang') : npc('ijah');
+  if (id === 'preman') return Q.preman.st === 1 ? at([39.5, 32.6], 'Preman Pasar') : npc('acong');
+  if (id === 'jemuran') return Q.jemuran.st === 1 ? at(THIEF[Q.jemuran.hop || 0], 'Maling') : npc('sri');
+  if (id === 'ucok') return Q.ucok.st === 1 ? at([29.5, 33.5], 'Bang Ucok') : npc('joko');
+  if (id === 'ronda') return Q.ronda.st === 1 ? at([12.5, 44.5], 'Maling Motor') : npc('slamet');
+  return null;
+}
+function drawMisiArrow(cx, cy) {
+  const tg = misiTrackTarget(); if (!tg) return;
+  if (!mWar().job && Math.hypot(tg.x - player.x, tg.y - player.y) < 2.2 * T) return;
+  drawPointer(tg, cx, cy, '#ff9a3a', 34);
+}
+// NPC warga yang punya misi buat kamu (tanda ?)
+function misiOffer(id) {
+  const W = mWar(), Q = mSq(), st = S.npc[id];
+  if (W.st === 1 && CLUE[id] && !W.clue[id]) return true;
+  if (id === 'ijah' && (!Q.kucing ? st.met : Q.kucing.st === 2)) return true;
+  if (id === 'acong' && (!Q.preman ? S.day >= 3 : Q.preman.st === 2)) return true;
+  if (id === 'sri' && (!Q.jemuran ? S.day >= 2 : Q.jemuran.st === 2)) return true;
+  if (id === 'joko' && (!Q.ucok ? S.day >= 4 : Q.ucok.st === 2)) return true;
+  if (id === 'slamet' && (!Q.ronda ? S.rank >= 1 : Q.ronda.st === 2)) return true;
+  return false;
+}
+
+// ---------- ARC: Perang Wilayah ----------
+const CLUE = {
+  jago: 'Kalajengking? Anak-anak baru dari kampung sebelah. Bosnya Bang Codet, mukanya codetan dari jidat sampe dagu. Anak buahnya nongkrong di bawah jembatan tiap malam.',
+  kancil: 'Gue liat mereka jual barang murah di gang sungai, Bos. Kaosnya item semua, ada gambar kalajengking. Pelanggan kita pada pindah ke mereka.',
+  bima: '(Pak Bima menyeruput kopinya pelan.)\n\nDua orang. Tiap malam di dekat jembatan. Amatir. Tapi bosnya, Codet, pernah nusuk orang di pasar kota. Hati-hati.',
+  gatot: 'Ada laporan keributan di dekat jembatan sungai tiap malam. Kamu jangan ikut-ikutan ya, ' + 'Dik.',
+  yudi: 'Kami lagi nyelidikin geng kaos item yang suka nongkrong di jembatan. Kalau liat, lapor ya.',
+  tata: 'Eh, tau nggak? Katanya ada geng baru, kalajengking-kalajengking gitu. Anak Bu Sri hampir dipalak di jembatan! Ya ampun, serem banget kampung kita sekarang.',
+  joko: 'Semalem gue nganter penumpang lewat jembatan, ada anak-anak kaos item nongkrong di bawahnya. Pas gue lewat mereka siul-siul. Serem, Bang.',
+  rendi: 'Ada yang servis motor kemarin, kaosnya ada gambar kalajengking. Ngomongnya mau "ngambil alih kampung ini". Belagu banget.',
+  slamet: 'Warga pada ngeluh, ada pemuda luar kampung nongkrong di jembatan sampai subuh. Bapak udah tegur, malah diketawain.',
+  acong: 'Ada anak kaos item belanja di sini, bayar pakai duit lecek banyak banget. Katanya bosnya Bang Codet. Saya nggak mau ikut campur, ya.',
+  eko: 'Saya liat mereka bawa-bawa tas ransel ke bawah jembatan tiap jam 7 malam. Pulangnya subuh.',
+  hendra: 'Salah satu penyewa kos saya ternyata anak buah Codet. Udah saya usir. Bayarnya nunggak pula.',
+};
+function warStatus() {
+  const W = mWar();
+  const S2 = {
+    1: `Cari info soal Geng Kalajengking. Tanya warga yang ada tanda "?" (${Object.keys(W.clue).length}/3).\nBang Jago, Si Kancil, Pak Bima, polisi, Bu Tata, Mas Joko, Rendi, Pak RT, Koh Acong, Pak Eko, Om Hendra mungkin tau sesuatu.`,
+    2: 'Usir anak buah Kalajengking di bawah jembatan sungai (selatan kampung), malam jam 19:00 ke atas.',
+    3: 'Kalajengking pasti bales. Tidur dulu, liat apa yang terjadi besok.',
+    4: 'Bang Codet nantang ketemu di lapangan di atas Pasar Sukamaju, malam jam 21:00 ke atas. Bawa anak buah yang setia (kesetiaan 50% ke atas) dan Obat Warung.',
+    45: 'Kamu udah damai sama Bang Codet. Semoga dia nepatin janji...',
+    46: 'Bang Codet ngelapor ke polisi! Dia ngumpet di bawah jembatan, malam jam 20:00 ke atas. Beresin dia.',
+    5: 'Geng Kalajengking bubar. Tidur dulu, besok ada kabar.',
+    6: 'Ada orang besar yang mau ketemu: Mama Laras. Dermaga di seberang jembatan (paling selatan), malam jam 22:00 ke atas.',
+    7: `Kerjaan dari Mama Laras: antar kiriman (sekali semalam, di dermaga jam 22:00 ke atas). Selesai ${W.jobs || 0}/3.`,
+    8: 'Geng Macan Kota nyerang jalur Mama Laras! Hadang mereka di jembatan sungai, malam jam 20:00 ke atas. Dua gelombang, siapin anak buah terbaik.',
+    9: 'Kamu Penguasa Sukamaju. Kerjaan Mama Laras tetap ada tiap malam, bayarannya naik 50%.',
+  };
+  return S2[W.st] || '';
+}
+function misiOptions(n, ch) {
+  const W = mWar(), Q = mSq(), st = S.npc[n.id];
+  if (st.status === 'cepu' || st.status === 'menjauh') return;
+  if (W.st === 1 && CLUE[n.id] && !W.clue[n.id]) ch.push({ t: 'Tanya soal Geng Kalajengking', sub: `Misi: cari info (${Object.keys(W.clue).length}/3)`, cls: 'gold', fn: () => {
+    W.clue[n.id] = 1; const k = Object.keys(W.clue).length;
+    if (k >= 3) { W.st = 2; setTimeout(() => toast('Misi: usir anak Kalajengking di jembatan, malam.', 'good'), 600); }
+    dlg({ who: n, text: CLUE[n.id] + (k >= 3 ? '\n\n(Info udah cukup. Anak buah Kalajengking nongkrong di bawah jembatan sungai tiap malam. Saatnya ngusir mereka.)' : `\n\n(Info ${k}/3.)`) });
+  } });
+  if (n.id === 'ijah') {
+    if (!Q.kucing && st.met) ch.push({ t: 'Nenek kenapa sedih?', sub: 'Misi sampingan', cls: 'gold', fn: () => dlg({ who: n, text: 'Si Belang, kucing nenek... udah dua hari nggak pulang. Belang putih oranye, buntutnya item. Dia suka main jauh-jauh.\n\nNenek udah tua, nggak kuat nyari.', choices: [{ t: 'Aku cariin, Nek', cls: 'gold', fn: () => { Q.kucing = { st: 1, spot: ri(0, CAT_SPOTS.length - 1) }; S.mTrack = 'kucing'; dlg({ who: n, text: 'Ya Allah, makasih, Nak. Biasanya dia keluar siang, jam 7 pagi sampai sore.\n\n(Panah oranye nunjukin arah Si Belang.)' }); } }, { t: 'Maaf, Nek, lagi sibuk' }] }) });
+    if (Q.kucing && Q.kucing.st === 2) ch.push({ t: 'Ini Si Belang, Nek', cls: 'gold', fn: () => { Q.kucing.st = 9; if (S.mTrack === 'kucing') S.mTrack = null; S.clean += 150000; S.items.kue = (S.items.kue || 0) + 1; addHeart('ijah', 2, true); S.namaBaik = clamp(S.namaBaik + 3, 0, 100); reward('Aku mendapatkan uang sebanyak ' + fmt(150000) + ' dan Kue Lapis', moneyIcon()); dlg({ who: n, text: 'Belaaang! Ya Allah, kamu ke mana aja, Nak...\n\n(Nenek Ijah meluk kucingnya lama banget.)\n\nIni, bawa kue lapis bikinan nenek. Kamu anak baik.\n\n(Hati Nenek Ijah +1, nama baik naik.)' }); } });
+  }
+  if (n.id === 'acong') {
+    if (!Q.preman && S.day >= 3) ch.push({ t: 'Toko sepi ya, Koh?', sub: 'Misi sampingan', cls: 'gold', fn: () => dlg({ who: n, text: 'Sepi banget. Ada preman nongkrong di depan pintu pasar, minta setoran ke semua pedagang. Pembeli pada takut lewat.\n\nSaya udah lapor RT, nggak ada yang berani.', choices: [{ t: 'Biar gue yang urus, Koh', cls: 'gold', fn: () => { Q.preman = { st: 1 }; S.mTrack = 'preman'; dlg({ who: n, text: 'Beneran? Dia di depan pintu pasar tiap hari, jam 8 pagi sampai jam 5 sore. Hati-hati, badannya gede.' }); } }, { t: 'Waduh, nggak dulu' }] }) });
+    if (Q.preman && Q.preman.st === 2) ch.push({ t: 'Premannya udah kabur, Koh', cls: 'gold', fn: () => { Q.preman.st = 9; if (S.mTrack === 'preman') S.mTrack = null; addHeart('acong', 2, true); if (S.npc.kancil) addHeart('kancil', 1, true); Audio8.sfx.coin(); dlg({ who: n, text: 'Saya liat sendiri tadi! Dia lari kayak dikejar setan. Hahaha!\n\nMulai sekarang, belanja di toko saya diskon 10% buat kamu. Selamanya.\n\n(Diskon 10% di Toko Koh Acong.)' }); } });
+  }
+  if (n.id === 'sri') {
+    if (!Q.jemuran && S.day >= 2) ch.push({ t: 'Ibu kelihatan kesel', sub: 'Misi sampingan', cls: 'gold', fn: () => dlg({ who: n, text: 'Gimana nggak kesel! Jemuran ibu dicuri tiap malam. Bukan cuma baju ibu, baju pesanan pelanggan juga!\n\nKatanya malingnya keliling rumah-rumah di utara, jam 8 malam ke atas.', choices: [{ t: 'Aku tangkep malingnya, Bu', cls: 'gold', fn: () => { Q.jemuran = { st: 1, hop: 0 }; S.mTrack = 'jemuran'; dlg({ who: n, text: 'Hati-hati ya. Dia larinya kenceng.' }); } }, { t: 'Semoga ketemu ya, Bu' }] }) });
+    if (Q.jemuran && Q.jemuran.st === 2) ch.push({ t: 'Ini jemuran Ibu', cls: 'gold', fn: () => { Q.jemuran.st = 9; if (S.mTrack === 'jemuran') S.mTrack = null; S.clean += 200000; addHeart('sri', 2, true); S.namaBaik = clamp(S.namaBaik + 4, 0, 100); reward('Aku mendapatkan uang sebanyak ' + fmt(200000), moneyIcon()); dlg({ who: n, text: 'Masya Allah, lengkap semua! Baju pesanan Bu RT juga ada!\n\nIni, terima ya. Jangan ditolak.\n\n(Hati Bu Sri +1, nama baik naik.)' }); } });
+  }
+  if (n.id === 'joko') {
+    const lunas = () => { if (!payable(1.5e6)) return toast('Uangnya kurang. Butuh Rp 1,5 jt.', 'bad'); pay(1.5e6); Q.ucok = { st: 9, inform: 1 }; if (S.mTrack === 'ucok') S.mTrack = null; addHeart('joko', 3, true); Audio8.sfx.coin(); dlg({ who: n, text: 'Bang... serius? Gue nggak tau mesti ngomong apa.\n\nGue ojek, Bang, keliling kampung tiap hari. Mulai sekarang kalau gue liat polisi mau patroli ke tempat lu, gue kabarin duluan.\n\n(Mas Joko jadi informan. Kadang dia ngabarin pas polisi lagi ngincer kamu.)' }); };
+    if (!Q.ucok && S.day >= 4) ch.push({ t: 'Kok murung, Jok?', sub: 'Misi sampingan', cls: 'gold', fn: () => dlg({ who: n, text: 'Gue ngutang ke Bang Ucok, rentenir. Pinjem 1 juta, sekarang jadi 1,5 juta. Tiap hari dia nagih ke pangkalan ojek, bentak-bentak gue depan temen-temen.', choices: [{ t: 'Gue lunasin', sub: 'Rp 1,5 jt', cls: 'gold', fn: lunas }, { t: 'Gue datengin Bang Ucok', sub: 'Pangkalan ojek, jam 9 pagi - 5 sore', fn: () => { Q.ucok = { st: 1 }; S.mTrack = 'ucok'; dlg({ who: n, text: 'Lu yakin, Bang? Dia biasanya nongkrong di pangkalan ojek deket Pasar. Jangan sampai lu kenapa-kenapa.' }); } }, { t: 'Sabar ya, Jok' }] }) });
+    if (Q.ucok && Q.ucok.st === 2) ch.push({ t: 'Bang Ucok udah kapok', cls: 'gold', fn: () => { Q.ucok.st = 9; Q.ucok.inform = 1; if (S.mTrack === 'ucok') S.mTrack = null; addHeart('joko', 3, true); dlg({ who: n, text: 'Dia barusan nelpon, katanya utang gue LUNAS. Suaranya gemeteran, Bang! Hahaha!\n\nGue utang budi sama lu. Mulai sekarang kalau gue liat polisi mau patroli ke tempat lu, gue kabarin duluan.\n\n(Mas Joko jadi informan.)' }); } });
+  }
+  if (n.id === 'slamet') {
+    if (!Q.ronda && S.rank >= 1) ch.push({ t: 'Ada masalah kampung, Pak RT?', sub: 'Misi sampingan', cls: 'gold', fn: () => dlg({ who: n, text: 'Maling motor, Dik. Udah tiga motor warga ilang bulan ini. Malingnya lewat jalan besar tengah kampung, jam 10 malam ke atas.\n\nBapak udah tua, ronda juga pada ngantuk.', choices: [{ t: 'Saya bantu jagain, Pak', cls: 'gold', fn: () => { Q.ronda = { st: 1 }; S.mTrack = 'ronda'; dlg({ who: n, text: 'Alhamdulillah. Kalau ketangkep, bapak traktir kopi sebulan!' }); } }, { t: 'Nanti saya kabarin, Pak' }] }) });
+    if (Q.ronda && Q.ronda.st === 2) ch.push({ t: 'Malingnya udah ketangkep, Pak', cls: 'gold', fn: () => { Q.ronda.st = 9; if (S.mTrack === 'ronda') S.mTrack = null; addHeart('slamet', 2, true); S.namaBaik = clamp(S.namaBaik + 5, 0, 100); S.curiga = clamp(S.curiga - 15, 0, 100); Audio8.sfx.coin(); dlg({ who: n, text: 'Masya Allah! Motornya Pak Darto udah balik! Kamu pahlawan kampung, Dik.\n\nKalau ada yang ngomong macem-macem soal kamu, bapak yang belain.\n\n(Hati Pak RT +1, nama baik +5, curiga -15.)' }); } });
+  }
+  if (n.id === 'rendi') ch.push({ t: 'Ikut balap liar', sub: !(S.veh && S.veh.motor) ? 'Butuh motor' : Q.balap === S.day ? 'Udah balapan hari ini' : 'Taruhan Rp 500rb, menang dapet Rp 1 jt', dis: !(S.veh && S.veh.motor) || Q.balap === S.day, why: !(S.veh && S.veh.motor) ? 'Beli motor dulu di Dealer Motor Ngebut' : 'Sekali sehari', fn: () => balapStart(n) });
+  if (n.id === 'bima') {
+    const free = S.crew.bima && S.crew.bima.hired;
+    ch.push({ t: 'Latihan bela diri', sub: Q.latih === S.day ? 'Udah latihan hari ini' : kuat() >= 60 ? 'Kekuatan udah maksimal' : `${free ? 'Gratis (anak buah)' : 'Rp 100rb'} · energi 25 · kekuatan +3 (${kuat()}/60)`, dis: Q.latih === S.day || kuat() >= 60, why: 'Sekali sehari', fn: () => {
+      if (!free && !payable(100000)) return toast('Uangnya kurang', 'bad'); if (!useEnergy(25)) return;
+      if (!free) pay(100000); Q.latih = S.day; S.kuat = Math.min(60, kuat() + 3); spend(60); Audio8.sfx.coin();
+      dlg({ who: n, text: pick(['Kuda-kuda yang bener. Lutut ditekuk. Lagi!', 'Jangan liat tangan lawan, liat bahunya.', 'Pukul dari pinggul, bukan dari lengan. Lagi, seratus kali.', '(Pak Bima ngelempar handuk ke kamu.) Lumayan. Besok lagi.']) + `\n\n(Kekuatan +3, sekarang ${kuat()}.)` });
+    } });
+    ch.push({ t: 'Turnamen panco di warkop', sub: Q.panco === S.day ? 'Udah ikut hari ini' : 'Daftar Rp 50rb, juara dapet Rp 300rb + kekuatan +2', dis: Q.panco === S.day, why: 'Sekali sehari', fn: () => { if (!payable(50000)) return toast('Uangnya kurang', 'bad'); pay(50000); Q.panco = S.day; pancoRun(0); } });
+  }
+  if (n.type === 'calon' && n.id === 'jago' && W.st >= 9) ch.push({ t: 'Cerita soal perang kemarin', fn: () => dlg({ who: n, text: 'Hahaha! Si Tigor nangis minta ampun, Bos! Gue ceritain ke semua orang di pos ronda.\n\nSekarang nggak ada geng yang berani masuk Sukamaju.' }) });
+}
+function krocoTalk() {
+  const W = mWar();
+  dlg({ who: mWho('kroco', 'Anak Kalajengking'), text: 'Ngapain lu ke sini? Ini wilayah Kalajengking sekarang. Pelanggan lu udah jadi pelanggan kita.\n\n(Yang satunya ngeludah ke tanah.)', choices: [
+    { t: 'Usir mereka (tempur)', cls: 'red', fn: () => startFight({ title: 'Usir Kalajengking', intro: 'Dua anak Kalajengking pasang badan.', waves: [[{ name: 'Kalajengking', look: MLOOK.kroco, hp: 40, atk: 6 }, { name: 'Kalajengking', look: MLOOK.kroco2, hp: 40, atk: 6 }]], onWin: () => { W.st = 3; W.menang1 = 1; S.dirty += 500000; reward('Mereka kabur ninggalin tas. Aku mendapatkan ' + fmt(500000) + ' uang gelap', moneyIcon()); dlg({ who: mWho('kroco2', 'Anak Kalajengking'), text: 'Ampun, ampun! Lu tunggu aja, Bang Codet bakal bales!\n\n(Mereka lari terbirit-birit. Tidur dulu, besok liat apa yang terjadi.)' }); } }) },
+    { t: 'Kasih duit biar pergi', sub: 'Rp 2 jt', fn: () => { if (!payable(2e6)) return toast('Uangnya kurang. Butuh Rp 2 jt.', 'bad'); pay(2e6); W.st = 3; dlg({ who: mWho('kroco', 'Anak Kalajengking'), text: 'Hehe, makasih bos. Tapi Bang Codet pasti denger soal ini. Dia nggak suka orang lemah.' }); } },
+    { t: 'Pergi dulu' }] });
+}
+function codetTalk() {
+  const W = mWar(), who = mWho('codet', 'Bang Codet');
+  if (W.st === 46) return dlg({ who, text: 'Hehe, lu nemu gue juga. Iya, gue yang ngelapor ke polisi. Duit damai lu enak, tapi wilayah lu lebih enak.', choices: [{ t: 'Habisin dia (tempur)', cls: 'red', fn: codetFight }, { t: 'Pergi dulu' }] });
+  dlg({ who, text: `Jadi lu yang namanya ${S.name}. Berani juga ngusir anak buah gue.\n\n(Dia nyengir, codetnya ketarik.)\n\nGini aja. Gue tawarin dua pilihan. Bagi wilayah, lu bayar gue 15 juta, kita damai. Atau kita selesain di sini, sekarang.`, choices: [
+    { t: 'Selesain di sini (tempur)', cls: 'red', fn: codetFight },
+    { t: 'Bagi wilayah, damai', sub: 'Rp 15 jt', fn: () => { if (!payable(15e6)) return toast('Uangnya kurang. Butuh Rp 15 jt.', 'bad'); pay(15e6); W.st = 45; W.damai = S.day; dlg({ who, text: 'Pinter. Gue suka orang pinter. Gang sungai buat lu, kampung sebelah buat gue.\n\n(Dia salaman sambil senyum. Senyumnya nggak enak.)' }); } },
+    { t: 'Pergi dulu' }] });
+}
+function codetFight() {
+  const W = mWar();
+  startFight({ title: 'Lawan Bang Codet', intro: 'Bang Codet ngeluarin rantai. Dua pengawalnya maju.', waves: [[{ name: 'Pengawal', look: MLOOK.kroco, hp: 45, atk: 8 }, { name: 'Bang Codet', look: MLOOK.codet, hp: 120, atk: 12 }, { name: 'Pengawal', look: MLOOK.kroco2, hp: 45, atk: 8 }]], onWin: () => {
+    W.st = 5; W.wilayah = 1; S.dirty += 10e6; reward('Kas Geng Kalajengking jatuh ke tangan kamu: ' + fmt(10e6) + ' uang gelap', moneyIcon());
+    dlg({ who: mWho('codet', 'Bang Codet'), text: 'Uhuk... oke, oke! Gue cabut dari Sukamaju. Kalajengking bubar!\n\n(Dia kabur pincang-pincang.)\n\nGang sungai sekarang wilayah kamu sepenuhnya. Pelanggan malam nambah 1 orang.' });
+  } });
+}
+function larasTalk() {
+  const W = mWar(), who = mWho('laras', 'Mama Laras');
+  if (W.st === 6) { W.st = 7; Audio8.sfx.coin(); return dlg({ who, text: `Jadi ini anak muda yang ngebubarin Kalajengking. ${S.name}, kan?\n\n(Wanita berkebaya merah marun itu ngipas-ngipas pelan. Dua bodyguard berdiri di belakangnya.)\n\nPanggil saya Mama Laras. Semua kapal yang lewat sungai ini, saya yang atur. Gus Kering? Dia beli dari saya.\n\nSaya butuh orang yang bisa dipercaya buat antar kiriman. Bayarannya besar. Jangan sampai ketemu polisi.`, choices: [{ t: 'Siap, Mama', cls: 'gold', fn: () => larasTalk() }] }); }
+  const ch = [];
+  const mul = W.st >= 9 ? 1.5 : 1;
+  if (W.job) ch.push({ t: 'Kirimannya lagi saya antar', sub: 'Ke ' + (BMAP[W.job.to].name), fn: () => dlg({ who, text: `Antar ke ${BMAP[W.job.to].name} sebelum jam ${hhmm(W.job.until)}. Orang saya nunggu di depannya.` }) });
+  else ch.push({ t: 'Ambil kiriman', sub: W.jobDay === S.day ? 'Udah ambil malam ini' : 'Antar koper tepat waktu, hindari polisi', cls: 'gold', dis: W.jobDay === S.day, why: 'Sekali semalam', fn: () => {
+    const to = pick(KURIR_TO), b = BMAP[to], d = Math.hypot(b.spot[0] - player.x / T, b.spot[1] - player.y / T);
+    const lim = Math.round(d / 3.4 * 5 * 1.8 / 10) * 10 + 40, pay2 = Math.round((2e6 + d * 70000) * mul / 1e5) * 1e5;
+    W.job = { to, until: S.min + lim, pay: pay2 }; W.jobDay = S.day; Audio8.sfx.coin();
+    dlg({ who, text: `Bawa koper ini ke ${b.name}. Orang saya nunggu di depannya. Kamu punya waktu sampai jam ${hhmm(W.job.until)}.\n\nJangan dibuka. Jangan deket-deket polisi, mereka bisa ngegeledah.\n\nBayaran: ${fmt(pay2)} uang gelap.\n\n(Ikutin panah oranye.)` });
+  } });
+  if (W.st === 7) ch.push({ t: 'Gimana kabar bisnis, Mama?', fn: () => dlg({ who, text: W.jobs >= 3 ? 'Ada kabar nggak enak. Geng Macan dari kota lagi ngincer jalur sungai saya. Siap-siap.' : 'Kerja yang rapi dulu. Kalau kamu udah antar tiga kiriman, kita ngomongin hal yang lebih besar.' }) });
+  ch.push({ t: 'Pamit, Mama' });
+  dlg({ who, text: pick(['Malam yang bagus buat bisnis.', 'Jangan banyak tanya, banyakin kerja.', 'Kapal dari hulu dateng jam tiga. Kamu nggak perlu tau isinya.']), choices: ch });
+}
+function kurirDrop() {
+  const W = mWar(), j = W.job; if (!j) return;
+  W.job = null; W.jobs = (W.jobs || 0) + 1; S.dirty += j.pay; addCuriga(3);
+  reward('Kiriman Mama Laras sampai. Aku mendapatkan ' + fmt(j.pay) + ' uang gelap', moneyIcon());
+  dlg({ name: 'Orang suruhan Mama Laras', text: pick(['(Orang berjaket kulit ngambil koper, ngasih amplop tebel, terus pergi tanpa ngomong.)', '(Dia ngecek segel koper.) Utuh. Mama pasti seneng. Ini bagian lu.', '(Motor tanpa plat berhenti, kopernya diambil, amplopnya dilempar ke kamu.)']) + (W.st === 7 && W.jobs >= 3 ? '\n\n(Mama Laras kayaknya bakal ngasih kabar besar. Tidur dulu.)' : '') });
+}
+function macanTalk() {
+  const W = mWar();
+  dlg({ who: mWho('tigor', 'Bang Tigor'), text: `Lu ${S.name}? Bocah yang jadi anjing penjaganya Laras?\n\nSungai ini punya Geng Macan mulai malam ini. Minggir, atau gue lempar lu ke sungai.`, choices: [
+    { t: 'Hadang Geng Macan (tempur)', cls: 'red', fn: () => startFight({ title: 'Perang di Jembatan', intro: 'Geng Macan Kota dateng rame-rame. Ini pertarungan terbesar kamu.', waveMsg: [null, 'Bang Tigor turun tangan!'], waves: [
+      [{ name: 'Anak Macan', look: MLOOK.macan, hp: 50, atk: 8 }, { name: 'Anak Macan', look: MLOOK.macan2, hp: 50, atk: 8 }, { name: 'Anak Macan', look: MLOOK.macan, hp: 50, atk: 8 }],
+      [{ name: 'Pengawal', look: MLOOK.macan2, hp: 50, atk: 9 }, { name: 'Bang Tigor', look: MLOOK.tigor, hp: 170, atk: 14 }, { name: 'Pengawal', look: MLOOK.macan, hp: 50, atk: 9 }]],
+      onWin: () => {
+        W.st = 9; S.dirty += 50e6; S.title = 'Penguasa Sukamaju'; reward('Mama Laras ngasih hadiah ' + fmt(50e6) + ' uang gelap', moneyIcon());
+        dlg({ who: mWho('laras', 'Mama Laras'), text: `(Mama Laras turun dari mobilnya, ngeliat Bang Tigor yang ketiduran di aspal.)\n\nLuar biasa. Geng Macan nggak bakal berani balik.\n\nMulai malam ini, semua orang di sungai ini tau namamu, ${S.name}. Penguasa Sukamaju.\n\nKerjaan saya tetap ada tiap malam. Bayarannya saya naikin 50%.\n\n(Gelar baru: Penguasa Sukamaju.)` });
+      } }) },
+    { t: 'Mundur dulu' }] });
+}
+// ---------- side quest: dunia ----------
+function catTalk() {
+  const Q = mSq(); Q.kucing.st = 2; Audio8.sfx.heart();
+  dlg({ name: 'Si Belang', text: 'Meooong~\n\n(Kucing belang putih oranye, buntutnya item. Dia nempel-nempel ke kaki kamu, terus mau digendong.)\n\nBawa pulang ke Nenek Ijah.' });
+}
+function premanTalk() {
+  const Q = mSq(), who = mWho('preman', 'Preman Pasar');
+  dlg({ who, text: 'Mau lewat? Setoran dulu, bos. Tiga ratus ribu. Ini pasar gue.', choices: [
+    { t: 'Hajar dia (tempur sendirian)', cls: 'red', fn: () => startFight({ title: 'Preman Pasar', solo: 1, intro: 'Preman pasar nyingsingin lengan bajunya.', waves: [[{ name: 'Preman Pasar', look: MLOOK.preman, hp: 60, atk: 8 }]], onWin: () => { Q.preman.st = 2; dlg({ who, text: 'Ampun, bos! Gue nggak bakal balik lagi ke pasar ini!\n\n(Kabarin Koh Acong.)' }); } }) },
+    { t: 'Bayar setoran', sub: 'Rp 300rb, besok dia balik lagi', fn: () => { if (!payable(300000)) return toast('Uangnya kurang', 'bad'); pay(300000); Q.preman.paid = S.day; dlg({ who, text: 'Nah gitu dong. Besok setor lagi ya.' }); } },
+    { t: 'Pergi' }] });
+}
+function malingTalk() {
+  const Q = mSq(), J = Q.jemuran;
+  if ((J.hop || 0) < 2) { J.hop = (J.hop || 0) + 1; Audio8.sfx.bad(); return dlg({ name: 'Maling Jemuran', who: mWho('maling', 'Maling Jemuran'), text: 'Waduh!\n\n(Dia ngelempar sarung ke muka kamu, terus kabur ke arah timur sambil bawa karung jemuran.)\n\nKejar dia! (Ikutin panah oranye.)' }); }
+  startFight({ title: 'Maling Jemuran', solo: 1, intro: 'Malingnya kepojok. Dia nekat ngelawan.', waves: [[{ name: 'Maling', look: MLOOK.maling, hp: 40, atk: 6 }]], onWin: () => { J.st = 2; dlg({ name: 'Maling Jemuran', who: mWho('maling', 'Maling'), text: 'Ampun, Bang! Ini karungnya, ambil semua!\n\n(Karung berisi jemuran Bu Sri. Balikin besok.)' }); } });
+}
+function ucokTalk() {
+  const Q = mSq(), who = mWho('ucok', 'Bang Ucok');
+  dlg({ who, text: 'Lu siapa? Temennya si Joko? Bagus, bayarin utangnya. Satu setengah juta. Kurang sepeser, motornya gue sita.', choices: [
+    { t: 'Gertak dia (tempur sendirian)', cls: 'red', fn: () => startFight({ title: 'Bang Ucok', solo: 1, intro: 'Bang Ucok manggil, tapi nggak ada yang dateng. Dia terpaksa maju sendiri.', waves: [[{ name: 'Bang Ucok', look: MLOOK.ucok, hp: 70, atk: 9 }]], onWin: () => { Q.ucok.st = 2; dlg({ who, text: 'Oke, oke! Utang si Joko lunas! Gue nggak bakal nagih lagi! Sumpah!\n\n(Kabarin Mas Joko.)' }); } }) },
+    { t: 'Bayarin utang Joko', sub: 'Rp 1,5 jt', fn: () => { if (!payable(1.5e6)) return toast('Uangnya kurang. Butuh Rp 1,5 jt.', 'bad'); pay(1.5e6); Q.ucok.st = 2; dlg({ who, text: 'Nah, gitu dong. Lunas. Bilangin si Joko jangan ngutang lagi.' }); } },
+    { t: 'Pergi' }] });
+}
+function rondaTalk() {
+  const Q = mSq();
+  startFight({ title: 'Maling Motor', solo: 1, intro: 'Ada orang lagi ngutak-atik kunci motor warga. Dia ngeluarin obeng.', waves: [[{ name: 'Maling Motor', look: MLOOK.maling, hp: 55, atk: 8 }]], onWin: () => { Q.ronda.st = 2; dlg({ name: 'Maling Motor', who: mWho('maling', 'Maling Motor'), text: 'Ampun! Motornya udah gue sembunyiin di semak deket pos, ambil aja!\n\n(Motor curian ketemu. Kabarin Pak RT.)' }); } });
+}
+// ---------- minigame: balap liar ----------
+function balapStart(n) {
+  const Q = mSq();
+  if (!payable(500000)) return toast('Uangnya kurang. Taruhan Rp 500rb.', 'bad');
+  pay(500000); Q.balap = S.day;
+  const mg = $('minigame'); mg.classList.remove('hide');
+  mg.innerHTML = `<div class="dbox" style="max-width:420px;text-align:center"><div class="dname">Balap Liar</div><div class="dsub" id="blMsg">Gas 1/3: tekan pas penunjuk di zona emas</div><canvas id="blC" width="300" height="200" style="width:100%;max-width:300px;image-rendering:pixelated;margin:8px auto;display:block"></canvas></div>`;
+  const c = $('blC'), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  let pos = 0, dir = 1, zc = 0.5, sc = [], last = performance.now(), raf = 0, race = null;
+  const opp = 1.1 + rnd() * 1.3;
+  const mot = (x, y, col) => { g.save(); g.translate(x, y); g.scale(1.6, 1.6); g.translate(-x, -y); g.fillStyle = '#1a1a1a'; g.fillRect(x, y + 8, 6, 6); g.fillRect(x + 16, y + 8, 6, 6); g.fillStyle = col; g.fillRect(x + 3, y + 4, 16, 6); g.fillStyle = '#2a2a2a'; g.fillRect(x + 8, y - 4, 7, 8); g.fillStyle = '#e0ac7e'; g.fillRect(x + 9, y - 8, 5, 4); g.restore(); };
+  function draw() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    g.fillStyle = '#1a1830'; g.fillRect(0, 0, 300, 200); g.fillStyle = '#3a3a44'; g.fillRect(0, 50, 300, 90);
+    g.fillStyle = '#f2f2f2'; for (let i = 0; i < 12; i++) g.fillRect(((i * 30 - (race ? race.t * 200 : 0)) % 330 + 330) % 330 - 15, 94, 14, 3);
+    g.fillStyle = '#fff'; g.fillRect(270, 50, 4, 90);
+    const px = race ? 10 + race.p * 250 : 10, ox = race ? 10 + race.o * 250 : 10;
+    mot(px, 62, '#d9433a'); mot(ox, 104, '#3a7ad9'); g.fillStyle = '#fff'; g.font = '700 9px Silk, monospace'; g.fillText('KAMU', px + 4, 48); g.fillText('LAWAN', ox + 2, 152);
+    if (!race) {
+      pos += dir * dt * 1.3; if (pos > 1) { pos = 1; dir = -1; } if (pos < 0) { pos = 0; dir = 1; }
+      g.fillStyle = '#120e17'; g.fillRect(20, 160, 260, 20); g.fillStyle = '#c8952e'; g.fillRect(20 + (zc - 0.1) * 260, 160, 52, 20); g.fillStyle = '#f2c14e'; g.fillRect(20 + (zc - 0.033) * 260, 160, 17, 20); g.fillStyle = '#fff'; g.fillRect(18 + pos * 260, 154, 4, 32);
+    } else {
+      race.t += dt; const k = Math.min(1, race.t / 3.2);
+      race.p = Math.min(1, k * race.ps); race.o = Math.min(1, k * race.os);
+      if (race.t > 3.6 && !race.done) { race.done = 1; setTimeout(finish, 500); }
+    }
+    raf = requestAnimationFrame(draw);
+  }
+  function finish() {
+    cancelAnimationFrame(raf); mg.classList.add('hide'); mg.innerHTML = '';
+    const win = race.win;
+    if (win) { S.dirty += 1e6; if (!Q.balapMenang) addHeart('rendi', 1, true); Q.balapMenang = (Q.balapMenang || 0) + 1; reward('Menang balap! Aku mendapatkan ' + fmt(1e6), moneyIcon()); dlg({ who: n, text: 'Gila, lu yang pertama nyentuh garis! Motor lu emang mantap, apalagi kalau servis di bengkel gue. Hahaha!' }); }
+    else { Audio8.sfx.bad(); dlg({ who: n, text: 'Yah, kalah tipis! Duit taruhan lu melayang. Besok coba lagi, gas-nya yang pas.' }); }
+  }
+  const tap = e => {
+    e.preventDefault(); if (race) return; Audio8.sfx.blip();
+    const d = Math.abs(pos - zc); sc.push(d < 0.033 ? 1 : d < 0.1 ? 0.7 : d < 0.2 ? 0.3 : 0); zc = 0.2 + rnd() * 0.6;
+    if (sc.length < 3) { $('blMsg').textContent = `Gas ${sc.length + 1}/3`; return; }
+    mg.removeEventListener('pointerdown', tap);
+    const me = sc.reduce((a, b) => a + b, 0) + (S.veh && S.veh.mobil ? 0.1 : 0), win = me > opp;
+    const lead = 1 + Math.min(0.35, Math.abs(me - opp) / 4);
+    race = { t: 0, p: 0, o: 0, ps: win ? 1 : 1 / lead, os: win ? 1 / lead : 1, win };
+    $('blMsg').textContent = 'GASPOL!';
+  };
+  setTimeout(() => mg.addEventListener('pointerdown', tap), 250);
+  raf = requestAnimationFrame(draw);
+}
+// ---------- minigame: panco ----------
+const PANCO = [['Bang Ojak (kuli pasar)', 0.16], ['Mas Tarno (tukang las)', 0.24], ['Juara bertahan: Om Bewok', 0.32]];
+function pancoRun(r) {
+  const bima = NMAP.bima, [nm, pull] = PANCO[r];
+  const mg = $('minigame'); mg.classList.remove('hide');
+  mg.innerHTML = `<div class="dbox" style="max-width:420px;text-align:center"><div class="dname">Panco ronde ${r + 1}/3: ${nm}</div><div class="dsub">Tap layar secepat-cepatnya! Dorong sampai ujung kanan.</div><canvas id="pcC" width="300" height="160" style="width:100%;max-width:300px;image-rendering:pixelated;margin:8px auto;display:block"></canvas></div>`;
+  const c = $('pcC'), g = c.getContext('2d');
+  let v = 0.5, t = 0, last = performance.now(), raf = 0, done = false;
+  const push = 0.042 + kuat() * 0.0007;
+  function draw() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!done) { t += dt; v -= pull * dt * (1 + t / 12); if (v <= 0 || v >= 1 || t > 10) { done = true; setTimeout(() => end(v >= 0.5 && v > 0), 400); } }
+    g.fillStyle = '#2a1e16'; g.fillRect(0, 0, 300, 160); g.fillStyle = '#6a4a2a'; g.fillRect(40, 90, 220, 40);
+    const a = (v - 0.5) * 1.6; g.save(); g.translate(150, 90); g.rotate(a); g.fillStyle = '#e0ac7e'; g.fillRect(-6, -50, 12, 50); g.fillStyle = '#c8905e'; g.fillRect(-9, -58, 18, 14); g.restore();
+    g.fillStyle = '#120e17'; g.fillRect(20, 140, 260, 12); g.fillStyle = v > 0.5 ? '#5bc66a' : '#e5533d'; g.fillRect(20, 140, 260 * clamp(v, 0, 1), 12); g.fillStyle = '#fff'; g.fillRect(149, 136, 2, 20);
+    g.fillStyle = '#fff'; g.font = '700 10px Silk, monospace'; g.textAlign = 'center'; g.fillText(Math.max(0, 10 - t).toFixed(1) + ' dtk', 150, 20);
+    raf = requestAnimationFrame(draw);
+  }
+  const tap = e => { e.preventDefault(); if (!done) { v += push; Audio8.sfx.step(); } };
+  function end(win) {
+    cancelAnimationFrame(raf); mg.removeEventListener('pointerdown', tap); mg.classList.add('hide'); mg.innerHTML = '';
+    if (!win) { Audio8.sfx.bad(); return dlg({ who: bima, text: `${nm} menang. (Pak Bima geleng-geleng.)\n\nKurang latihan. Besok dateng lagi.` }); }
+    if (r < 2) return dlg({ who: bima, text: `Menang lawan ${nm}! Lanjut ronde ${r + 2}: ${PANCO[r + 1][0]}.`, choices: [{ t: 'Lanjut!', cls: 'gold', fn: () => pancoRun(r + 1) }] });
+    S.clean += 300000; S.kuat = Math.min(60, kuat() + 2); reward('Juara panco! Aku mendapatkan uang sebanyak ' + fmt(300000), moneyIcon());
+    dlg({ who: bima, text: `Om Bewok tumbang. Kamu juara panco warkop hari ini.\n\n(Pak Bima senyum tipis, jarang banget.)\n\n(Kekuatan +2, sekarang ${kuat()}.)` });
+  }
+  setTimeout(() => mg.addEventListener('pointerdown', tap), 250);
+  raf = requestAnimationFrame(draw);
+}
+// ---------- tiap malam ----------
+function misiNight(rep) {
+  const W = mWar(), Q = mSq();
+  W.job = null;
+  if (W.st === 0 && S.gudang.owned && S.rank >= 2) { W.st = 1; rep.push('Pelanggan pada ngomongin geng baru, Geng Kalajengking, jualan murah di gang sungai. Misi baru di HP > Misi: cari info soal mereka.'); }
+  else if (W.st === 3) {
+    const own = S.warung.lele.owned ? 'lele' : S.warung.ayam.owned ? 'ayam' : null, rugi = 500000;
+    S.clean = Math.max(0, S.clean - rugi); W.st = 4;
+    rep.push(own ? `Kaca ${wName(own)} dipecahin orang tengah malam! Ada gambar kalajengking dicoret di tembok. Benerin: -${fmt(rugi)}.` : `Gudang Tua dilempar batu tengah malam, ada gambar kalajengking dicoret di pintunya. Benerin: -${fmt(rugi)}.`);
+    rep.push('SMS dari nomor nggak dikenal: "Lu berani juga. Gue tunggu di lapangan atas pasar, malam jam 9. Bang Codet." (HP > Misi)');
+  } else if (W.st === 45 && S.day >= (W.damai || 0) + 3) { W.st = 46; S.curiga = clamp(S.curiga + 20, 0, 100); rep.push('Bang Codet ngelanggar janji! Dia ngelapor ke polisi soal bisnis kamu (curiga +20). Katanya dia ngumpet di bawah jembatan tiap malam.'); }
+  else if (W.st === 5) { W.st = 6; rep.push((S.boss && S.boss.q >= 5 ? 'Gus Kering' : 'Om Bram') + ' nelpon: "Berita lu ngebubarin Kalajengking udah nyampe ke orang paling atas. Mama Laras mau ketemu. Dermaga seberang jembatan, malam jam 10. Jangan telat."'); }
+  else if (W.st === 7 && (W.jobs || 0) >= 3) { W.st = 8; rep.push('Mama Laras nelpon: "Geng Macan dari kota mau ngerebut jalur sungai saya. Malam ini mereka nongkrong di jembatan. Bereskan."'); }
+  if (Q.ucok && Q.ucok.inform && S.curiga >= 50 && rnd() < 0.4) { S.curiga = clamp(S.curiga - 8, 0, 100); rep.push('Mas Joko SMS: "Bang, polisi lagi ngomongin lu di pangkalan. Hati-hati." Kamu sempet beresin jejak (curiga -8).'); }
+  if (Q.preman && Q.preman.st === 1 && Q.preman.paid !== S.day && rnd() < 0.3) rep.push('Koh Acong ngeluh lagi: preman pasar makin galak.');
+}
+function misiHTML(add) {
+  const W = mWar(), Q = mSq();
+  const tb = id => `<button class="btn${S.mTrack === id ? ' gold' : ''}" data-a="track" data-v="${id}" style="margin-top:6px">${S.mTrack === id ? 'Stop tunjuk jalan' : 'Tunjukin jalan'}</button>`;
+  const WN = { 1: 1, 2: 2, 3: 3, 4: 4, 45: 4, 46: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9 };
+  if (W.job) add('Kiriman Mama Laras', `Antar koper ke ${BMAP[W.job.to].name} sebelum jam ${hhmm(W.job.until)}. Jangan deket-deket polisi. Bayaran ${fmt(W.job.pay)}.`);
+  if (W.st >= 1 && W.st !== 9) add(`Perang Wilayah · ${WN[W.st]}/9`, warStatus() + ([2, 4, 46, 6, 7, 8].includes(W.st) ? '\n' + tb('war') : ''));
+  if (W.st === 9) add('Penguasa Sukamaju', warStatus());
+  const SQ = [
+    ['kucing', 'Kucing Nenek Ijah', ['', 'Cari Si Belang (belang putih oranye), jam 7 pagi - 6 sore.', 'Bawa Si Belang ke Nenek Ijah.']],
+    ['preman', 'Preman Pasar', ['', 'Usir preman di depan pintu Pasar Sukamaju, jam 8 pagi - 5 sore.', 'Kabarin Koh Acong premannya udah kabur.']],
+    ['jemuran', 'Maling Jemuran Bu Sri', ['', 'Tangkep maling jemuran di rumah-rumah utara, jam 8 - 12 malam. Larinya kenceng, kejar terus.', 'Balikin jemuran ke Bu Sri.']],
+    ['ucok', 'Utang Mas Joko', ['', 'Temui Bang Ucok si rentenir di pangkalan ojek dekat pasar, jam 9 pagi - 5 sore.', 'Kabarin Mas Joko utangnya lunas.']],
+    ['ronda', 'Maling Motor', ['', 'Hadang maling motor di jalan besar tengah kampung, jam 10 malam ke atas.', 'Kabarin Pak RT Slamet malingnya ketangkep.']],
+  ];
+  for (const [id, t, h] of SQ) { const q = Q[id]; if (q && q.st >= 1 && q.st < 9) add(t, h[q.st] + '\n' + tb(id)); }
+  const offer = [];
+  if (!Q.kucing && S.npc.ijah.met) offer.push('Nenek Ijah');
+  if (!Q.preman && S.day >= 3) offer.push('Koh Acong');
+  if (!Q.jemuran && S.day >= 2) offer.push('Bu Sri');
+  if (!Q.ucok && S.day >= 4) offer.push('Mas Joko');
+  if (!Q.ronda && S.rank >= 1) offer.push('Pak RT Slamet');
+  if (offer.length) add('Warga butuh bantuan', offer.join(', ') + ' kayaknya punya masalah. Cari tanda "?" di atas kepala mereka.');
+  add('Kerjaan harian', `Latihan bela diri & turnamen panco: Pak Bima di warkop (kekuatan ${kuat()}/60).\nBalap liar: Rendi di bengkel (butuh motor).${W.st >= 7 ? '\nKiriman Mama Laras: dermaga, malam jam 22:00 ke atas.' : ''}`);
 }
 
 // ===== SD NEGERI SUKAMAJU: lorong, 6 kelas, ruang kepala sekolah =====
@@ -3675,7 +4217,7 @@ function initEnts() {
 let buyers = [];
 function spawnBuyers() {
   buyers = [];
-  const cnt = 2 + Math.min(4, S.rank);
+  const cnt = 2 + Math.min(4, S.rank) + (S.war && S.war.wilayah ? 1 : 0);
   const looks = [
     { skin: SKIN[1], hair: 'short', hairColor: '#1a1a1a', shirt: '#3a3a44', pants: '#2a2a2a' },
     { skin: SKIN[3], hair: 'spiky', hairColor: '#5a3a1a', shirt: '#5a2a2a', pants: '#2a3a4a' },
@@ -3899,6 +4441,7 @@ function findTarget() {
   for (const b of BUILDINGS) { const sx = (b.spot[0] + 0.5) * T, sy = (b.spot[1] + 0.3) * T; const d = Math.hypot(sx - player.x, sy - player.y); if (d < 16) consider({ kind: 'bld', b, label: 'Masuk: ' + b.name }, d + 4); }
   if (S.boss && S.boss.q === 1 && isNight()) { const d = Math.hypot(30 * T - player.x, 64.5 * T - player.y); if (d < 26) consider({ kind: 'paket', label: 'Ambil paket titipan' }, d - 4); }
   { const d = Math.hypot((30) * T - player.x, 68 * T - player.y); if (d < 24) consider({ kind: 'bandara', label: 'Bandara (segera)' }, d); }
+  misiTargets(consider);
   return best;
 }
 function doAction() {
@@ -3907,7 +4450,7 @@ function doAction() {
   if (t.kind === 'npc') talkTo(t.e);
   else if (t.kind === 'buyer') talkBuyer(t.e);
   else if (t.kind === 'bld') { Audio8.sfx.door(); enterBuilding(t.b); }
-  else if (t.kind === 'room') t.fn();
+  else if (t.kind === 'room' || t.kind === 'misi') t.fn();
   else if (t.kind === 'paket') { S.boss.q = 2; Audio8.sfx.coin(); dlg({ name: 'Paket titipan', text: 'Di bawah jembatan ada kardus dibungkus lakban hitam, ada tulisan "AYAM". Berat.\n\nBawa ke Om Bram. Jangan dibuka.' }); }
   else if (t.kind === 'bandara') dlg({ name: 'Bandara Sukamaju', text: S.rank >= 5 ? 'Penerbangan ke Surabaya, Medan, dan Pontianak lagi disiapin. Rute baru dibuka di update berikutnya.' : 'Papan: "Bandara Sukamaju. Penerbangan ke Surabaya, Medan, Pontianak."\n\nJadi Bos Besar dulu baru kepikiran ekspansi ke kota lain.' });
 }
@@ -3992,7 +4535,7 @@ function talkTo(e) {
   if (n.type === 'pengacara') siulOptions(n, ch);
   if (n.type === 'pengacara') ch.push({ t: S.lawyer ? 'Berhenti pakai jasa' : 'Sewa pengacara', sub: S.lawyer ? 'Kontrak diputus' : 'Rp 1,5 jt per minggu', fn: () => lawyerToggle(n) });
   if (n.type === 'jodoh' || n.nikah) jodohOptions(n, ch);
-  familyOptions(n, ch); wifeOptions(n, ch);
+  familyOptions(n, ch); wifeOptions(n, ch); misiOptions(n, ch);
   if (n.id === 'ratna') ch.push({ t: 'Kerja sampingan di sekolah', sub: 'Guru honorer atau satpam sekolah', fn: () => dlg({ who: n, text: 'Sekolah ini kekurangan tenaga. Mau bantu? Bayarannya nggak gede, tapi berkah.', choices: [jobChoice('guru'), jobChoice('satpamsd'), { t: 'Nanti dulu' }] }) });
   if (n.id === 'ratna') ch.push({ t: 'Investasi ke sekolah', sub: 'Nama baik + perlindungan', fn: () => schoolMenu() });
   if (st.status !== 'cepu' && st.status !== 'menjauh' && st.status !== 'dingin' && !e.inRoom) {
@@ -4370,7 +4913,7 @@ function jobMenu() {
 }
 function shopMenu() {
   const items = SHOP_ITEMS;
-  const html = `<div class="note">Uang bersih: <b style="color:var(--gold)">${fmt(S.clean)}</b>. Koh Acong nggak terima uang aneh-aneh, cuma uang bersih.</div>` + items.map(it => `<div class="row"><div class="info"><div class="nm">${it.name}</div><div class="ds">${fmt(Math.round(it.price * shopMul()))}${shopMul() < 1 ? ' (diskon dari Mira)' : ''} · punya ${S.items[it.id] || 0}</div></div><button class="btn" data-a="buy" data-v="${it.id}">Beli</button></div>`).join('');
+  const html = `<div class="note">Uang bersih: <b style="color:var(--gold)">${fmt(S.clean)}</b>. Koh Acong nggak terima uang aneh-aneh, cuma uang bersih.</div>` + items.map(it => `<div class="row"><div class="info"><div class="nm">${it.name}</div><div class="ds">${fmt(Math.round(it.price * shopMul()))}${shopMul() < 1 ? ' (diskon)' : ''} · punya ${S.items[it.id] || 0}</div></div><button class="btn" data-a="buy" data-v="${it.id}">Beli</button></div>`).join('');
   panel('Toko Koh Acong', html);
   bindBtns({ buy: id => { const it = IMAP[id]; const pr = Math.round(it.price * shopMul()); if (S.clean < pr) return toast('Uang bersih kurang', 'bad'); S.clean -= pr; S.items[id] = (S.items[id] || 0) + 1; reward('Aku mendapatkan ' + it.name, itemIcon(id)); if (S.quest && S.quest.item === id) toast('Barang titipan udah dibeli. Kasih ke ' + NMAP[S.quest.npc].name); shopMenu(); } });
 }
@@ -4697,6 +5240,7 @@ function sleep(passOut) {
     S.quest = null;
     if (rnd() < 0.5) { const n = pick(NPCS.filter(n => n.type === 'tetangga' && S.npc[n.id].status !== 'cepu' && S.npc[n.id].status !== 'menjauh')); const item = pick(['gas', 'beras', 'obat', 'kopi', 'kue']); S.quest = { npc: n.id, item, until: S.day + 3, reward: Math.round(IMAP[item].price * 1.5 / 1000) * 1000 }; ev.push(`${n.name} minta tolong dibeliin ${IMAP[item].name}.`); }
   }
+  misiNight(ev);
   // hari baru
   S.day++; S.min = passOut ? 8 * 60 : 6 * 60;
   if (S.bank > 0 && S.day % 7 === 0) { const bunga = Math.round(S.bank * (S.spouse === 'lina' ? (S.family && S.family.work === false ? 0.02 : 0.03) : 0.01)); S.bank += bunga; rep.push(`Bunga tabungan bank: +${fmt(bunga)}.`); }
@@ -4782,8 +5326,9 @@ function openMenu(tab) {
     const warga = NPCS.filter(n => (n.type === 'tetangga' || n.type === 'jodoh') && S.npc[n.id].status === 'normal');
     const cw = warga.length ? Math.round(warga.reduce((t, n) => t + S.npc[n.id].tahu, 0) / warga.length) : 0;
     const bar = (lbl, v, max, col, tip, txt) => `<div class="sbar"><div class="sbt"><b>${lbl}</b><span>${txt || Math.round(v) + ' / ' + max}</span></div><div class="mini" style="height:12px"><i style="width:${clamp(v / max * 100, 0, 100)}%;background:${col}"></i></div><div class="ds">${tip}</div></div>`;
-    html += `<div class="row" style="align-items:center"><canvas data-me="1" width="80" height="80" style="width:40px;height:40px"></canvas><div class="info"><div class="nm">${S.name}</div><div class="ds">Pangkat: <b style="color:#b9540e">${RANKS[S.rank].name}</b> · Hari ke-${S.day}</div></div></div>` +
+    html += `<div class="row" style="align-items:center"><canvas data-me="1" width="80" height="80" style="width:40px;height:40px"></canvas><div class="info"><div class="nm">${S.name}</div><div class="ds">Pangkat: <b style="color:#b9540e">${RANKS[S.rank].name}</b>${S.title ? ' · <b style="color:#b9540e">' + S.title + '</b>' : ''} · Hari ke-${S.day}</div></div></div>` +
       bar('Kepintaran', S.pintar, 100, '#3a8ad9', 'Naikin: baca buku di Perpustakaan (+3, sekali sehari). Bikin racik lebih gampang, bohong pas ketahuan lebih berhasil, buka kerja bengkel (butuh 15).') +
+      bar('Kekuatan', S.kuat || 0, 60, '#c8502a', 'Naikin: latihan bela diri sama Pak Bima di warkop (+3, sekali sehari), juara panco (+2). Bikin kamu lebih kuat pas tempur.') +
       bar('Nama baik', S.namaBaik, 100, '#3fae4a', 'Naikin: sholat/ibadah (+2), ronda (+2), infaq (+3), donasi sekolah. Makin tinggi, curiga polisi & warga makin cepet turun tiap malam.') +
       bar('Energi', S.energy, maxEnergy(), '#8ad03a', 'Isi: tidur, makan/minum dari tas, istirahat di rumah. Kerja, racik, ronda makan energi.') +
       bar('Curiga polisi', S.curiga, 100, '#d93a2a', 'Turunin: ibadah, ronda, perpus, infaq, donasi sekolah, kerja sama polisi, samarin gudang. 100% = razia.', Math.round(S.curiga) + '%') +
@@ -4868,6 +5413,7 @@ function showTitle() {
 }
 // daftar update (paling baru di atas), biar kelihatan update udah masuk atau belum
 const UPDATES = [
+  ['22 Des (perang wilayah)', ['Misi besar baru: Perang Wilayah. Geng Kalajengking masuk kampung, cari info, usir anak buahnya, terus lawan Bang Codet', 'Sistem tempur: pukul pas di zona emas, tendang, tahan, minum obat, atau kabur. Anak buah yang setia ikut bantu', 'Bos baru Mama Laras di dermaga: kerjaan antar kiriman tiap malam, hindari polisi', 'Geng Macan Kota nyerang, perang besar di jembatan, gelar Penguasa Sukamaju', 'Side quest warga: kucing Nenek Ijah, preman pasar, maling jemuran, rentenir Mas Joko, maling motor', 'Kerjaan harian: latihan bela diri & turnamen panco di warkop Pak Bima, balap liar sama Rendi', 'Stat baru Kekuatan, dan tombol Tunjukin jalan di HP > Misi']],
   ['22 Des (istri, hati, e-bank, anak buah)', ['Cewek yang bisa dipacarin sekarang hatinya sampai 7: pacaran (ajak jalan) mulai 4 hati, ketemu orang tua & lamar 5 hati. Naik hatinya lebih susah', 'Istri bisa dimintain masakan atau kerajinan, besok paginya ambil di dapur. Bisa gosong atau gagal juga! Masakan buat energi, kerajinan bisa dijual atau dipajang', 'Pamit ke istri sebelum keluar: hati naik, kadang dikasih bekal', 'Aplikasi E-Bank di HP: transfer dari saldo bank ke siapa aja. Ke istri/gebetan bikin hati naik, ke anak buah bikin kesetiaan naik, ke Gus Kering buat pesan bahan', 'Pak Bima sekarang ngatur jual beli: kirim modal lewat E-Bank, tiap malam dia beli bahan dan jualin barang gudang', 'Kesetiaan anak buah turun 5% seminggu kalau nggak dikasih bonus. Di bawah 50% bisa mogok, cepu ke polisi, atau kabur bawa modal (Pak Bima kalau megang Rp 20 jt ke atas)', 'Anak buah bermasalah bisa diberesin lewat Siul Goodman: Rp 5 jt, terus ketemuan di belakang Gudang Tua']],
   ['22 Des (perbaikan)', ['Mbak Rini kalau udah jadi istri: "Suruh cuci uang sekarang" sampai Rp 10 jt (ikut buff istri)', 'Bank sekarang ada namanya di peta', 'Rumah Gedong yang udah dibeli namanya jadi Rumah (nama kamu), nggak keliatan dijual lagi', 'HP > Misi: misi Gus Kering, titipan warga, ketemuan, curhat, restu, dan lamaran masuk ke Misi sampingan', 'Rumah: kasur king pindah ke lantai bawah, naik ke lantai 2 pakai tangga beneran di pinggir tembok', 'Murid, guru, satpam, dokter, teller, pasien, pelanggan, orang tua calon istri sekarang potretnya pixel juga']],
   ['22 Des (pernikahan)', ['Mbak Rini udah tahu kerjaan kamu (dia bendahara kamu), jadi kalau dinikahin dia langsung dukung, nggak ada acara ngaku dan cerai', 'Pasangan yang udah tahu kerjaan kamu dari awal (anak buah, atau yang udah curiga banget) juga langsung dukung', 'Ngaku ke pasangan pas hatinya penuh (5 hati): 70% dukung, 30% nolak. Di bawah itu 50:50', 'Mantan yang udah dibayar uang tutup mulut tetap mau ngobrol, cuma dingin', 'Save lama: kalau Sari sempat minta cerai gara-gara bug ini, dia balik jadi istri kamu dan udah dukung kamu', 'Tiap istri punya buff sendiri (cek HP > Status): Mbak Rini cuci uang Rp 10 jt/hari lewat salon (berhenti dari salon: pindah ke warung ayam), Lina bunga bank 3%, Sari energi +20, Dinda pintar & nama baik, Mira diskon Toko Koh Acong, Ayu bunga gratis, Citra kualitas gudang, Laras warga makin suka, Tiara pintar +2, Rara duit manggung, Nisa gorengan gratis, Putri curiga polisi turun, Wulan dipercaya warga']],
@@ -4967,7 +5513,7 @@ function update(dt) {
     player.dir = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 'right' : 'left') : (ny > 0 ? 'down' : 'up');
     player.anim += dt * 8; player.moving = true;
   } else { player.moving = false; player.anim = 0; }
-  updateOrders(dt);
+  updateOrders(dt); misiUpdate(dt);
   if (room) {
     roomUpdate(dt); if (!room) return;
     target = roomTarget();
@@ -5039,6 +5585,7 @@ function render() {
   for (const e of ents) if (e.vis && inView(e.x, e.y, 20)) draws.push({ y: e.y, f: () => { drawChar(e.spr, e, e.x, e.y); } });
   if (isNight() || S.min < 2 * 60 + 24 * 60) for (const b of buyers) if (!b.done && (S.min >= 19 * 60) && inView(b.x, b.y, 20)) draws.push({ y: b.y, f: () => drawChar(b.spr, b, b.x, b.y) });
   for (const v of vans) if (inView(v.x, v.y, 40)) draws.push({ y: v.y, f: () => drawVan(v) });
+  misiDraws(draws, inView);
   draws.push({ y: player.y, f: () => { if (S.ride) drawRide(S.ride, player, player.x, player.y); else drawChar(charSprites(pLook), player, player.x, player.y); } });
   draws.sort((a, b) => a.y - b.y); for (const d of draws) d.f();
   // malam
@@ -5070,7 +5617,7 @@ function render() {
   for (const e of ents) {
     if (!e.vis) continue; const d = Math.hypot(e.x - player.x, e.y - player.y);
     const st = S.npc[e.n.id];
-    const quest = S.quest && S.quest.npc === e.n.id;
+    const quest = (S.quest && S.quest.npc === e.n.id) || misiOffer(e.n.id);
     const conf = e.n.type === 'tetangga' && st.tahu >= 60 && !st.confronted && S.rank >= 1;
     if (conf || quest || e.alert > 0) label(conf || e.alert > 0 ? '!' : '?', e.x, e.y - 21, conf || e.alert > 0 ? '#ff5a4a' : '#ffd34e', true);
     if (d < 3.2 * T) label(e.n.name, e.x, e.y - (conf || quest ? 30 : 21), e.n.type === 'polisi' ? '#9ec5ff' : e.n.type === 'pemasok' ? '#d8b4ff' : '#ffffff');
@@ -5078,8 +5625,10 @@ function render() {
   for (const b of buyers) { if (b.done || S.min < 19 * 60) continue; if (Math.hypot(b.x - player.x, b.y - player.y) < 3.2 * T) label(b.name, b.x, b.y - 21, '#d8b4ff'); else label('$', b.x, b.y - 21, '#d8b4ff', true); }
   for (const b of BUILDINGS) { const sx = (b.spot[0] + 0.5) * T, ly = (b.y + b.h) * T - 2; if (!inView(sx, ly, 0)) continue; const near = Math.hypot(sx - player.x, b.spot[1] * T + 8 - player.y) < 4 * T; label(near ? b.name : (shortName(b) || b.name), sx, ly, S.wp === b.id ? '#8fd0ff' : near ? '#ffe08a' : '#ffffff', !near); }
   if (Math.hypot(30 * T - player.x, 68 * T - player.y) < 5 * T) label('BANDARA', 30 * T, 67.5 * T, '#9ec5ff');
+  misiLabels(label);
   drawQuestArrow(cx, cy);
   drawWaypoint(cx, cy);
+  drawMisiArrow(cx, cy);
 }
 function loop(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
