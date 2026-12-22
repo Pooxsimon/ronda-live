@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:18-->
+<!DOCTYPE html><!--JG_VERSION:19-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -1932,6 +1932,7 @@ function enterRoom(id, spawn, arg) {
   if (prev) Audio8.sfx.door();
   closeDlg();
   if (id === 'kampung') kampungIntro(arg);
+  else if (!S.qf.freezeTip) { S.qf.freezeTip = 1; setTimeout(() => toast('Di dalam ruangan jam berhenti. Waktu cuma jalan kalau kamu ngelakuin sesuatu (kerja, racik, tidur).'), 300); }
 }
 function leaveRoom() {
   if (!room) return;
@@ -3400,7 +3401,7 @@ function jodohOptions(n, ch) {
   if (S.spouse === n.id) return;
   const opp = (S.gender === 'm' && n.g === 'f') || (S.gender === 'f' && n.g === 'm');
   if (!opp || S.spouse) return;
-  if (st.heart >= 2) ch.push({ t: 'Ajak jalan sore', sub: 'Rp 100 rb · hati +2 · sekali sehari', fn: () => {
+  if (st.heart >= 4) ch.push({ t: 'Ajak jalan sore', sub: 'Rp 100 rb · hati +2 · sekali sehari', fn: () => {
     if (st.dated === S.day) return toast('Udah jalan hari ini', 'bad');
     if (S.min < 15 * 60) return toast('Ajak jalannya sore aja (setelah jam 15:00)', 'bad');
     if (!payable(100000)) return toast('Uangnya kurang', 'bad');
@@ -3408,9 +3409,9 @@ function jodohOptions(n, ch) {
     dlg({ who: n, text: pick(['Makasih ya, seru banget hari ini.', 'Aku jarang ketawa selepas ini.', 'Bakso tadi enak. Kapan-kapan lagi ya.']) });
   }
   });
-  if (st.heart >= 4 && st.restu !== true && st.restu !== 'tolak' && n.kampung) ch.push({ t: 'Ketemu orang tuanya', sub: `Kampung halaman: ${n.kampung} · butuh mobil · bensin Rp 150 rb`, cls: 'gold', fn: () => goKampung(n) });
-  if (st.heart >= 4) lamaranOption(n, ch);
-  if (st.heart >= 4) ch.push({ t: 'Lamar!', sub: 'Butuh restu + permintaannya + Cincin Emas + Rumah Gedong', cls: 'gold', fn: () => propose(n) });
+  if (st.heart >= 8 && st.restu !== true && st.restu !== 'tolak' && n.kampung) ch.push({ t: 'Ketemu orang tuanya', sub: `Kampung halaman: ${n.kampung} · butuh mobil · bensin Rp 150 rb`, cls: 'gold', fn: () => goKampung(n) });
+  if (st.heart >= 8) lamaranOption(n, ch);
+  if (st.heart >= 8) ch.push({ t: 'Lamar!', sub: 'Butuh restu + permintaannya + Cincin Emas + Rumah Gedong', cls: 'gold', fn: () => propose(n) });
 }
 function propose(n) {
   const st = S.npc[n.id];
@@ -3741,10 +3742,12 @@ function warungMenu(k, b) {
 
 // ---------- TIDUR & HARI BARU ----------
 function sleep(passOut) {
+  const wasIn = !!room; if (passOut && wasIn) passOut = false; // ketiduran di dalam ruangan = aman, nggak kecopetan
   room = null; vans = [];
   if (S.orders2) for (const o of [...S.orders2]) if (!o.done) deliverOrder(o);
   save(true);
   const rep = []; // laporan
+  if (wasIn && S.min >= 26 * 60) rep.push('Kamu ketiduran di dalam ruangan. Aman, nggak ada yang hilang.');
   if (passOut) { const loss = Math.min(300000, Math.round(S.clean * 0.1)); S.clean -= loss; rep.push(`Kamu ketiduran di jalan! Dompet kecopetan ${fmt(loss)}.`); }
   // --- bisnis harian ---
   let dirtyIn = 0, cleanIn = 0, soldTot = 0;
@@ -3849,7 +3852,7 @@ function sleep(passOut) {
   if (S.boss && S.boss.auto) { const a = S.boss.auto; if (placeOrder(a.p, a.q, true)) rep.push(`Langganan Gus Kering: ${a.q} bahan ${PMAP[a.p].name} diantar pagi ini (bayar dari bank).`); else rep.push('Langganan Gus Kering batal hari ini: saldo bank kurang.'); } S.soldAtDayStart = S.stats.sold; S.energy = passOut ? 60 : maxEnergy();
   for (const e of ents) { const b = BMAP[e.n.home]; e.x = (b.spot[0] + 0.5) * T; e.y = (b.spot[1] + 0.5) * T; e.vis = false; e.follow = false; e.summoned = 0; }
   S.wpNpc = null;
-  const home = BMAP[S.house === 'gedong' ? 'gedong' : 'rumahku']; player.x = (home.spot[0] + 0.5) * T; player.y = (home.spot[1] + 0.5) * T; player.dir = 'down';
+  wakeHome();
   buyers = [];
   checkRank();
   // razia?
@@ -3858,6 +3861,12 @@ function sleep(passOut) {
   if (S.curiga >= 100) razia = true; else if (S.curiga >= 50 && rnd() < (S.curiga - 40) / 100) razia = true;
   const lapor = S.pendingRaid; S.pendingRaid = null; S.freshMorning = true;
   showReport(rep.concat(ev), () => { if (razia) raid(lapor ? 'lapor' : 'pagi', lapor); else save(true); });
+}
+// bangun / mulai main selalu di dalam rumah (dekat kasur)
+function wakeHome() {
+  const g = S.house === 'gedong';
+  enterRoom(g ? 'gedong2' : 'rumahku', g ? [5, 7] : [2, 5]);
+  const b = BMAP[g ? 'gedong' : 'rumahku']; S.px = (b.spot[0] + 0.5) * T; S.py = (b.spot[1] + 0.5) * T;
 }
 function showReport(lines, after) {
   const html = `<div class="sec">Hari ${S.day} · ${dow()}</div>` + (lines.length ? lines.map(l => `<div class="kv" style="justify-content:flex-start">${l}</div>`).join('') : '<div class="note">Malam yang tenang.</div>') +
@@ -4007,6 +4016,7 @@ function showTitle() {
 }
 // daftar update (paling baru di atas), biar kelihatan update udah masuk atau belum
 const UPDATES = [
+  ['22 Des (di dalam rumah)', ['Di dalam ruangan (rumah, toko, gudang, dll) jam dan hari berhenti. Waktu cuma jalan kalau kamu kerja, racik, atau tidur', 'Ketiduran di dalam ruangan nggak bakal kecopetan lagi', 'Bangun tidur langsung di dalam rumah, dekat kasur', 'Buka game lagi juga mulai di dalam rumah', 'Perbaikan: ketemu orang tua & lamar sekarang beneran butuh 4 hati penuh, ajak jalan 2 hati']],
   ['22 Des (jodoh baru)', ['Mbak Rini sekarang bisa dinikahin: malu-malu pas dilamar, dan kalau nikah dia langsung jadi bendahara bisnis kamu (cuci uang lebih banyak)', 'Mbak Lina (janda) bisa dinikahin: orang tuanya bakal nanya soal beda umur', 'Kampung halaman Mbak Rini: orang tuanya sedih karena gosip tetangga', 'Ketemu orang tua dan lamar sekarang mulai 4 hati (makin banyak hati makin gampang diterima)']],
   ['22 Des (potret pixel)', ['Semua potret karakter digambar ulang: gaya pixel, muka & rahang lebih rapi, tiap orang punya baju dan ciri khas sendiri', 'Bang Jago sekarang preman berotot: singlet, rompi kulit, rantai, tangan dilipat gaya bos', 'Karakter ketawa pas dikasih hadiah (gorengan, cincin, apa aja) atau pas lamaran diterima', 'Iptu Sinta sekarang jelas polwan berhijab', 'Mobil Sedan cuma buat perjalanan keluar kampung (pulang kampung calon istri). Di dalam kampung jalan kaki, sepeda, atau motor']],
   ['22 Des (besar)', ['Potret karakter pas ngobrol sekarang halus, bukan pixel, tiap NPC punya ciri khas (codet, gondrong, gigi emas, kacamata, dll)', 'Calon istri cuma cewek, 11 orang (8 baru), tokoh utama cowok', 'Sebelum lamar: ketemu orang tuanya di kampung halaman (butuh mobil). Ceritanya beda-beda: bahagia, sedih, galak, sebatang kara', 'Tiap calon punya permintaan sendiri sebelum dilamar', 'Mobil Sedan bisa dikendarai', 'Rumah Gedong 2 lantai luas ala sultan + garasi yang nyambung ke rumah', 'Bank Sukamaju: nabung, bunga 1%/minggu, aman dari razia', 'Misi Om Bram buat ketemu bosnya, Gus Kering (pabrik lv 3 + toko bangunan)', 'Gus Kering: transfer lewat bank, bahan diantar mobil boks ke pabrik', 'Toko Bangunan Jaya merah, dalamnya dicat', 'Polisi lebih galak: curiga lebih susah turun, razia lebih sering']],
@@ -4045,6 +4055,7 @@ function startGame(state, fresh, resume) {
   player.x = S.px; player.y = S.py; player.dir = 'down';
   initEnts(); buyers = []; spawnedDay = -1;
   $('title').classList.add('hide'); $('hud').classList.remove('hide'); $('menuBtn').classList.remove('hide'); $('quest').classList.remove('hide'); $('hotbar').classList.remove('hide'); hbSig = ''; $('joy').classList.remove('hide'); $('act').classList.remove('hide');
+  wakeHome(); // selalu mulai di dalam rumah
   updateHUD(); updateQuestUI(); updateVehBtn();
   if (resume && !S.freshMorning) setTimeout(() => { toast('Lanjut main: hari berganti, langsung pagi besoknya.', 'good'); sleep(false); }, 400);
   if (fresh) {
@@ -4073,7 +4084,7 @@ function update(dt) {
   if (paused()) { if (joyId !== null) joyRelease(); return; }
   // waktu: 1 detik = 5 menit game
   const prevMin = S.min;
-  S.min += dt * 5;
+  if (!room) S.min += dt * 5; // di dalam ruangan waktu berhenti
   if (S.min >= 19 * 60 && spawnedDay !== S.day) { spawnedDay = S.day; spawnBuyers(); toast('Malam tiba. Pelanggan mulai muncul di gang dekat sungai.'); }
   if (S.min >= 26 * 60) { sleep(true); return; }
   if (S.freshMorning && S.min > 7 * 60) S.freshMorning = false;
