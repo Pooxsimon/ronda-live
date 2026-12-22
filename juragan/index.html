@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:24-->
+<!DOCTYPE html><!--JG_VERSION:25-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -537,9 +537,9 @@ function drawBuilding(g, b) {
 }
 
 // Ikon kecil hati
-function heartsHTML(v) {
+function heartsHTML(v, n = 5) {
   let s = '';
-  for (let i = 0; i < 5; i++) { const p = Math.max(0, Math.min(2, v - i * 2)); s += `<i class="hrt h${p}"></i>`; }
+  for (let i = 0; i < n; i++) { const p = Math.max(0, Math.min(2, Math.floor(v) - i * 2)); s += `<i class="hrt h${p}"></i>`; }
   return s;
 }
 
@@ -1367,6 +1367,7 @@ function appIcon(kind) {
     case 'warga': for (const [x, y] of [[4, 5], [11, 5]]) { P(x, y, 2, 2, W); P(x + 3, y, 2, 2, W); P(x - 1, y + 2, 7, 2, W); P(x, y + 4, 5, 2, W); P(x + 1, y + 6, 3, 1, W); } break;
     case 'tas': P(4, 7, 12, 10, '#c8782e'); P(7, 4, 6, 3, '#c8782e'); P(8, 5, 4, 2, '#3a3a6a'); P(4, 10, 12, 1, '#8a4a1a'); break;
     case 'orang': P(3, 5, 5, 5, W); P(2, 11, 7, 6, W); P(12, 5, 5, 5, '#ffd34e'); P(11, 11, 7, 6, '#ffd34e'); P(8, 2, 4, 3, '#ffd34e'); break;
+    case 'ebank': P(3, 5, 14, 10, W); P(3, 7, 14, 2, '#1f3a5a'); P(5, 11, 4, 2, '#f2c94c'); P(11, 11, 4, 1, '#8aa0b0'); break;
     case 'atur': P(6, 6, 8, 8, W); P(9, 3, 2, 14, W); P(3, 9, 14, 2, W); P(8, 8, 4, 4, '#5a6a7a'); break;
   }
   return c;
@@ -1800,7 +1801,7 @@ function roomItems(id, arg) {
     I('rug', 10, 5, 7, 4, { solid: false, o: { c: '#2f4a6a', d: '#f2d870' } }),
     I('dining', 11, 6, 5, 2, { use: { label: 'Makan di meja makan', fn: fridgeAct } }),
     I('chandelier', 11, 6, 5, 1, { solid: false }),
-    I('kitchen', 17, 3, 5, 1, { use: { label: 'Masak di dapur', fn: fridgeAct } }),
+    I('kitchen', 17, 3, 5, 1, { use: { label: S.family && S.family.dapur ? 'Ambil di dapur' : 'Masak di dapur', fn: () => takeDapur() || fridgeAct() } }),
     I('fridge2', 22, 3, 2, 1, { use: { label: 'Buka kulkas', fn: fridgeAct } }),
     I('plant', 24, 3, 1, 1),
     I('island', 18, 6, 4, 1, { use: { label: 'Sarapan di meja dapur', fn: fridgeAct } }),
@@ -1848,7 +1849,7 @@ function roomItems(id, arg) {
   if (id === 'rumahku') return [
     I('mat', 1, 3, 2, 2, { o: { blanket: '#7a9a6a' }, use: { label: 'Tidur di kasur', fn: bedAct } }),
     I('fan', 3, 3, 1, 1),
-    I('ricecooker', 6, 3, 2, 1, { use: { label: 'Makan nasi (Rp 10 rb)', fn: () => { if (!payable(10000)) return toast('Uangnya kurang', 'bad'); pay(10000, 'clean'); S.energy = clamp(S.energy + 20, 0, maxEnergy()); spend(20); toast('Nasi + telor ceplok. Energi +20.', 'good'); } } }),
+    I('ricecooker', 6, 3, 2, 1, { use: { label: S.family && S.family.dapur ? 'Ambil di dapur' : 'Makan nasi (Rp 10 rb)', fn: () => { if (takeDapur()) return; if (!payable(10000)) return toast('Uangnya kurang', 'bad'); pay(10000, 'clean'); S.energy = clamp(S.energy + 20, 0, maxEnergy()); spend(20); toast('Nasi + telor ceplok. Energi +20.', 'good'); } } }),
     I('wardrobe', 8, 3, 1, 1, { o: {}, use: { label: 'Buka lemari', fn: () => toast('Baju cuma lima potong. Dua di antaranya kaos partai.') } }),
     I('plant', 1, 6, 1, 1),
   ];
@@ -2243,7 +2244,7 @@ function familyNight(rep) {
   if (f.kids.length) { const cost = f.kids.length * (f.work === false ? 50000 : 100000); pay(cost, 'clean'); rep.push(`Biaya susu & jajan anak: ${fmt(cost)}.`); }
   if (S.spouse && f.work !== false) { S.clean += 150000; rep.push(`Gaji ${NMAP[S.spouse].name}: +${fmt(150000)} uang bersih.`); }
   if (S.spouse && f.told === 'ok') launder = 1e6;
-  launder += spouseBuffNight(rep);
+  launder += spouseBuffNight(rep); wifeReqNight(rep);
   return launder;
 }
 
@@ -2342,6 +2343,51 @@ function shopMul() { return S.spouse === 'mira' ? (S.family && S.family.work ===
 
 // kapasitas 'Suruh cuci uang sekarang' Mbak Rini (istri: ikut buff)
 function riniCap() { if (S.spouse !== 'rini') return 2e6; const w = !S.family || S.family.work !== false; return w ? 10e6 : S.warung.ayam.owned ? 6e6 : 3e6; }
+
+// skala hati: cewek yang bisa dipacarin/dinikahin maks 7 hati (pacaran 4, nikah 5); yang lain 5 hati
+function isDate(n) { return !!(n && n.g === 'f' && (n.type === 'jodoh' || n.nikah)); }
+function hMax(n) { return isDate(n) ? 14 : 10; }
+
+// ===== Istri: minta dimasakin / dibikinin kerajinan (besok paginya ambil di dapur), pamit keluar =====
+const HOME_ITEMS = [
+  { id: 'masakan', name: 'Masakan Istri', price: 60000 },
+  { id: 'gosong', name: 'Masakan Gosong', price: 0 },
+  { id: 'kerajinan', name: 'Kerajinan Istri', price: 300000 },
+  { id: 'patung', name: 'Patung Gagal', price: 0 },
+];
+HOME_ITEMS.forEach(i => { GMAP[i.id] = i; IMAP[i.id] = i; });
+const MASAK = { rini: 'rendang', lina: 'empal gentong', sari: 'sop iga', dinda: 'nasi liwet', mira: 'mendoan', ayu: 'pepes ikan', citra: 'batagor', laras: 'nasi liwet Solo', tiara: 'asinan Bogor', rara: 'pindang', nisa: 'nasi tutug oncom', putri: 'tahu Sumedang', wulan: 'nasi lengko' };
+const KARYA = { rini: 'gantungan kunci manik-manik', lina: 'taplak rajut', sari: 'boneka kain', dinda: 'kaligrafi', mira: 'tas anyaman', ayu: 'rangkaian bunga kering', citra: 'lukisan cat air', laras: 'patung tanah liat', tiara: 'miniatur kapal', rara: 'kipas hias', nisa: 'tempat tisu batok kelapa', putri: 'bingkai foto', wulan: 'sajadah sulam' };
+function wifeOptions(n, ch) {
+  if (S.spouse !== n.id) return;
+  const f = famInit(), r = f.req;
+  if (r && r.day === S.day) ch.push({ t: r.k === 'masak' ? 'Lagi dimasakin' : 'Lagi dibikinin kerajinan', sub: 'Besok pagi ambil di dapur', dis: true, why: 'Tunggu besok pagi, ambil di dapur.' });
+  else if (f.dapur) ch.push({ t: 'Ada yang nunggu di dapur', sub: IMAP[f.dapur].name + ' · ambil di dapur rumah', dis: true, why: 'Ambil di dapur rumah dulu.' });
+  else {
+    ch.push({ t: 'Minta dimasakin', sub: 'Rp 50 rb buat bahan · besok pagi ambil di dapur', fn: () => wifeReq(n, 'masak', 50000) });
+    ch.push({ t: 'Minta bikinin kerajinan', sub: 'Rp 100 rb buat bahan · besok pagi ambil di dapur', fn: () => wifeReq(n, 'karya', 100000) });
+  }
+  if (S.done['pamit_' + n.id] !== S.day) ch.push({ t: 'Pamit mau keluar', sub: 'Hati +1 · sekali sehari', fn: () => { S.done['pamit_' + n.id] = S.day; addHeart(n.id, 1, true); const bekal = rnd() < 0.3; if (bekal) S.items.gorengan = (S.items.gorengan || 0) + 1; dlg({ who: n, mood: 'senang', text: pick(['Iya, hati-hati di jalan ya, Sayang. Jangan pulang kemaleman.', 'Mau ke mana? ...Yaudah, aku tunggu di rumah. Kabarin kalau ada apa-apa.', 'Jangan lupa makan. Aku nggak mau kamu sakit.']) + (bekal ? '\n\n(Dia nyelipin gorengan buat bekal. +1 Gorengan)' : '') }); } });
+}
+function wifeReq(n, k, cost) {
+  if (!payable(cost)) return toast('Uangnya kurang', 'bad');
+  pay(cost, 'clean'); famInit().req = { k, day: S.day };
+  dlg({ who: n, mood: 'senang', text: k === 'masak' ? `Mau dimasakin ${MASAK[n.id] || 'masakan kampung'}? Oke! Besok pagi ambil di dapur ya. Jangan diintip dulu.` : `Aku bikinin ${KARYA[n.id] || 'kerajinan'} ya. Doain jadi, aku jarang bikin beginian. Besok pagi ada di dapur.` });
+}
+// malam: hasil permintaan istri ditaruh di dapur
+function wifeReqNight(rep) {
+  const f = S.family; if (!f || !f.req || !S.spouse) return;
+  const n = NMAP[S.spouse], r = f.req; f.req = null;
+  if (r.k === 'masak') { const ok = rnd() < 0.75; f.dapur = ok ? 'masakan' : 'gosong'; rep.push(ok ? `${n.name} masakin ${MASAK[n.id] || 'masakan'}, wanginya sampai teras. Ambil di dapur.` : `${n.name} ketiduran pas masak... ${MASAK[n.id] || 'masakannya'} gosong. Tetap ada di dapur, hehe.`); }
+  else { const ok = rnd() < 0.65; f.dapur = ok ? 'kerajinan' : 'patung'; rep.push(ok ? `${n.name} selesai bikin ${KARYA[n.id] || 'kerajinan'}. Bagus banget! Ambil di dapur.` : `${n.name} nyoba bikin ${KARYA[n.id] || 'kerajinan'}, tapi bentuknya jadi aneh banget. Ada di dapur.`); }
+}
+function takeDapur() {
+  const f = S.family;
+  if (!f || !f.dapur) return false;
+  const it = f.dapur; f.dapur = null; S.items[it] = (S.items[it] || 0) + 1; renderHotbar();
+  reward('Aku mendapatkan ' + IMAP[it].name, itemIcon(it));
+  return true;
+}
 
 // ===== BANK, MISI OM BRAM -> GUS KERING, MOBIL ANTAR BAHAN, QUEST LAMARAN =====
 
@@ -2546,7 +2592,7 @@ function questTarget() {
 function drawQuestArrow(cx, cy) { drawPointer(questTarget(), cx, cy, '#ffd34e', 28); }
 // penanda dari peta (biru)
 function wpTarget() {
-  if (S.meet && meetNow() && !room) return { x: MEET_SPOT[0] * T, y: MEET_SPOT[1] * T, name: 'Ketemuan: ' + NMAP[S.meet.id].name, meet: 1 };
+  if (meetNow() && !room) return { x: MEET_SPOT[0] * T, y: MEET_SPOT[1] * T, name: 'Ketemuan: ' + NMAP[meetId()].name, meet: 1 };
   if (S.wp) { const b = BMAP[S.wp]; if (!b) { S.wp = null; return null; } return { x: (b.spot[0] + 0.5) * T, y: (b.spot[1] + 0.5) * T, name: shortName(b) || b.name }; }
   if (S.wpNpc) { const e = ents.find(e => e.id === S.wpNpc); if (!e || !e.vis) { S.wpNpc = null; return null; } return { x: e.x, y: e.y - 6, name: e.n.name, ent: 1 }; }
   return null;
@@ -2592,6 +2638,10 @@ function itemIcon(id) {
   const c = mkCanvas(16, 16), g = c.getContext('2d'), P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   const O = '#2a1d18';
   switch (id) {
+    case 'masakan': P(2, 8, 12, 6, O); P(3, 9, 10, 4, '#f4f0e6'); P(4, 6, 8, 4, '#a8442a'); P(5, 6, 3, 2, '#d8743a'); break;
+    case 'gosong': P(2, 8, 12, 6, O); P(3, 9, 10, 4, '#f4f0e6'); P(4, 6, 8, 4, '#2a2420'); P(6, 3, 2, 3, '#8a8a8a'); P(9, 2, 2, 3, '#8a8a8a'); break;
+    case 'kerajinan': P(3, 4, 10, 10, O); P(4, 5, 8, 8, '#c8a060'); P(5, 6, 6, 6, '#e8c880'); P(6, 8, 4, 2, '#7a4a28'); break;
+    case 'patung': P(5, 3, 6, 11, O); P(6, 4, 4, 4, '#b08a6a'); P(5, 8, 6, 5, '#9a7a5a'); P(4, 13, 8, 2, '#6a5a4a'); P(7, 5, 1, 1, O); break;
     case 'kopi': P(4, 4, 8, 10, O); P(5, 5, 6, 8, '#c8782e'); P(5, 5, 6, 3, '#e8d2a6'); P(6, 9, 4, 2, '#6a3a1a'); break;
     case 'gorengan': P(2, 7, 12, 6, O); P(3, 8, 10, 4, '#d99a3a'); P(4, 7, 3, 2, '#f2c46a'); P(9, 9, 3, 2, '#b5762a'); break;
     case 'kue': P(2, 5, 12, 9, O); for (let i = 0; i < 4; i++) P(3, 6 + i * 2, 10, 2, i % 2 ? '#f4e6c8' : '#d9433a'); break;
@@ -2612,7 +2662,7 @@ let hbPage = 0, trashMode = false;
 function invList() {
   const out = [];
   for (const p of PRODUCTS) if (S.bag[p.id] > 0) out.push({ id: p.id, n: S.bag[p.id], name: p.name, prod: 1 });
-  for (const it of SHOP_ITEMS) if ((S.items[it.id] || 0) > 0) out.push({ id: it.id, n: S.items[it.id], name: it.name });
+  for (const it of SHOP_ITEMS.concat(typeof HOME_ITEMS !== 'undefined' ? HOME_ITEMS : [])) if ((S.items[it.id] || 0) > 0) out.push({ id: it.id, n: S.items[it.id], name: it.name });
   return out;
 }
 function renderHotbar() {
@@ -2652,6 +2702,10 @@ function useItem(it) {
   if (id === 'gorengan') ch.push({ t: 'Makan', sub: 'Energi +15', fn: () => eat(id, 15, 'Kenyang.') });
   if (id === 'kue') ch.push({ t: 'Makan', sub: 'Energi +12', fn: () => eat(id, 12, 'Manis.') });
   if (id === 'beras') ch.push({ t: 'Masak nasi', sub: 'Energi +30', fn: () => eat(id, 30, 'Nasi anget.') });
+  if (id === 'masakan') ch.push({ t: 'Makan', sub: 'Energi +40', fn: () => eat(id, 40, 'Masakan istri emang paling enak.') });
+  if (id === 'gosong') ch.push({ t: 'Makan aja', sub: 'Energi +5', fn: () => eat(id, 5, 'Pahit... tapi dimakan demi istri.') });
+  if (id === 'kerajinan') ch.push({ t: 'Jual ke Koh Acong', sub: 'Rp 250 rb uang bersih', fn: () => { S.items[id]--; S.clean += 250000; toast('Kerajinannya laku Rp 250 rb!', 'good'); renderHotbar(); } }, { t: 'Pajang di rumah', sub: 'Nama baik +2', fn: () => { S.items[id]--; S.namaBaik = clamp(S.namaBaik + 2, 0, 100); toast('Dipajang di ruang tamu. Tamu pada muji.', 'good'); renderHotbar(); } });
+  if (id === 'patung') ch.push({ t: 'Pajang aja (demi istri)', sub: 'Istri senang', fn: () => { S.items[id]--; if (S.spouse) addHeart(S.spouse, 1); toast('Dipajang di ruang tamu. Bentuknya... unik. Istri senyum-senyum.', 'good'); renderHotbar(); } });
   if (id === 'obat') ch.push({ t: 'Minum obat', sub: 'Energi +20', fn: () => eat(id, 20, 'Badan enakan.') });
   if (S.quest && S.quest.item === id) ch.push({ t: 'Ini titipan ' + NMAP[S.quest.npc].name, sub: 'Antar ke orangnya (tanda ? kuning)' });
   ch.push({ t: 'Tutup' });
@@ -2675,7 +2729,7 @@ function setupHotbar() {
 // ===== HP (tablet): Peta, Kontak, Pesan, Ojek, Misi, Status, dll + popup hadiah =====
 const APPS = [
   ['peta', 'Peta', '#3aa0d8'], ['kontak', 'Kontak', '#3fae4a'], ['pesan', 'Pesan', '#2f8a3a'], ['ojek', 'Ojek', '#20a05a'], ['misi', 'Misi', '#e8791f'],
-  ['orang', 'Orang', '#7a4ab0'], ['status', 'Status', '#6a7a8a'], ['bisnis', 'Bisnis', '#8a6a2a'], ['warga', 'Warga', '#d9536a'], ['tas', 'Tas', '#a0602a'], ['atur', 'Pengaturan', '#4a5a6a'],
+  ['orang', 'Orang', '#7a4ab0'], ['status', 'Status', '#6a7a8a'], ['bisnis', 'Bisnis', '#8a6a2a'], ['warga', 'Warga', '#d9536a'], ['tas', 'Tas', '#a0602a'], ['ebank', 'E-Bank', '#1f6a9a'], ['atur', 'Pengaturan', '#4a5a6a'],
 ];
 let phoneApp = null;
 function phoneOpen(app) {
@@ -2701,6 +2755,7 @@ function phoneShow(app) {
   phoneApp = app;
   if (app === 'peta') return mapApp();
   if (app === 'kontak') return contactApp();
+  if (app === 'ebank') return ebankApp();
   if (app === 'pesan') return chatApp();
   if (app === 'ojek') return ojekApp();
   if (app === 'misi') { const q = curQuest(); return phoneView('Misi', (q ? `<div class="sec">Misi utama ${S.qi + 1} dari ${QUESTS.length}</div><div class="kv" style="font-size:17px"><b>${q.t}</b></div><div class="note" style="white-space:pre-line;font-size:15px;margin-top:6px">${q.h}</div>${q.prog ? `<div class="kv"><span>Progres</span><b>${q.prog()}</b></div>` : ''}` : '<div class="note">Semua misi utama selesai. Kamu Bos Besar!</div>') + sideQuestHTML() + (S.qi ? `<div class="sec">Misi utama selesai</div>` + QUESTS.slice(0, S.qi).map(x => `<div class="kv"><span>✓ ${x.t}</span></div>`).join('') : '')); }
@@ -2756,7 +2811,7 @@ function setWaypoint(id) { S.wp = id; if (id) toast('Ditandai: ' + BMAP[id].name
 // ---------- KONTAK ----------
 function contactApp() {
   const met = NPCS.filter(n => S.npc[n.id].met);
-  const html = met.length ? met.map(n => { const st = S.npc[n.id]; return `<div class="row"><canvas data-por="${n.id}" width="80" height="80" style="width:40px;height:40px"></canvas><div class="info"><div class="nm">${n.name}</div><div>${heartsHTML(st.heart)}</div></div><button class="btn" data-a="call" data-v="${n.id}">Telepon</button></div>`; }).join('') : '<div class="note">Belum ada kontak. Kenalan dulu sama warga, nomornya langsung masuk sini.</div>';
+  const html = met.length ? met.map(n => { const st = S.npc[n.id]; return `<div class="row"><canvas data-por="${n.id}" width="80" height="80" style="width:40px;height:40px"></canvas><div class="info"><div class="nm">${n.name}</div><div>${heartsHTML(st.heart, hMax(n) / 2)}</div></div><button class="btn" data-a="call" data-v="${n.id}">Telepon</button></div>`; }).join('') : '<div class="note">Belum ada kontak. Kenalan dulu sama warga, nomornya langsung masuk sini.</div>';
   phoneView('Kontak', html);
   document.querySelectorAll('#phBody canvas[data-por]').forEach(c => drawPorHead(c, NMAP[c.dataset.por].look));
   bindBtns({ call: id => callNpc(NMAP[id]) });
@@ -2911,14 +2966,97 @@ function sideQuestHTML() {
   const BOSSQ = [ready ? 'Ngobrol sama Om Bram (malam, depan gudang), pilih "Tanya soal bos lu".' : 'Syarat: pabrik level 3 dan disamarin jadi toko bangunan. Habis itu tanya Om Bram soal bosnya.', 'Ambil paket titipan di bawah jembatan sungai (selatan), malam jam 19:00 ke atas.', 'Bawa paketnya ke Om Bram. Jangan dibuka.', `Kasih Jam Tangan (${S.items.jam || 0}/1) dan Kain Batik (${S.items.kain || 0}/1) ke Om Bram. Belinya di Toko Koh Acong.`, 'Temui Gus Kering di ruang VIP Bank Sukamaju, jam 09:00 - 15:00.'];
   if (B.q < 5) add('Gus Kering (bos Om Bram) · ' + (B.q + 1) + '/5', BOSSQ[B.q]);
   if (S.quest) add('Titipan ' + NMAP[S.quest.npc].name, `Beliin ${IMAP[S.quest.item].name}, terus kasih ke ${NMAP[S.quest.npc].name}. Batas: hari ke-${S.quest.until}.`);
+  if (S.siulQ) add('Beresin ' + NMAP[S.siulQ.id].name, 'Siul Goodman udah nyuruh dia nunggu di belakang Gudang Tua, malam jam 19:00 ke atas.');
+  const tr = crewTrouble(); if (tr.length && !S.siulQ) add('Anak buah bermasalah', tr.map(id => NMAP[id].name).join(', ') + ': kesetiaan rendah, cepu, atau kabur. Kasih bonus, atau minta tolong Siul Goodman (Rp 5 jt).');
   if (S.meet) add('Ketemuan sama ' + NMAP[S.meet.id].name, 'Di belakang Gudang Tua, malam jam 19:00 ke atas. Siapin uang muka ' + fmt(CREW[S.meet.id].cost) + '.');
   const cur = NPCS.filter(n => CURHAT[n.id] && S.npc[n.id].heart >= 8 && !S.npc[n.id].curhat && S.npc[n.id].status === 'normal');
   if (cur.length) add('Ada yang mau curhat', cur.map(n => n.name).join(', ') + ' pengen cerita sesuatu. Ajak "Ngobrol serius".');
-  for (const n of NPCS) { const st = S.npc[n.id]; if (!(n.type === 'jodoh' || n.nikah) || S.spouse || st.ex || st.heart < 8) continue;
+  for (const n of NPCS) { const st = S.npc[n.id]; if (!(n.type === 'jodoh' || n.nikah) || S.spouse || st.ex || st.heart < 10) continue;
     if (n.kampung && st.restu !== true && st.restu !== 'tolak') add('Restu orang tua ' + n.name, `Ketemu orang tuanya di ${n.kampung} (butuh mobil).`);
     else if (LAMARAN[n.id] && !st.qlam) add('Permintaan ' + n.name, LAMARAN[n.id].txt + (LAMARAN[n.id].prog ? '\nProgres: ' + LAMARAN[n.id].prog() : ''));
     else add('Lamar ' + n.name, 'Siapin Cincin Emas (Toko Koh Acong) dan Rumah Gedong, terus pilih "Lamar!".'); }
   return '<div class="sec">Misi sampingan</div>' + (L.length ? L.join('') : '<div class="note">Belum ada. Akrabin warga, nanti muncul sendiri.</div>');
+}
+
+// ===== Anak buah: kesetiaan, Pak Bima ngatur jual beli, quest Siul Goodman, E-Bank =====
+// Pak Bima: beli bahan pakai modal dari E-Bank (ke Gus Kering kalau udah partner, kalau belum ke Om Bram), lalu jualin barang gudang
+function bimaBuy(rep) {
+  const c = S.crew.bima; if (!c || !c.hired || !(c.cash > 0) || !S.gudang.owned) return;
+  const prods = PRODUCTS.filter(p => p.lvl <= Math.max(1, S.gudang.lvl)), bought = [];
+  for (const p of prods) { const budget = c.cash / prods.length, q = Math.min(30, Math.floor(budget / p.bahan)); if (q <= 0) continue; c.cash -= q * p.bahan; S.gudang.bahan[p.id] += q; bought.push(`${q} bahan ${p.name}`); }
+  c.cash = Math.max(0, Math.round(c.cash));
+  rep.push(bought.length ? `Pak Bima beli ${bought.join(', ')} dari ${S.boss && S.boss.q >= 5 ? 'Gus Kering' : 'Om Bram'}. Sisa modal dia: ${fmt(c.cash)}.` : `Pak Bima: modal ${fmt(c.cash)} nggak cukup buat beli bahan.`);
+}
+function bimaSell(rep) {
+  const c = S.crew.bima; if (!c || !c.hired || c.mogok === S.day || S.crewDone.bima === S.day) return 0;
+  if (!CREW_SELL.bima) CREW_SELL.bima = { mul: 0.85, cur: 0.25 };
+  const r = crewSell('bima'); if (!r.n) return 0;
+  crewLog('bima', `jual ${r.n} paket (${fmt(r.earn)})`); rep.push(`Pak Bima: jual ${r.n} paket (${fmt(r.earn)}).`); S.stats.sold += r.n; S.stats.earned += r.earn; return r.earn;
+}
+// kesetiaan: turun 5% seminggu kalau nggak dikasih bonus; di bawah 50% bisa mogok, cepu, atau kabur bawa duit
+function crewLoyaltyNight(rep) {
+  for (const id in S.crew) {
+    const c = S.crew[id]; if (!c.hired || !CREW[id]) continue;
+    if (S.day % 7 === 0 && S.day - (c.bonus || 0) >= 7) { c.loyal = clamp(c.loyal - 5, 0, 100); rep.push(`${NMAP[id].name} ngerasa kurang dihargain (seminggu nggak dikasih bonus). Kesetiaan -5%.`); }
+    if (c.loyal >= 50 || rnd() > 0.12) continue;
+    if (id === 'bima' && (c.cash || 0) >= 20e6) { c.kabur = { cash: c.cash, day: S.day }; c.cash = 0; c.hired = false; addCuriga(25); rep.push(`Pak Bima KABUR bawa modal ${fmt(c.kabur.cash)} dan ngelapor ke polisi! Curiga +25. Minta tolong Siul Goodman buat nyari dia.`); continue; }
+    if (rnd() < 0.5) { c.mogok = S.day + 1; rep.push(`${NMAP[id].name} mogok kerja besok. Kesetiaannya cuma ${Math.round(c.loyal)}%. Kasih bonus atau minta tolong Siul Goodman.`); }
+    else if (!c.cepu) { c.cepu = 1; addCuriga(15); rep.push(`${NMAP[id].name} ketahuan ngobrol sama polisi! Curiga +15. Beresin lewat Siul Goodman.`); }
+  }
+}
+function crewTrouble() { return Object.keys(CREW).filter(id => { const c = S.crew[id]; return c && (c.kabur || (c.hired && (c.loyal < 50 || c.cepu))); }); }
+// Siul Goodman: beresin anak buah bermasalah (ketemuan di belakang gudang, malam)
+function siulOptions(n, ch) {
+  const tr = crewTrouble();
+  if (S.siulQ) return ch.push({ t: 'Anak buah bermasalah', sub: `${NMAP[S.siulQ.id].name} nunggu di belakang Gudang Tua, malam`, fn: () => dlg({ who: n, text: `${NMAP[S.siulQ.id].name} udah saya "yakinin". Malam ini dia nunggu di belakang Gudang Tua. Sisanya urusan kamu. Bicara baik-baik.` }) });
+  if (!tr.length) return;
+  ch.push({ t: 'Beresin anak buah bermasalah', sub: tr.map(id => NMAP[id].name).join(', ') + ' · Rp 5 jt per orang', cls: 'gold', fn: () => dlg({ who: n, text: 'Anak buah yang nggak setia itu kayak bom waktu. Siapa yang mau saya "ajak ngobrol" duluan?', choices: tr.map(id => ({ t: NMAP[id].name, sub: S.crew[id].kabur ? 'Kabur bawa ' + fmt(S.crew[id].kabur.cash) : S.crew[id].cepu ? 'Ketahuan cepu' : 'Kesetiaan ' + Math.round(S.crew[id].loyal) + '%', fn: () => {
+    if (!payable(5e6)) return toast('Uangnya kurang. Butuh Rp 5 jt.', 'bad');
+    pay(5e6); S.siulQ = { id, day: S.day };
+    dlg({ who: n, text: S.crew[id].kabur ? `Saya punya kenalan di terminal. ${NMAP[id].name} ketemu, lagi ngumpet di kos-kosan murah. Malam ini dia saya bawa ke belakang Gudang Tua.\n\nJangan kasar. Dia masih pegang sebagian duitmu.` : `Laporan ${NMAP[id].name} ke polisi bisa saya "hilangkan". Malam ini dia saya suruh nunggu di belakang Gudang Tua. Kamu yang ngomong, bikin dia setia lagi.` });
+  } })).concat([{ t: 'Nanti aja' }]) }) });
+}
+function siulScene(n) {
+  const c = S.crew[n.id], kab = c.kabur;
+  dlg({ who: n, text: kab ? 'Bos... gue khilaf. Duitnya kebanyakan, gue panik. Sebagian masih ada. Gue balikin.\n\n(Siul Goodman berdiri di belakang, senyum tipis.)' : (c.cepu ? 'Polisi yang nyari gue duluan, Bos. Gue cuma... takut. Tapi pengacara lu udah ngurus semuanya.' : 'Gue capek, Bos. Kerja mati-matian, nggak pernah dihargain.'), choices: [
+    { t: 'Maafin + kasih bonus', sub: 'Rp 1 jt · kesetiaan jadi 75%', cls: 'gold', fn: () => {
+      if (!payable(1e6)) return toast('Uangnya kurang', 'bad');
+      pay(1e6); let back = 0; if (kab) { back = Math.round(kab.cash * 0.6); S.dirty += back; c.kabur = null; c.hired = true; }
+      c.loyal = 75; c.bonus = S.day; c.mogok = 0; if (c.cepu) { c.cepu = 0; S.curiga = clamp(S.curiga - 15, 0, 100); } S.siulQ = null;
+      dlg({ who: n, mood: 'senang', text: 'Makasih, Bos. Gue nggak bakal ngulangin.' + (back ? `\n\n(Dia balikin ${fmt(back)} uang gelap.)` : '') + (kab ? '' : '\n\n(Laporan ke polisi dicabut, curiga -15.)') });
+    } },
+    { t: 'Pecat aja', cls: 'red', fn: () => { if (kab) { S.dirty += Math.round(kab.cash * 0.3); c.kabur = null; } c.hired = false; c.cepu = 0; S.siulQ = null; dlg({ who: n, text: 'Oke. Gue pergi. Tenang, gue nggak bakal ngomong apa-apa lagi. Pengacara lu serem.' }); } },
+  ] });
+}
+// ===== E-Bank (aplikasi HP): transfer dari saldo bank =====
+function ebankApp() {
+  S.bank = S.bank || 0;
+  const people = NPCS.filter(n => S.npc[n.id].met && S.npc[n.id].status !== 'cepu');
+  const cat = n => S.spouse === n.id ? 'Istri' : (S.crew[n.id] && S.crew[n.id].hired) ? 'Anak buah' : isDate(n) ? 'Gebetan' : 'Warga';
+  const order = n => ['Istri', 'Anak buah', 'Gebetan', 'Warga'].indexOf(cat(n));
+  const rows = people.sort((a, b) => order(a) - order(b)).map(n => `<div class="row"><canvas data-por="${n.id}" width="80" height="80" style="width:40px;height:40px"></canvas><div class="info"><div class="nm">${n.name}</div><div class="ds">${cat(n)}${n.id === 'bima' && S.crew.bima && S.crew.bima.hired ? ' · modal dipegang ' + fmt(S.crew.bima.cash || 0) : ''}</div></div><button class="btn" data-a="tf" data-v="${n.id}">Transfer</button></div>`).join('');
+  const gus = S.boss && S.boss.q >= 5 ? `<div class="row"><div class="info"><div class="nm">Gus Kering</div><div class="ds">Pesan bahan, diantar ke pabrik</div></div><button class="btn" data-a="gus">Transfer</button></div>` : '';
+  phoneView('E-Bank', `<div class="note">Saldo Bank Sukamaju: <b style="color:var(--gold)">${fmt(S.bank)}</b>. Transfer dari saldo bank (setor dulu di teller kalau kosong).</div>` + gus + rows);
+  document.querySelectorAll('#phBody canvas[data-por]').forEach(c => drawPorHead(c, NMAP[c.dataset.por].look));
+  bindBtns({ tf: id => { phoneClose(); ebankAmount(NMAP[id]); }, gus: () => { phoneClose(); orderMenu(); } });
+}
+function ebankAmount(n) {
+  const isBima = n.id === 'bima' && S.crew.bima && S.crew.bima.hired;
+  const amts = [100000, 500000, 1e6, 5e6, 20e6];
+  const ch = amts.map(a => ({ t: fmt(a), sub: S.bank < a ? 'Saldo kurang' : '', dis: S.bank < a, why: 'Saldo bank kurang', fn: () => ebankSend(n, a, isBima ? 'modal' : 'kirim') }));
+  if (isBima) ch.unshift({ t: 'Kirim bonus Rp 500 rb', sub: 'Kesetiaan +15', dis: S.bank < 500000, why: 'Saldo bank kurang', fn: () => ebankSend(n, 500000, 'bonus') });
+  ch.push({ t: 'Batal' });
+  dlg({ name: 'E-Bank', text: `Transfer ke ${n.name}.` + (isBima ? '\n\nUang yang kamu kirim jadi modal Pak Bima buat beli bahan & jualan tiap malam. Hati-hati: kalau kesetiaannya di bawah 50% dan modalnya Rp 20 jt ke atas, dia bisa kabur bawa duit.' : '') + `\n\nSaldo: ${fmt(S.bank)}`, choices: ch });
+}
+function ebankSend(n, a, mode) {
+  if (S.bank < a) return toast('Saldo bank kurang', 'bad');
+  S.bank -= a; Audio8.sfx.coin(); const c = S.crew[n.id], st = S.npc[n.id];
+  if (mode === 'modal') { c.cash = (c.cash || 0) + a; return toast(`Modal ${fmt(a)} dikirim ke Pak Bima. Total modal dia: ${fmt(c.cash)}.`, 'good'); }
+  let msg = `Transfer ${fmt(a)} ke ${n.name} berhasil.`;
+  if (c && c.hired) { const up = mode === 'bonus' ? 15 : Math.min(30, Math.max(3, Math.round(a / 1e6 * 12))); c.loyal = clamp(c.loyal + up, 0, 100); c.bonus = S.day; msg += ` Kesetiaan +${up}%.`; }
+  else if (st.tf !== S.day && a >= 100000) { st.tf = S.day; const h = S.spouse === n.id || isDate(n) ? (a >= 500000 ? 2 : 1) : (a >= 500000 ? 1 : 0); if (h) { addHeart(n.id, h, true); msg += ` ${n.name} seneng banget!`; } }
+  else msg += ' (Hatinya udah naik dari transferan hari ini.)';
+  toast(msg, 'good');
 }
 
 // ===== SD NEGERI SUKAMAJU: lorong, 6 kelas, ruang kepala sekolah =====
@@ -3399,7 +3537,8 @@ const CREW_OFFER = {
 
 // ----- logika -----
 const MEET_SPOT = [48.5, 54.6]; // belakang Gudang Tua (sisi utara)
-function meetNow() { return !!(S.meet && S.min >= 19 * 60 && S.min < 25 * 60); }
+function meetId() { return S.siulQ ? S.siulQ.id : S.meet ? S.meet.id : null; }
+function meetNow() { return !!(meetId() && S.min >= 19 * 60 && S.min < 25 * 60); }
 function curhatOption(n, ch) {
   const st = S.npc[n.id];
   if (!CURHAT[n.id] || st.heart < 8 || st.status === 'cepu' || st.status === 'menjauh') return;
@@ -3562,7 +3701,8 @@ function isVisible(e) {
   if (S.spouse === n.id) return m >= 6 * 60 && m < 22 * 60;
   if (n.nightOnly) return m >= 19 * 60 && m < 26 * 60;
   if (n.patrol) return m >= 8 * 60 && m < 25 * 60;
-  if (S.meet && S.meet.id === n.id && meetNow()) return true;
+  if (meetId() === n.id && meetNow()) return true;
+  if (S.crew[n.id] && S.crew[n.id].kabur) return false;
   return m >= 6.5 * 60 && m < 21.5 * 60;
 }
 function curZone(e) {
@@ -3649,7 +3789,7 @@ function dlg(o) {
   $('dName').textContent = name; $('dSub').textContent = sub; $('dSub').classList.toggle('hide', !sub);
   document.querySelector('.dtab').classList.toggle('hide', !name);
   const hr = $('dHeart');
-  if (npc && S && S.npc[npc.id] && !npc.noHeart) { hr.innerHTML = heartsHTML(S.npc[npc.id].heart); hr.classList.remove('hide'); } else hr.classList.add('hide');
+  if (npc && S && S.npc[npc.id] && !npc.noHeart) { hr.innerHTML = heartsHTML(S.npc[npc.id].heart, hMax(npc) / 2); hr.classList.remove('hide'); } else hr.classList.add('hide');
   const dt = $('dText'); dt.textContent = '';
   clearInterval(typeTimer); let i = 0; const txt = o.text || '';
   typeTimer = setInterval(() => { i += 2; dt.textContent = txt.slice(0, i); if (i % 6 === 0 && o.who && o.who !== 'me') Audio8.sfx.talk(); if (i >= txt.length) clearInterval(typeTimer); }, 16);
@@ -3691,7 +3831,9 @@ function addCuriga(v, why) {
 }
 function flash() { const f = $('flash'); f.style.opacity = '0.35'; setTimeout(() => f.style.opacity = '0', 180); }
 function addHeart(id, v, silent) {
-  const st = S.npc[id]; const before = st.heart; st.heart = clamp(st.heart + v, 0, 10);
+  const st = S.npc[id]; const before = st.heart;
+  if (v > 0 && isDate(NMAP[id]) && S.spouse !== id) { st.hfrac = (st.hfrac || 0) + v * 0.5; v = Math.floor(st.hfrac); st.hfrac -= v; if (!v) { if (!silent) toast(`${NMAP[id].name} makin suka sama kamu`, 'good'); return; } } // cewek yang bisa dipacarin: hatinya naik lebih susah
+  st.heart = clamp(st.heart + v, 0, hMax(NMAP[id]));
   if (!silent && v > 0) { Audio8.sfx.heart(); toast(`${NMAP[id].name} +${v} hati`, 'good'); }
   if (!silent && v < 0) toast(`${NMAP[id].name} ${v} hati`, 'bad');
   if (!silent && before < 8 && st.heart >= 8 && CURHAT[id] && !st.curhat) setTimeout(() => toast(`${NMAP[id].name} kayaknya pengen cerita sesuatu. Ajak ngobrol serius.`, 'good'), 900);
@@ -3819,7 +3961,7 @@ function talkTo(e) {
   st.met = true; if (n.id === 'bram') S.qf.bram = 1;
   // arah hadap
   const dx = player.x - e.x, dy = player.y - e.y; e.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); e.wait = 3;
-  if (S.meet && S.meet.id === n.id && e.meetHere && meetNow()) return meetScene(n);
+  if (meetId() === n.id && e.meetHere && meetNow()) return S.siulQ && S.siulQ.id === n.id ? siulScene(n) : meetScene(n);
   // konfrontasi tetangga
   if (n.type === 'tetangga' && st.tahu >= 60 && !st.confronted && S.rank >= 1) return confront(n);
   // quest
@@ -3847,9 +3989,10 @@ function talkTo(e) {
   if (n.type === 'pengacara' && kancilJailed()) ch.push({ t: 'Bebasin Si Kancil', sub: S.lawyer ? 'Rp 2,5 jt (boleh uang gelap)' : 'Sewa Siul Goodman dulu', cls: 'gold', dis: !S.lawyer, why: 'Sewa Siul Goodman dulu', fn: () => { if (!payable(2.5e6)) return toast('Uangnya kurang. Butuh Rp 2,5 jt.', 'bad'); pay(2.5e6); S.crew.kancil.jailed = false; S.crew.kancil.loyal = clamp(S.crew.kancil.loyal + 20, 0, 100); crewLog('kancil', 'dibebasin Siul Goodman'); dlg({ who: n, text: 'Klienmu udah keluar. Berkas penangkapannya... ya, ada yang "kurang lengkap". Jangan tanya detailnya.\n\n(Si Kancil bebas, kesetiaan naik.)' }); } });
   const cepus = NPCS.filter(x => S.npc[x.id].status === 'cepu');
   if (n.type === 'pengacara' && cepus.length) ch.push({ t: 'Urus warga yang cepu', sub: S.lawyer ? `${cepus.length} orang · Rp 5 jt per orang` : 'Sewa Siul Goodman dulu', dis: !S.lawyer, why: 'Sewa Siul Goodman dulu', fn: () => { const x = cepus[0]; if (!payable(5e6)) return toast('Uangnya kurang. Butuh Rp 5 jt.', 'bad'); pay(5e6); S.npc[x.id].status = 'menjauh'; S.curiga = clamp(S.curiga - 10, 0, 100); dlg({ who: n, text: `${x.name} udah saya "ajak ngobrol". Laporannya dicabut, dan dia nggak bakal ganggu kamu lagi. Jangan tanya caranya.\n\n(${x.name} berhenti ngawasin kamu, curiga -10.)` }); } });
+  if (n.type === 'pengacara') siulOptions(n, ch);
   if (n.type === 'pengacara') ch.push({ t: S.lawyer ? 'Berhenti pakai jasa' : 'Sewa pengacara', sub: S.lawyer ? 'Kontrak diputus' : 'Rp 1,5 jt per minggu', fn: () => lawyerToggle(n) });
   if (n.type === 'jodoh' || n.nikah) jodohOptions(n, ch);
-  familyOptions(n, ch);
+  familyOptions(n, ch); wifeOptions(n, ch);
   if (n.id === 'ratna') ch.push({ t: 'Kerja sampingan di sekolah', sub: 'Guru honorer atau satpam sekolah', fn: () => dlg({ who: n, text: 'Sekolah ini kekurangan tenaga. Mau bantu? Bayarannya nggak gede, tapi berkah.', choices: [jobChoice('guru'), jobChoice('satpamsd'), { t: 'Nanti dulu' }] }) });
   if (n.id === 'ratna') ch.push({ t: 'Investasi ke sekolah', sub: 'Nama baik + perlindungan', fn: () => schoolMenu() });
   if (st.status !== 'cepu' && st.status !== 'menjauh' && st.status !== 'dingin' && !e.inRoom) {
@@ -3993,7 +4136,7 @@ const CREW = {
   kancil: { cost: 1.5e6, wage: 150000, heart: 8, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Kurir: tiap hari ngambil barang dari gudang terus dijualin sendiri. Kalau kamu punya warung, stok warung juga diisi. Curiga dari jualanmu turun.' },
   yoga: { cost: 2e6, wage: 200000, heart: 8, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Tukang racik: tiap malam racik sendiri di gudang sampai 3 kali per jenis barang pakai bahan yang ada. Kualitasnya 80-90%. Kamu nggak perlu racik lagi, cukup beli bahan dari Om Bram.' },
   rini: { cost: 3e6, wage: 300000, heart: 8, req: () => S.warung.lele.owned || S.warung.ayam.owned, reqTxt: 'Punya warung dulu', desc: 'Bendahara: cuci uang gelap jadi bersih Rp 3 jt/hari.' },
-  bima: { cost: 10e6, wage: 500000, heart: 8, req: () => S.rank >= 3, reqTxt: 'Jadi Bandar Kampung dulu', desc: 'Pengawal: bantu kabur pas razia, deteksi intel.' },
+  bima: { cost: 10e6, wage: 500000, heart: 8, req: () => S.rank >= 3, reqTxt: 'Jadi Bandar Kampung dulu', desc: 'Pengawal + pengatur jual beli: kirim modal lewat HP > E-Bank, tiap malam dia beli bahan (ke Gus Kering/Om Bram) dan jualin barang gudang. Juga bantu kabur pas razia & deteksi intel.' },
 };
 // anak buah jualan dari gudang: hasilnya {n, earn}
 // jualan anak buah per malam: Serbuk Bintang paling banyak, barang lain jatahnya sendiri
@@ -4046,7 +4189,7 @@ function crewOptions(n, ch) {
     if (n.id === 'yoga') ch.push({ t: 'Suruh racik sekarang', sub: 'Pakai bahan di gudang · sekali sehari', cls: 'gold', fn: () => crewNow(n) });
     if (n.id === 'rini') ch.push({ t: 'Suruh cuci uang sekarang', sub: 'Sampai ' + fmt(riniCap()) + ' · sekali sehari', cls: 'gold', fn: () => crewNow(n) });
     ch.push({ t: 'Cek anak buah', sub: 'Kesetiaan ' + Math.round(st.loyal) + '%', fn: () => dlg({ who: n, text: `${c.desc}\nGaji: ${fmt(c.wage)}/hari (dibayar otomatis pas kamu tidur).\nKesetiaan: ${Math.round(st.loyal)}%${S.crewLog && S.crewLog[n.id] ? '\nLaporan terakhir: ' + S.crewLog[n.id] : ''}` }) });
-    ch.push({ t: 'Kasih bonus', sub: 'Rp 500 rb · kesetiaan +15', fn: () => { if (!payable(500000)) return toast('Uangnya kurang', 'bad'); pay(500000); st.loyal = clamp(st.loyal + 15, 0, 100); dlg({ who: n, text: 'Siap, Bos! Makasih!' }); } });
+    ch.push({ t: 'Kasih bonus', sub: 'Rp 500 rb · kesetiaan +15', fn: () => { if (!payable(500000)) return toast('Uangnya kurang', 'bad'); pay(500000); st.loyal = clamp(st.loyal + 15, 0, 100); st.bonus = S.day; dlg({ who: n, text: 'Siap, Bos! Makasih!' }); } });
     ch.push({ t: 'Pecat', cls: 'red', fn: () => { st.hired = false; st.loyal = 30; dlg({ who: n, text: 'Oke. Tapi jangan lupa, gue tahu banyak.' }); } });
   } else {
     const sn = S.npc[n.id];
@@ -4090,7 +4233,7 @@ function jodohOptions(n, ch) {
   if (S.spouse === n.id) return;
   const opp = (S.gender === 'm' && n.g === 'f') || (S.gender === 'f' && n.g === 'm');
   if (!opp || S.spouse || st.ex) return;
-  if (st.heart >= 4) ch.push({ t: 'Ajak jalan sore', sub: 'Rp 100 rb · hati +2 · sekali sehari', fn: () => {
+  if (st.heart >= 8) ch.push({ t: 'Ajak jalan sore (pacaran)', sub: 'Rp 100 rb · sekali sehari', fn: () => {
     if (st.dated === S.day) return toast('Udah jalan hari ini', 'bad');
     if (S.min < 15 * 60) return toast('Ajak jalannya sore aja (setelah jam 15:00)', 'bad');
     if (!payable(100000)) return toast('Uangnya kurang', 'bad');
@@ -4098,9 +4241,10 @@ function jodohOptions(n, ch) {
     dlg({ who: n, text: pick(['Makasih ya, seru banget hari ini.', 'Aku jarang ketawa selepas ini.', 'Bakso tadi enak. Kapan-kapan lagi ya.']) });
   }
   });
-  if (st.heart >= 8 && st.restu !== true && st.restu !== 'tolak' && n.kampung) ch.push({ t: 'Ketemu orang tuanya', sub: `Kampung halaman: ${n.kampung} · butuh mobil · bensin Rp 150 rb`, cls: 'gold', fn: () => goKampung(n) });
-  if (st.heart >= 8) lamaranOption(n, ch);
-  if (st.heart >= 8) ch.push({ t: 'Lamar!', sub: 'Butuh restu + permintaannya + Cincin Emas + Rumah Gedong', cls: 'gold', fn: () => propose(n) });
+  if (st.heart >= 10 && st.restu !== true && st.restu !== 'tolak' && n.kampung) ch.push({ t: 'Ketemu orang tuanya', sub: `Kampung halaman: ${n.kampung} · butuh mobil · bensin Rp 150 rb`, cls: 'gold', fn: () => goKampung(n) });
+  if (st.heart < 8) ch.push({ t: 'Ajak pacaran', sub: 'Butuh 4 hati', dis: true, why: 'Belum cukup akrab (pacaran butuh 4 hati, nikah 5 hati)' });
+  if (st.heart >= 10) lamaranOption(n, ch);
+  if (st.heart >= 10) ch.push({ t: 'Lamar!', sub: 'Butuh restu + permintaannya + Cincin Emas + Rumah Gedong', cls: 'gold', fn: () => propose(n) });
 }
 function propose(n) {
   const st = S.npc[n.id];
@@ -4459,7 +4603,8 @@ function sleep(passOut) {
   let dirtyIn = 0, cleanIn = 0, soldTot = 0;
   const kedokF = 1 - 0.3 * (S.gudang.kedok || 0);
   S.crewDone = S.crewDone || {};
-  const hired = id => S.crew[id] && S.crew[id].hired;
+  const hired = id => S.crew[id] && S.crew[id].hired && S.crew[id].mogok !== S.day;
+  bimaBuy(rep); crewLoyaltyNight(rep);
   // Mas Yoga racik dulu, biar Kancil & Bang Jago bisa langsung jualin
   if (hired('yoga')) {
     if (S.crewDone.yoga === S.day) rep.push('Mas Yoga: udah racik hari ini.');
@@ -4488,6 +4633,7 @@ function sleep(passOut) {
     for (const p of PRODUCTS) { const n = Math.min(wCap(p.id, k), w.stock[p.id] || 0); if (n <= 0) continue; w.stock[p.id] -= n; const earn = Math.round(n * S.prices[p.id] * 0.9 * (0.6 + 0.6 * S.gudang.q[p.id] / 100)); dirtyIn += earn; soldTot += n; S.curiga = clamp(S.curiga + n * (p.id === 'bintang' ? 0.05 : (S.crew.kancil && S.crew.kancil.hired ? 0.075 : 0.1)), 0, 100); }
   }
   // Bang Jago jual dari gudang
+  dirtyIn += bimaSell(rep);
   if (hired('jago')) {
     if (S.crewDone.jago === S.day) rep.push('Bang Jago: udah jualan hari ini.');
     else { const r = crewSell('jago'); dirtyIn += r.earn; soldTot += r.n; const t = r.n ? `jual ${r.n} paket (${fmt(r.earn)})` : 'nganggur, gudang kosong. Racik dulu di gudang'; crewLog('jago', t); rep.push('Bang Jago: ' + t + '.');
@@ -4503,9 +4649,9 @@ function sleep(passOut) {
   // gaji anak buah
   for (const id in S.crew) {
     const c = S.crew[id]; if (!c.hired) continue; const wage = CREW[id].wage;
-    if (payable(wage)) { pay(wage); c.loyal = clamp(c.loyal + 1, 0, 100); }
+    if (payable(wage)) { pay(wage); }
     else { c.loyal -= 25; rep.push(`${NMAP[id].name} nggak digaji! Kesetiaan turun.`); }
-    if (c.loyal < 20) { c.hired = false; addCuriga(30); rep.push(`${NMAP[id].name} kabur dan ngelapor ke polisi! Curiga +30.`); }
+    if (c.loyal < 20) { c.hired = false; c.kabur = { cash: 0, day: S.day }; addCuriga(30); rep.push(`${NMAP[id].name} kabur dan ngelapor ke polisi! Curiga +30. Siul Goodman bisa bantu nyari dia.`); }
   }
   // tetangga makin tahu
   const soldToday = S.stats.sold - (S.soldAtDayStart || 0);
@@ -4672,7 +4818,7 @@ function openMenu(tab) {
       const badge = { cepu: ' · <span style="color:#e5533d">CEPU</span>', diam: ' · <span style="color:#5bc66a">Diam</span>', kawan: ' · <span style="color:#5aa7e0">Kawan</span>', menjauh: ' · Menjauh', nasihat: ' · <span style="color:#f2c14e">Ngasih waktu</span>' }[st.status] || '';
       const tr = st.trait && st.heart >= 6 ? `<div class="ds">Sifat: ${st.heart >= 9 ? TRAITS[st.trait].name + ' · ' : ''}${TRAITS[st.trait].hint}</div>` : '';
       const tahu = (n.type === 'tetangga' || n.type === 'jodoh') && S.rank >= 1 ? `<div class="ds">Curiga ke kamu</div><div class="mini"><i style="width:${st.tahu}%"></i></div>` : '';
-      html += `<div class="row"><canvas data-por="${n.id}" width="80" height="80" style="width:40px;height:40px"></canvas><div class="info"><div class="nm">${n.name}${badge}</div><div class="ds">${n.job}</div><div>${heartsHTML(st.heart)}</div>${tr}${tahu}</div></div>`;
+      html += `<div class="row"><canvas data-por="${n.id}" width="80" height="80" style="width:40px;height:40px"></canvas><div class="info"><div class="nm">${n.name}${badge}</div><div class="ds">${n.job}</div><div>${heartsHTML(st.heart, hMax(n) / 2)}</div>${tr}${tahu}</div></div>`;
     }
   } else if (tab === 'tas') {
     html += `<div class="sec">Barang dagangan</div>` + PRODUCTS.map(p => `<div class="kv"><span style="color:${p.col}">${p.name}</span><b>${S.bag[p.id]} (kualitas ${S.bagQ[p.id]}%)</b></div>`).join('');
@@ -4722,6 +4868,7 @@ function showTitle() {
 }
 // daftar update (paling baru di atas), biar kelihatan update udah masuk atau belum
 const UPDATES = [
+  ['22 Des (istri, hati, e-bank, anak buah)', ['Cewek yang bisa dipacarin sekarang hatinya sampai 7: pacaran (ajak jalan) mulai 4 hati, ketemu orang tua & lamar 5 hati. Naik hatinya lebih susah', 'Istri bisa dimintain masakan atau kerajinan, besok paginya ambil di dapur. Bisa gosong atau gagal juga! Masakan buat energi, kerajinan bisa dijual atau dipajang', 'Pamit ke istri sebelum keluar: hati naik, kadang dikasih bekal', 'Aplikasi E-Bank di HP: transfer dari saldo bank ke siapa aja. Ke istri/gebetan bikin hati naik, ke anak buah bikin kesetiaan naik, ke Gus Kering buat pesan bahan', 'Pak Bima sekarang ngatur jual beli: kirim modal lewat E-Bank, tiap malam dia beli bahan dan jualin barang gudang', 'Kesetiaan anak buah turun 5% seminggu kalau nggak dikasih bonus. Di bawah 50% bisa mogok, cepu ke polisi, atau kabur bawa modal (Pak Bima kalau megang Rp 20 jt ke atas)', 'Anak buah bermasalah bisa diberesin lewat Siul Goodman: Rp 5 jt, terus ketemuan di belakang Gudang Tua']],
   ['22 Des (perbaikan)', ['Mbak Rini kalau udah jadi istri: "Suruh cuci uang sekarang" sampai Rp 10 jt (ikut buff istri)', 'Bank sekarang ada namanya di peta', 'Rumah Gedong yang udah dibeli namanya jadi Rumah (nama kamu), nggak keliatan dijual lagi', 'HP > Misi: misi Gus Kering, titipan warga, ketemuan, curhat, restu, dan lamaran masuk ke Misi sampingan', 'Rumah: kasur king pindah ke lantai bawah, naik ke lantai 2 pakai tangga beneran di pinggir tembok', 'Murid, guru, satpam, dokter, teller, pasien, pelanggan, orang tua calon istri sekarang potretnya pixel juga']],
   ['22 Des (pernikahan)', ['Mbak Rini udah tahu kerjaan kamu (dia bendahara kamu), jadi kalau dinikahin dia langsung dukung, nggak ada acara ngaku dan cerai', 'Pasangan yang udah tahu kerjaan kamu dari awal (anak buah, atau yang udah curiga banget) juga langsung dukung', 'Ngaku ke pasangan pas hatinya penuh (5 hati): 70% dukung, 30% nolak. Di bawah itu 50:50', 'Mantan yang udah dibayar uang tutup mulut tetap mau ngobrol, cuma dingin', 'Save lama: kalau Sari sempat minta cerai gara-gara bug ini, dia balik jadi istri kamu dan udah dukung kamu', 'Tiap istri punya buff sendiri (cek HP > Status): Mbak Rini cuci uang Rp 10 jt/hari lewat salon (berhenti dari salon: pindah ke warung ayam), Lina bunga bank 3%, Sari energi +20, Dinda pintar & nama baik, Mira diskon Toko Koh Acong, Ayu bunga gratis, Citra kualitas gudang, Laras warga makin suka, Tiara pintar +2, Rara duit manggung, Nisa gorengan gratis, Putri curiga polisi turun, Wulan dipercaya warga']],
   ['22 Des (karakter disamain)', ['Tokoh kecil yang jalan di kampung sekarang disamain sama potretnya: warna & gaya rambut (termasuk rambut dua warna), panjang rambut, warna hijab, motif baju (bunga, garis, kotak, batik), kacamata, kacamata hitam, peci, sorban, topi, baret, bandana, topi perawat, rompi Bang Jago, jas hitam & dasi merah']],
@@ -4837,7 +4984,7 @@ function update(dt) {
     if (vis && !e.vis) { const b = BMAP[e.n.home]; e.x = (b.spot[0] + 0.5) * T; e.y = (b.spot[1] + 0.5) * T; e.tx = null; }
     e.vis = vis;
     if (!vis) continue;
-    if (S.meet && S.meet.id === e.id && meetNow() && !e.follow) { if (!e.meetHere) { e.x = MEET_SPOT[0] * T; e.y = MEET_SPOT[1] * T; e.meetHere = 1; } e.dir = 'down'; e.anim = 0; continue; } else e.meetHere = 0;
+    if (meetId() === e.id && meetNow() && !e.follow) { if (!e.meetHere) { e.x = MEET_SPOT[0] * T; e.y = MEET_SPOT[1] * T; e.meetHere = 1; } e.dir = 'down'; e.anim = 0; continue; } else e.meetHere = 0;
     if (e.alert > 0) e.alert -= dt;
     if (e.wait > 0) { e.wait -= dt; e.anim = 0; continue; }
     if (e.tx === null) {
