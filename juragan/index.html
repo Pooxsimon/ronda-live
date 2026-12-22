@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:19-->
+<!DOCTYPE html><!--JG_VERSION:20-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -2406,12 +2406,14 @@ function questTarget() {
 function drawQuestArrow(cx, cy) { drawPointer(questTarget(), cx, cy, '#ffd34e', 28); }
 // penanda dari peta (biru)
 function wpTarget() {
+  if (S.meet && meetNow() && !room) return { x: MEET_SPOT[0] * T, y: MEET_SPOT[1] * T, name: 'Ketemuan: ' + NMAP[S.meet.id].name, meet: 1 };
   if (S.wp) { const b = BMAP[S.wp]; if (!b) { S.wp = null; return null; } return { x: (b.spot[0] + 0.5) * T, y: (b.spot[1] + 0.5) * T, name: shortName(b) || b.name }; }
   if (S.wpNpc) { const e = ents.find(e => e.id === S.wpNpc); if (!e || !e.vis) { S.wpNpc = null; return null; } return { x: e.x, y: e.y - 6, name: e.n.name, ent: 1 }; }
   return null;
 }
 function drawWaypoint(cx, cy) {
   const tg = wpTarget(); if (!tg) return;
+  if (tg.meet && Math.hypot(tg.x - player.x, tg.y - player.y) < 2.2 * T) return;
   if (Math.hypot(tg.x - player.x, tg.y - player.y) < 2.2 * T) { toast('Sampai di ' + tg.name + '!', 'good'); S.wp = null; S.wpNpc = null; return; }
   drawPointer(tg, cx, cy, '#5ab8ff', 40);
 }
@@ -2748,7 +2750,7 @@ function orangApp() {
   for (const id of Object.keys(CREW)) {
     const c = CREW[id], st = S.crew[id] || {};
     const status = st.hired ? (st.jailed ? 'DITAHAN' : 'Anak buahmu · setia ' + Math.round(st.loyal) + '%') : 'Belum direkrut';
-    html += card(id, KERJA[id], `${c.reqTxt.replace(' dulu', '')}, ${c.heart / 2} hati`, `Rekrut ${fmt(c.cost)} · gaji ${fmt(c.wage)}/hari`, status, st.hired ? '#2f8a3a' : '#7a5a3e');
+    html += card(id, KERJA[id], `${c.reqTxt.replace(' dulu', '')}, 4 hati + curhat`, `Rekrut ${fmt(c.cost)} · gaji ${fmt(c.wage)}/hari`, status, st.hired ? '#2f8a3a' : '#7a5a3e');
   }
   html += '<div class="sec">Orang dalam</div>';
   html += card('fahri', 'Pengacara. Kalau kamu ketangkep razia, 70% bisa bebasin kamu. Bisa bebasin Si Kancil (Rp 2,5 jt) dan beresin warga yang cepu (Rp 5 jt/orang).', '', 'Sewa Rp 1,5 jt/minggu', S.lawyer ? 'Pengacaramu' : 'Belum disewa', S.lawyer ? '#2f8a3a' : '#7a5a3e');
@@ -2760,6 +2762,431 @@ function orangApp() {
   html += card('sinta', 'Polisi paling lurus, nggak bisa disogok. Dia yang mimpin razia. Kalau dia liat kamu transaksi, curiga +18 dan kamu diawasin seminggu. Hindari jualan di dekat dia.', '', 'Nggak bisa diajak kerja sama', 'Bahaya', '#d8432f');
   phoneView('Orang', html);
   document.querySelectorAll('#phBody canvas[data-por]').forEach(c => drawPorHead(c, NMAP[c.dataset.por].look));
+}
+
+// ---------- CURHAT 4 HATI ----------
+// Tiap NPC punya satu cerita serius yang keluar pas hatinya udah 4 (st.heart >= 8).
+// Baris yang diawali "> " diucapkan tokoh utama.
+const CURHAT = {
+  // ===== calon anak buah =====
+  jago: [
+    'Bos... boleh gue ngomong serius bentar? Jarang-jarang gue begini.',
+    'Makasih ya, udah nemenin gue selama ini. Lu satu-satunya orang di kampung ini yang mau duduk lama sama gue.',
+    'Selama ini warga selalu takut sama gue. Anak kecil lari kalau gue lewat. Ibu-ibu narik anaknya masuk rumah.',
+    'Padahal gue cuma pengen baik. Gue pengen damai. Gue nggak pengen cari ribut lagi.',
+    '> Kenapa mereka segitu takutnya, Bang?',
+    'Dulu gue emang preman beneran. Malakin pedagang pasar, berantem tiap malam. Codet ini kenang-kenangan dari zaman itu.',
+    'Tapi gue udah taubat. Udah lima tahun gue nggak mukul orang. Tiap Jumat gue salat di saf paling belakang, biar nggak ada yang lihat.',
+    'Masalahnya, gue bingung. Gue nggak ada kerjaan. Ngelamar jadi satpam ditolak, jadi kuli ditolak. Semua lihat tato sama codet, langsung geleng.',
+    'Kadang gue mikir, buat apa taubat kalau tetap dianggap sampah...',
+    '> Bang, jangan ngomong gitu.',
+  ],
+  kancil: [
+    'Bos, gue mau cerita. Tapi jangan diketawain ya.',
+    'Lu tahu kenapa gue dipanggil Kancil? Bukan cuma karena gigi gue. Dari kecil gue emang harus lari. Lari dari tukang tagih utang.',
+    'Bapak gue kabur pas gue kelas 4 SD. Ninggalin utang ke rentenir. Tiap minggu orangnya datang ke rumah, gedor-gedor pintu.',
+    'Gue berhenti sekolah kelas 6. Kerja angkut barang di pasar, biar adik gue dua-duanya tetap sekolah.',
+    '> Adik-adikmu sekarang gimana?',
+    'Yang gede udah SMA. Pinter banget dia, Bos. Rangking satu terus. Cita-citanya jadi dokter.',
+    'Tapi biaya kuliah dokter itu... gue lari dari pagi sampai malam juga nggak bakal kekejar.',
+    'Gue cuma nggak mau dia berhenti sekolah kayak gue. Cukup gue aja yang bodoh.',
+  ],
+  yoga: [
+    'Mas, aku boleh cerita sesuatu? Ini belum pernah aku ceritain ke siapa pun.',
+    'Aku dulu kuliah farmasi. Tinggal satu semester lagi lulus jadi apoteker.',
+    'Terus ayahku kena gagal ginjal. Harus cuci darah dua kali seminggu. BPJS nutup sebagian, tapi sisanya tetap gede.',
+    'Aku cuti kuliah buat kerja. Cutinya jadi setahun, dua tahun, tiga tahun. Sekarang statusku udah dikeluarin dari kampus.',
+    '> Ayahmu sekarang gimana?',
+    'Masih cuci darah. Tiap malam aku ngitung: obat sekian, ongkos sekian, gaji sekian. Hasilnya selalu minus.',
+    'Ironis ya, Mas. Tiap hari aku nyiapin obat buat orang lain, tapi nggak bisa beliin obat yang bagus buat ayahku sendiri.',
+    'Kadang aku ngerasa ilmuku sia-sia. Teliti, rajin, hafal semua takaran... terus buat apa?',
+  ],
+  rini: [
+    'Kamu... beneran mau dengerin? Ini agak berat buatku.',
+    'Kamu pasti udah denger gosip soal aku. Katanya aku dulu jadi LC di Jakarta. Katanya aku jalan sama om-om, makanya bisa buka salon.',
+    'Itu nggak bener. Aku kerja jadi kasir di karaoke keluarga, bukan pemandu. Aku nabung delapan tahun buat salon ini. Delapan tahun.',
+    'Tapi orang lebih suka percaya gosip. Karena aku dandan, karena aku masih sendiri, karena aku pulang malam.',
+    '> Kamu nggak pernah coba jelasin?',
+    'Udah. Makin aku jelasin, makin mereka yakin aku bohong. Ada ibu-ibu yang sengaja nggak mau potong rambut di sini.',
+    'Yang paling sakit, nggak ada laki-laki yang serius sama aku. Yang deketin cuma yang ngira aku "gampang".',
+    'Orang tuaku di Karawang sampai malu keluar rumah. Ibu nangis tiap aku telepon.',
+    'Makasih ya, kamu satu-satunya yang nggak pernah nanya "emang bener ya?".',
+  ],
+  bima: [
+    '...Duduk. Saya jarang ngomong panjang. Tapi kamu sudah sering nemenin saya ngopi di sini.',
+    'Mata ini hilang di Aceh, tahun 2003. Pecahan granat. Saya selamat, dua teman saya tidak.',
+    'Setelah itu saya dipensiunkan dini. Uang pensiunnya kecil. Cukup buat kopi, tidak cukup buat hidup.',
+    'Istri saya pergi tiga tahun setelahnya. Katanya saya bukan orang yang sama lagi. Mungkin dia benar. Saya masih sering kebangun jam tiga pagi, keringetan.',
+    '> Pak Bima tinggal sendiri sekarang?',
+    'Sendiri. Anak saya di Surabaya, jarang telepon. Saya tidak menyalahkan dia.',
+    'Saya buka warkop ini supaya ada alasan bangun pagi. Tapi pelanggannya makin sepi.',
+    'Saya cuma punya satu keahlian: menjaga. Menjaga pos, menjaga teman. Tapi tidak ada lagi yang perlu saya jaga.',
+  ],
+  // ===== tetangga =====
+  eko: [
+    'Dik, saya mau curhat. Tapi jangan bilang istri saya ya.',
+    'Saya udah dua puluh tahun jadi satpam komplek. Dua puluh tahun jaga rumah orang kaya, rumah saya sendiri bocor kalau hujan.',
+    'Minggu lalu saya dipanggil pengelola. Katanya komplek mau pakai CCTV sama satpam dari perusahaan outsourcing. Yang muda-muda.',
+    '> Jadi Pak Eko...',
+    'Kontrak saya habis bulan depan. Umur saya 52. Siapa yang mau nerima satpam tua?',
+    'Anak saya baru masuk SMP. Seragamnya aja belum lunas.',
+    'Makanya kumis ini saya pelintir terus, Dik. Biar kelihatan masih gagah. Padahal dalam hati udah ciut.',
+  ],
+  iza: [
+    'Nak, duduk sini. Ibu mau ngomong.',
+    'Gorengan ini Ibu jualan dari jam lima pagi. Dulu almarhum suami yang bantu ngulek bumbu.',
+    'Dia meninggal tiga tahun lalu. Kecelakaan motor pas pulang belanja minyak. Sejak itu Ibu sama Nisa berdua aja.',
+    '> Nisa itu... anak Ibu?',
+    'Keponakan, Nak. Ibunya Nisa, adik Ibu, kerja jadi TKW di Malaysia dan sudah lima tahun nggak ada kabar. Nisa Ibu anggap anak sendiri.',
+    'Ibu cuma takut satu hal. Kalau Ibu kenapa-kenapa, Nisa sama siapa?',
+    'Makanya Ibu goreng terus, Nak. Selama tangan Ibu masih kuat, wajan ini jangan sampai dingin.',
+  ],
+  tata: [
+    'Eh, sini deh. Tapi ini bukan gosip ya. Ini... tentang aku.',
+    'Orang bilang aku tukang ngerumpi. Iya sih, aku emang suka ngobrol. Tapi tahu nggak kenapa?',
+    'Suamiku kerja di kapal pesiar. Pulangnya setahun sekali, itu pun cuma dua minggu. Anak-anak udah kuliah di Bandung.',
+    'Rumah segede itu, isinya aku sama kucing. Kalau nggak ngobrol sama tetangga, aku bisa ngomong sama tembok.',
+    '> Bu Tata kesepian ya?',
+    'Kesepian banget. Kadang aku sengaja lama-lamain belanja di pasar, cuma biar ada yang nyapa.',
+    'Makanya maaf ya kalau aku suka kepo. Aku cuma pengen ngerasa masih ada yang peduli sama aku.',
+  ],
+  darto: [
+    'Nak, Bapak mau cerita soal penyesalan. Mumpung kamu masih muda.',
+    'Tiga puluh empat tahun Bapak jadi PNS di kantor kecamatan. Nggak pernah bolos, nggak pernah terima amplop. Bapak bangga.',
+    'Tapi Bapak terlalu sibuk jadi pegawai teladan. Lupa jadi bapak.',
+    'Anak Bapak satu-satunya, Arif, tumbuh tanpa Bapak lihat. Sekarang dia di Kalimantan. Lebaran kemarin dia nggak pulang. Katanya sibuk.',
+    '> Pak Darto udah coba telepon?',
+    'Sudah. Dia angkat, jawabnya pendek-pendek. Bapak ngerti. Dulu Bapak juga jawabnya pendek-pendek ke dia.',
+    'Kalau kamu nanti punya anak, Nak, jangan ulangi kesalahan Bapak. Kerja itu penting, tapi anak nggak bisa diulang.',
+  ],
+  sri: [
+    'Nak, Ibu mau minta pendapat. Ibu bingung.',
+    'Mata Ibu makin parah. Dokter puskesmas bilang katarak. Harus operasi, tapi antreannya enam bulan.',
+    'Penjahit kalau matanya rusak, ya selesai. Ini Ibu udah dua kali salah ukur baju pengantin. Untung pelanggannya baik.',
+    '> Ada yang bisa bantu jahit nggak, Bu?',
+    'Ibu pengen ngajarin anak-anak muda kampung sini menjahit. Biar keahlian Ibu nggak hilang. Tapi nggak ada yang mau. Semua mau kerja di pabrik atau jadi ojol.',
+    'Mesin jahit ini warisan ibu Ibu. Sudah empat puluh tahun. Rasanya sedih kalau nanti cuma jadi pajangan.',
+  ],
+  joko: [
+    'Bro, gue mau cerita. Lagi pusing banget gue.',
+    'Akun ojol gue kena suspend seminggu. Ada penumpang ngasih bintang satu, katanya gue ngebut. Padahal gue ngebut karena dia sendiri yang minta, telat kerja katanya.',
+    'Seminggu nggak narik itu artinya cicilan motor nunggak. Telat dua bulan, motor ditarik.',
+    '> Istrimu tahu?',
+    'Belum. Dia lagi hamil anak kedua. Gue nggak mau dia kepikiran. Tiap pagi gue tetap pamit pakai jaket ijo, padahal gue cuma muter-muter nyari kerjaan harian.',
+    'Gingsul gue ini kelihatan tiap senyum, Bro. Makanya gue senyum terus di depan dia. Biar dia kira semuanya baik-baik aja.',
+  ],
+  wati: [
+    'Nak, Ibu mau cerita sesuatu yang jarang Ibu ceritain.',
+    'Ibu ngajar ngaji udah dua puluh tahun. Ratusan anak di kampung ini Ibu ajarin dari iqro sampai khatam.',
+    'Tapi Ibu sendiri nggak punya anak. Delapan belas tahun menikah, belum dikasih.',
+    'Dulu sakit banget denger omongan orang. "Guru ngaji kok mandul." Ada yang bilang itu hukuman.',
+    '> Ibu nggak pantes digituin.',
+    'Ibu sudah ikhlas, Nak. Tiap ada murid Ibu yang khatam, rasanya kayak anak sendiri yang lulus.',
+    'Cuma kadang, pas malam takbiran, rumah Ibu sepi banget. Suami Ibu tidur duluan. Ibu duduk di teras dengerin anak-anak orang lain takbiran keliling.',
+  ],
+  hendra: [
+    'Kamu pikir saya orang kaya, ya? Duduk dulu, saya kasih tahu sesuatu.',
+    'Kos-kosan saya ada dua puluh kamar. Kelihatannya enak, tinggal terima duit tiap bulan.',
+    'Padahal tanahnya masih saya cicil ke bank. Ditambah saya kena tipu investasi bodong tahun lalu. Ratusan juta melayang.',
+    'Emas di leher ini? Sepuhan, bukan emas. Yang asli sudah saya jual diam-diam.',
+    '> Kenapa nggak jujur aja ke orang?',
+    'Gengsi, Dik. Dari muda saya dikenal juragan. Kalau orang tahu saya bangkrut, saya nggak sanggup keluar rumah.',
+    'Kadang saya iri sama Pak Eko. Hidupnya sederhana, tapi tidurnya nyenyak.',
+  ],
+  lina: [
+    'Boleh aku cerita tentang Mas Haris? Almarhum suamiku.',
+    'Kami nikah muda. Baru dua tahun, dia kena demam berdarah. Tiga hari di rumah sakit, terus... pergi.',
+    'Aku sempat nyalahin diri sendiri. Harusnya aku bawa dia ke dokter lebih cepat. Harusnya aku kuras bak mandi tiap minggu.',
+    '> Itu bukan salah kamu, Lin.',
+    'Aku tahu. Tapi rasa bersalahnya nggak hilang begitu aja.',
+    'Sekarang aku kerja di bank, rapi, senyum ke nasabah. Pulang ke rumah, sepi. Kadang aku masih masak dua piring karena kebiasaan.',
+    'Orang bilang janda itu harus cepat-cepat nikah lagi. Tapi aku takut. Takut sayang sama orang terus kehilangan lagi.',
+  ],
+  slamet: [
+    'Dik, sebagai RT, saya harusnya kuat. Tapi hari ini saya mau jujur.',
+    'Jadi RT itu nggak digaji, Dik. Cuma dapat insentif kecil dari kelurahan. Tapi semua masalah warga datang ke saya.',
+    'Ada yang ribut soal got, saya. Ada yang meninggal tengah malam, saya. Ada yang anaknya ketangkap tawuran, saya yang ke polsek.',
+    'Istri saya bilang saya lebih peduli warga daripada keluarga sendiri. Mungkin dia benar.',
+    '> Kenapa Bapak masih mau jadi RT?',
+    'Karena bapak saya dulu juga RT. Waktu bapak meninggal, satu kampung datang. Saya pengen kalau saya mati nanti, ada yang ngerasa kehilangan.',
+    'Tapi akhir-akhir ini kampung makin aneh, Dik. Banyak orang asing lewat malam-malam. Saya cuma bisa berdoa nggak ada apa-apa.',
+  ],
+  ijah: [
+    'Cu, sini duduk sama Nenek. Nenek mau cerita jaman dulu.',
+    'Nenek di teras ini terus bukan karena nggak ada kerjaan. Nenek nungguin cucu Nenek, si Dimas.',
+    'Dulu dia tinggal sama Nenek dari bayi. Terus ibunya bawa dia ke Batam. Katanya sebentar. Udah sepuluh tahun.',
+    'Tiap ada motor berhenti di depan, Nenek pikir itu dia. Ternyata kurir paket.',
+    '> Nenek punya nomornya?',
+    'Punya, tapi Nenek nggak bisa pakai HP. Tombolnya kecil, mata Nenek udah lamur.',
+    'Nenek nggak minta apa-apa, Cu. Cuma pengen lihat mukanya sekali lagi sebelum Nenek dipanggil.',
+  ],
+  mansur: [
+    'Nak, Bapak mau cerita. Bukan ceramah, cuma cerita.',
+    'Orang kenal Bapak sebagai imam masjid. Haji, sorban, tasbih. Tapi masa muda Bapak nggak seindah itu.',
+    'Umur dua puluhan Bapak kerja di pelabuhan. Ikut nyelundupin barang. Uangnya banyak, hidupnya kacau.',
+    'Bapak berhenti setelah teman Bapak, Rusli, ditembak waktu penggerebekan. Dia meninggal di pelukan Bapak.',
+    '> Bapak nggak ikut ketangkap?',
+    'Allah masih kasih Bapak kesempatan. Rusli tidak dapat kesempatan itu. Sejak itu Bapak nggak pernah ninggalin salat subuh.',
+    'Bapak cerita ini karena Bapak lihat matamu, Nak. Mata orang yang lagi di persimpangan. Jalan pulang selalu ada, selama masih bernapas.',
+  ],
+  // ===== warga penting =====
+  acong: [
+    'Ayo duduk, Koh mau cerita. Jarang-jarang Koh begini.',
+    'Toko ini dibuka papa Koh tahun 1975. Dulu papa jualan pakai gerobak, keliling kampung.',
+    'Tahun 98 toko kami dijarah. Papa berdiri di depan pintu, nggak mau pergi. Papa luka parah. Habis itu papa sakit-sakitan sampai meninggal.',
+    '> Koh nggak dendam?',
+    'Dulu dendam. Tapi yang nolongin papa waktu itu justru tetangga sini. Pak Haji Mansur yang bawa papa ke rumah sakit pakai becak.',
+    'Makanya Koh nggak mau pindah. Ini kampung Koh juga.',
+    'Sekarang yang bikin Koh susah tidur itu minimarket baru di jalan besar. Harganya lebih murah. Pelanggan Koh pelan-pelan pindah.',
+  ],
+  ratna: [
+    'Silakan duduk. Saya mau bicara sebagai pribadi, bukan sebagai kepala sekolah.',
+    'Sekolah ini atapnya bocor di tiga kelas. Dana BOS habis buat gaji guru honorer yang bayarannya cuma tiga ratus ribu sebulan.',
+    'Bulan lalu ada murid kelas lima, namanya Bagas, berhenti sekolah. Bapaknya ditangkap karena narkoba. Ibunya harus kerja, Bagas jagain adiknya.',
+    '> Ibu nggak bisa bantu?',
+    'Saya datangi rumahnya tiga kali. Saya bayarin seragamnya pakai uang saya sendiri. Dia tetap nggak balik.',
+    'Saya galak sama murid karena saya takut. Takut mereka berakhir kayak Bagas. Atau kayak bapaknya.',
+    'Kampung ini butuh orang baik yang punya uang, Nak. Sayangnya dua hal itu jarang ada di satu orang.',
+  ],
+  fahri: [
+    'Kamu tahu nama asli saya? Fahri. Siul Goodman itu cuma nama panggung.',
+    'Saya dulu pengacara di firma besar di Jakarta. Kantor di lantai 30, jas mahal, gaji puluhan juta.',
+    'Lalu saya disuruh membela pejabat yang jelas-jelas menggusur warga. Saya menang. Malamnya saya lihat berita: satu kampung jadi tunawisma karena saya.',
+    'Saya keluar besoknya. Pulang ke kampung kecil, buka kantor kecil, bela orang-orang kecil. Dan, ya, kadang orang-orang yang abu-abu.',
+    '> Kenapa jadi pengacara yang... begini?',
+    'Karena di sini, kalau saya kalah, yang rugi orang yang saya kenal. Itu bikin saya kerja lebih keras daripada di lantai 30.',
+    'Ibu saya di Padang mengira saya masih kerja di gedung tinggi. Saya biarkan saja. Biar dia tetap bangga.',
+  ],
+  gatot: [
+    'Dik, saya mau ngomong bukan sebagai polisi. Sebagai bapak-bapak biasa.',
+    'Anak saya tiga. Yang sulung masuk kuliah tahun ini. Uang pangkalnya tiga puluh juta. Gaji saya segitu bisa empat bulan nggak makan.',
+    'Teman-teman seangkatan banyak yang sudah punya mobil, rumah dua. Saya tahu dari mana uangnya. Saya nggak mau tanya.',
+    '> Pak Gatot nggak tergoda?',
+    'Bohong kalau saya bilang nggak. Tiap kali lihat anak saya belajar sampai malam, saya mikir, apa harga diri saya lebih penting dari masa depannya?',
+    'Seragam ini berat, Dik. Lebih berat dari yang orang kira.',
+  ],
+  yudi: [
+    'Mas, saya boleh cerita? Saya masih baru di sini, belum punya teman.',
+    'Saya jadi polisi karena bapak saya. Beliau polisi lalu lintas. Meninggal ditabrak truk waktu ngatur jalan pas mudik.',
+    'Waktu itu saya umur dua belas. Di pemakaman, komandan bapak bilang, "Bapakmu pahlawan." Saya pegang kata-kata itu sampai sekarang.',
+    '> Pasti bapakmu bangga lihat kamu sekarang.',
+    'Saya nggak yakin, Mas. Baru setahun dinas, saya udah lihat banyak hal yang bikin saya ragu sama seragam ini.',
+    'Tapi saya mau tetap lurus. Biar kalau nanti ketemu bapak, saya bisa bilang saya nggak mengecewakan beliau.',
+  ],
+  sinta: [
+    'Saya jarang cerita hal pribadi. Tapi kamu sudah sering menyapa saya dengan sopan.',
+    'Saya punya adik laki-laki, namanya Riko. Anak yang ceria, jago main gitar.',
+    'Umur sembilan belas dia mulai pakai barang haram. Diajak teman tongkrongan. Dua tahun kemudian dia meninggal. Overdosis, di kamar kosnya, sendirian.',
+    'Yang nemuin dia ibu saya. Sejak hari itu ibu saya nggak pernah sama lagi.',
+    '> Saya ikut berduka, Bu.',
+    'Makanya orang bilang saya galak, nggak bisa disogok. Itu benar. Setiap pengedar yang saya tangkap, saya lihat muka Riko.',
+    'Saya cuma berharap orang-orang di kampung ini nggak pernah ngerasain apa yang keluarga saya rasain.',
+  ],
+  bram: [
+    'Duduk. Jangan kebanyakan tanya. Malam ini gue lagi pengen ngomong aja.',
+    'Gue punya anak perempuan. Umur enam belas. Dia pikir bapaknya supir ekspedisi antar kota.',
+    'Tiap ulang tahun dia, gue kirim hadiah mahal. Dia nanya, "Kok Ayah bisa beli ini?" Gue jawab, lembur.',
+    '> Om Bram nggak pengen berhenti?',
+    'Pengen. Tiap hari pengen. Tapi di dunia ini, nggak ada pintu keluar yang gampang. Orang yang tahu terlalu banyak nggak dibiarin pergi.',
+    'Gue cuma mau bilang satu hal, anak muda. Jangan sampai lu kayak gue. Dua puluh tahun, kaya, tapi nggak berani pulang ke rumah sendiri.',
+  ],
+  // ===== warga muda =====
+  rendi: [
+    'Bang, gue mau curhat. Lagi galau berat nih.',
+    'Bengkel ini punya almarhum bapak. Gue nerusin dari umur tujuh belas, padahal gue pengen jadi pembalap.',
+    'Dulu gue pernah juara balap liar tingkat kabupaten. Codet ini dari jatuh di tikungan. Bapak marah besar, gue disuruh berhenti.',
+    'Seminggu setelah itu bapak kena stroke. Gue ngerasa itu gara-gara gue bikin dia stres.',
+    '> Itu bukan salahmu, Ren.',
+    'Mungkin. Tapi tiap gue pegang kunci pas, gue ngerasa lagi bayar utang ke dia.',
+    'Kadang malam-malam gue masih ngebayangin suara knalpot di garis start. Tapi ya udahlah. Oli sama baut, itu hidup gue sekarang.',
+  ],
+  fajar: [
+    'Mas, aku boleh cerita? Kebetulan perpus lagi sepi... kayak biasa.',
+    'Dulu aku lulusan terbaik jurusan sastra. Mimpiku jadi penulis novel.',
+    'Naskahku ditolak dua puluh tiga penerbit. Penerbit kedua puluh empat nerima, tapi bukunya cuma laku delapan puluh eksemplar.',
+    '> Delapan puluh itu tetap ada yang baca, Jar.',
+    'Iya. Tiga puluh di antaranya dibeli ibuku buat dibagiin ke saudara.',
+    'Sekarang aku jagain perpustakaan yang pengunjungnya cuma anak SD numpang ngadem. Tapi aku masih nulis tiap malam.',
+    'Novelku yang kedua tentang kampung ini, Mas. Siapa tahu nanti kamu jadi salah satu tokohnya.',
+  ],
+  galih: [
+    'Bro, sini duduk, kopinya gue gratisin. Gue lagi pengen ngobrol.',
+    'Gue dulu barista di kafe hits di Jakarta Selatan. Gajinya lumayan, kerjanya keren, foto-fotonya bagus buat Instagram.',
+    'Terus pandemi. Kafe tutup. Gue pulang kampung bawa mesin kopi bekas sama sisa tabungan.',
+    'Orang sini bilang gue gagal di kota. Kopi lima belas ribu dibilang kemahalan, mereka lebih milih kopi saset dua ribu.',
+    '> Tapi kopimu enak.',
+    'Makasih, Bro. Gue cuma pengen buktiin, anak kampung juga bisa bikin usaha sendiri. Nggak harus ke kota buat jadi orang.',
+    'Kalau gerobak ini sampai bisa jadi kedai beneran, gue mau kasih nama "Pulang". Buat semua orang yang balik kampung tapi dibilang kalah.',
+  ],
+  bayu: [
+    'Bang, gue mau cerita dikit. Capek banget gue hari ini.',
+    'Sehari gue nganter seratus dua puluh paket. Target dari kantor seratus lima puluh. Kurang dikit, gaji dipotong.',
+    'Tadi ada pembeli marah-marah, paketnya telat sehari. Dia teriak di depan tetangganya, bilang gue kurir goblok.',
+    'Padahal paketnya telat karena gudang pusat kebanjiran. Gue cuma kebagian marahnya.',
+    '> Kamu nggak bales?',
+    'Nggak, Bang. Gue senyum aja. Rating gue nggak boleh jelek.',
+    'Gue kuliah malam, Bang, ambil manajemen logistik. Biar suatu hari gue yang ngatur gudangnya, bukan yang dimarahin di depan pagar orang.',
+  ],
+  // ===== calon pasangan =====
+  dinda: [
+    'Aku mau cerita soal murid-muridku. Boleh?',
+    'Di kelas dua ada anak namanya Putra. Tiap hari datang tanpa sarapan. Aku sering bagi bekalku diam-diam.',
+    'Minggu lalu dia nangis di kelas. Katanya ayahnya nggak pulang-pulang. Aku cari tahu. Ayahnya ditahan, kasus narkoba.',
+    'Aku guru honorer, gajiku cuma cukup buat ongkos. Tapi aku nggak bisa diam lihat anak umur delapan tahun nanggung beban orang dewasa.',
+    '> Kamu orang baik, Din.',
+    'Aku cuma takut, kampung ini lama-lama makin banyak Putra-Putra lainnya.',
+    'Kadang aku mikir, aku bisa ngajarin mereka membaca dan berhitung. Tapi gimana caranya ngajarin mereka supaya nggak ikut jalan yang salah?',
+  ],
+  sari: [
+    'Aku capek banget hari ini. Boleh aku cerita aja, kamu dengerin?',
+    'Tadi pagi ada ibu melahirkan di puskesmas. Pendarahan hebat. Ambulans ke rumah sakit kabupaten lagi rusak.',
+    'Aku sama dr. Hana berjuang dua jam. Ibunya selamat. Tapi bayinya... nggak sempat nangis.',
+    'Setelah itu aku tetap harus senyum ke pasien berikutnya. Nggak boleh kelihatan sedih. Perawat harus kuat, katanya.',
+    '> Kamu boleh sedih, Sar.',
+    'Makasih... jarang ada yang bilang gitu. Biasanya orang cuma lihat seragam putih, nggak lihat orangnya.',
+    'Aku jadi perawat karena nenekku meninggal di rumah, nggak sempat dibawa ke mana-mana. Aku pengen nggak ada lagi orang yang meninggal cuma karena jauh dari pertolongan.',
+  ],
+  mira: [
+    'Kamu tahu nggak, kenapa aku selalu senyum di kasir?',
+    'Karena Koh Acong bilang, kasir yang cemberut bikin pelanggan kabur. Jadi aku latihan senyum di cermin tiap pagi.',
+    'Padahal di rumah... aku tinggal sendirian. Orang tuaku udah nggak ada dari aku SMP. Yang ngurus aku dulu cuma juru kunci makam, Pak Darmo.',
+    '> Kamu nggak punya saudara?',
+    'Nggak ada. Pas lebaran, aku nggak tahu mau mudik ke mana. Biasanya aku ke makam orang tuaku, terus duduk lama di situ.',
+    'Kadang aku iri sama pelanggan yang belanja buat keluarganya. Belanja minyak goreng lima liter. Aku belinya selalu yang kecil.',
+    'Makasih ya, udah sering mampir. Kamu salah satu alasan aku senyumnya nggak pura-pura lagi.',
+  ],
+  ayu: [
+    'Aku cerita soal bunga-bunga ini ya. Kebun kecilnya punya ibuku.',
+    'Ibu sakit kanker payudara tahun lalu. Kebun harus dijual separuh buat biaya kemo.',
+    'Sekarang Ibu udah selesai kemo. Rambutnya mulai tumbuh lagi. Tapi dokter bilang harus kontrol terus, takut kambuh.',
+    '> Ibumu pasti kuat, sama kayak kamu.',
+    'Ibu lebih kuat dari aku. Waktu rambutnya rontok, dia malah ketawa, katanya hemat sampo.',
+    'Tiap pagi aku petik bunga yang paling bagus buat ditaruh di kamar Ibu. Sisanya baru aku jual.',
+    'Kata Ibu, orang yang ngasih bunga itu nggak pernah rugi. Mungkin itu sebabnya aku betah jualan bunga meski untungnya kecil.',
+  ],
+  citra: [
+    'Aku mau jujur soal sesuatu. Kamu orang pertama yang aku ceritain.',
+    'Aku dulu kuliah kedokteran. Masuk lewat jalur prestasi, bangga banget keluargaku.',
+    'Semester lima aku kena depresi. Nggak bisa bangun dari kasur berminggu-minggu. Nilaiku hancur, aku di-DO.',
+    'Keluargaku malu. Ayah sampai bilang ke saudara-saudara kalau aku "cuti".',
+    '> Sekarang kamu gimana?',
+    'Udah jauh lebih baik. Aku rutin konsultasi ke psikolog di kota. Kerja di apotek ini bikin aku tetap dekat sama dunia kesehatan.',
+    'Aku belajar satu hal: gagal itu bukan akhir. Kadang cuma belokan. Makasih udah nggak ngeliat aku aneh.',
+  ],
+  laras: [
+    'Aku pengen cerita soal mimpiku. Jangan ketawa ya.',
+    'Aku pengen punya salon sendiri. Bukan salon kecil, tapi tempat yang bisa ngelatih cewek-cewek kampung jadi penata rambut profesional.',
+    'Dulu aku hampir nikah. Calon suamiku nggak suka aku kerja. Katanya istri harus di rumah. Aku batalin seminggu sebelum akad.',
+    'Satu kampung heboh. Orang tuaku malu banget. Sampai sekarang ada yang bilang aku cewek keras kepala.',
+    '> Kamu cuma tahu apa yang kamu mau.',
+    'Iya. Aku nggak nyesel. Cuma kadang capek dicap jelek karena milih jalan sendiri.',
+    'Mbak Rini yang nerima aku kerja di sini waktu semua orang ngomongin aku. Makanya aku belain dia mati-matian kalau ada yang gosipin dia.',
+  ],
+  tiara: [
+    'Aku lagi bingung banget. Boleh minta saran?',
+    'Aku dapat beasiswa S2 ke Belanda. Mimpiku dari SMA.',
+    'Tapi ayahku sakit jantung, dan aku anak satu-satunya. Kalau aku pergi dua tahun, siapa yang jagain beliau?',
+    'Ayah bilang, "Pergi aja, Nak. Ayah baik-baik aja." Tapi aku dengar dia batuk tiap malam.',
+    '> Menurutmu, apa yang ayahmu paling pengen?',
+    'Dia pengen aku jadi orang. Dia cuma lulus SD, kerja jadi tukang bangunan seumur hidup supaya aku bisa kuliah.',
+    'Mungkin karena itu aku takut. Takut kalau aku pergi, aku nggak sempat bilang makasih.',
+  ],
+  rara: [
+    'Kamu pikir jadi penyanyi dangdut itu enak ya? Duduk sini, aku ceritain.',
+    'Aku nyanyi dari umur lima belas, panggung ke panggung, hajatan ke hajatan. Buat bayar sekolah adik-adikku.',
+    'Banyak penonton yang nggak sopan. Nyawer sambil pegang-pegang. Aku harus tetap senyum, kalau nggak, nggak dipanggil lagi.',
+    'Orang ngira penyanyi dangdut itu murahan. Padahal suaraku pernah masuk babak final lomba nyanyi tingkat provinsi.',
+    '> Kenapa nggak lanjut?',
+    'Ongkos ke Jakarta buat audisi berikutnya nggak ada. Adikku waktu itu harus operasi usus buntu. Aku pilih adikku.',
+    'Aku nggak nyesel. Tapi tiap aku nyanyi lagu sedih di panggung, itu bukan akting.',
+  ],
+  nisa: [
+    'Aku mau cerita soal ibuku. Yang kandung.',
+    'Ibu berangkat jadi TKW ke Malaysia waktu aku umur sebelas. Janjinya dua tahun.',
+    'Tahun pertama masih telepon tiap minggu. Tahun kedua jarang. Tahun ketiga nggak ada kabar sama sekali. Agennya udah tutup.',
+    'Bu Iza yang ngurus aku sampai sekarang. Aku sayang banget sama Bu Iza, tapi aku tetap pengen tahu ibuku di mana.',
+    '> Kamu udah coba lapor ke mana?',
+    'Udah ke kantor dinas, udah kirim surat ke kedutaan. Jawabannya selalu "sedang diproses".',
+    'Tiap malam aku berdoa dua hal. Semoga ibuku masih hidup. Dan kalau iya, semoga dia nggak lupa kalau punya anak di sini.',
+  ],
+  putri: [
+    'Aku capek pura-pura kuat. Boleh aku cerita?',
+    'Aku anak pertama dari lima bersaudara. Gajiku di kantor kecamatan hampir semua aku kirim ke kampung.',
+    'Aku ngekos di sini, makan seadanya. Teman-teman kantor ngajak nongkrong di kafe, aku selalu bilang lagi diet.',
+    'Kemarin ibuku telepon, minta uang lagi buat benerin atap. Aku iyain, padahal tabunganku tinggal seratus ribu.',
+    '> Kamu juga butuh hidup sendiri, Put.',
+    'Aku tahu. Tapi kalau bukan aku, siapa lagi? Ayah udah nggak kerja dari kecelakaan dulu.',
+    'Kadang aku pengen egois sekali aja. Beli baju baru tanpa ngerasa bersalah.',
+  ],
+  wulan: [
+    'Aku mau cerita soal kenapa aku ngajar ngaji di TPA.',
+    'Dulu aku nakal banget pas SMA. Bolos, kabur dari rumah, gaul sama anak-anak yang salah jalan.',
+    'Sampai sahabatku, Dewi, meninggal kecelakaan motor waktu kami pulang dari pesta tengah malam. Aku dibonceng, aku selamat.',
+    'Sejak itu aku nanya ke diri sendiri, kenapa aku yang dikasih hidup?',
+    '> Udah nemu jawabannya?',
+    'Mungkin belum sepenuhnya. Tapi tiap ngajarin anak-anak kecil baca Al-Fatihah, aku ngerasa lagi nyicil jawaban itu.',
+    'Makanya aku nggak pernah ngejudge orang yang salah jalan. Aku pernah di sana. Yang mereka butuhin itu tangan, bukan telunjuk.',
+  ],
+};
+
+// Tawaran kerja setelah curhat (calon anak buah)
+const CREW_OFFER = {
+  jago: { offer: p => `Bang Jago, gue punya pekerjaan nih. Tapi jujur aja, mungkin nggak halal. Kalau mau ikut boleh aja, gajinya ${p}. Kalau mau, kita ketemuan.`, reply: 'Hm... nggak halal ya. Gue nggak bisa jawab di sini, banyak telinga. Kita ketemuan di belakang gudang aja, malam. Jam 7 ke atas.', meet: 'Gue udah mikirin omongan lu. Lima tahun gue nyari kerjaan yang mau nerima gue apa adanya, cuma lu yang nawarin.\n\nGue nggak bangga sama kerjaan ini. Tapi gue lebih nggak tahan tiap hari ngerasa nggak berguna. Gue ikut, Bos. Asal satu: jangan suruh gue nyakitin orang. Gue udah janji.' },
+  kancil: { offer: p => `Cil, gue punya kerjaan. Larimu kenceng, itu yang gue butuh. Jujur, ini bukan kerjaan halal. Gajinya ${p}. Kalau mau, kita ketemuan.`, reply: 'Bukan kerjaan halal... Gue mikir dulu, Bos. Kalau jadi, gue tunggu di belakang gudang malam ini. Jam 7 ke atas.', meet: 'Gue udah mikir semaleman. Gue tahu ini salah. Tapi adik gue harus kuliah.\n\nGue ikut, Bos. Tapi kalau gue ketangkep, tolong jangan biarin adik gue tahu dari koran.' },
+  yoga: { offer: p => `Mas Yoga, aku butuh orang yang teliti dan ngerti takaran. Jujur aja, kerjaannya nggak halal, di gudang. Gajinya ${p}. Kalau mau, kita ketemuan.`, reply: '...Mas, kamu sadar apa yang kamu tawarin? Jangan di sini. Malam nanti, di belakang gudang. Jam 7 ke atas. Aku mau dengar langsung.', meet: 'Aku udah nimbang-nimbang. Sumpah apotekerku belum pernah aku ucapin, karena aku nggak sempat lulus.\n\nAyahku butuh cuci darah minggu depan. Aku ikut, Mas. Tapi aku yang pegang takaran, dan aku mau kerjanya bersih, rapi. Nggak ada yang boleh celaka karena racikanku.' },
+  rini: { offer: p => `Rin, kamu jago ngitung duit dan nyimpen rahasia. Aku butuh orang kayak kamu. Jujur, uangnya nggak semua halal. Gajinya ${p}. Kalau mau, kita ketemuan.`, reply: 'Kamu serius? ...Oke. Jangan di salon, banyak yang nguping. Malam nanti di belakang gudang, jam 7 ke atas.', meet: 'Selama ini orang udah nganggep aku perempuan nggak bener, padahal aku nggak ngapa-ngapain.\n\nKalau dunia udah terlanjur nilai aku jelek, setidaknya aku mau pegang nasibku sendiri. Aku ikut. Pembukuanmu aman di tanganku.' },
+  bima: { offer: p => `Pak Bima, saya butuh orang yang bisa jaga. Jaga gudang, jaga saya. Jujur saja, usaha saya nggak halal. Gajinya ${p}. Kalau Bapak mau, kita ketemuan.`, reply: '...Saya sudah curiga dari dulu. Jangan dibahas di warkop. Malam nanti, belakang gudang. Jam 7 ke atas.', meet: 'Dulu saya menjaga negara. Negara membiarkan saya sendirian di warkop ini.\n\nSaya ikut. Tapi saya menjaga orang, bukan barang. Kalau ada yang mau mencelakai kamu, mereka harus lewat saya dulu.' },
+};
+
+// ----- logika -----
+const MEET_SPOT = [48.5, 54.6]; // belakang Gudang Tua (sisi utara)
+function meetNow() { return !!(S.meet && S.min >= 19 * 60 && S.min < 25 * 60); }
+function curhatOption(n, ch) {
+  const st = S.npc[n.id];
+  if (!CURHAT[n.id] || st.heart < 8 || st.status === 'cepu' || st.status === 'menjauh') return;
+  if (!st.curhat) ch.push({ t: 'Ngobrol serius', sub: `${n.name} kayaknya mau cerita sesuatu`, cls: 'gold', fn: () => curhatPlay(n, 0) });
+  else ch.push({ t: 'Inget ceritanya lagi', sub: 'Baca ulang curhatnya', fn: () => curhatPlay(n, 0, true) });
+}
+function curhatPlay(n, i, again) {
+  const L = CURHAT[n.id];
+  if (i >= L.length) return curhatEnd(n, again);
+  const line = L[i], me = line.startsWith('> ');
+  dlg({ who: me ? 'me' : n, text: me ? line.slice(2) : line, choices: [{ t: i === L.length - 1 ? 'Selesai' : 'Lanjut', fn: () => curhatPlay(n, i + 1, again) }] });
+}
+function curhatEnd(n, again) {
+  const st = S.npc[n.id];
+  if (!st.curhat) { st.curhat = S.day; addHeart(n.id, 1, true); toast(`Kamu jadi lebih dekat sama ${n.name}.`, 'good'); }
+  if (CREW_OFFER[n.id] && !(S.crew[n.id] && S.crew[n.id].hired)) return crewOfferDlg(n);
+  if (!again) dlg({ who: n, text: pick(['Makasih ya udah mau dengerin. Lega rasanya.', 'Maaf jadi curhat panjang. Jarang ada yang mau dengerin.', 'Jangan bilang siapa-siapa ya. Cuma kamu yang tahu.']), mood: 'senang' });
+}
+function crewOfferDlg(n) {
+  const c = CREW[n.id], o = CREW_OFFER[n.id], okR = c.req();
+  if (S.meet && S.meet.id === n.id) return dlg({ who: n, text: 'Inget, kita ketemuan di belakang Gudang Tua. Malam, jam 7 ke atas. Bawa uang mukanya.' });
+  dlg({ who: n, text: '...', choices: [
+    { t: 'Tawarin kerjaan', sub: `Jujur, nggak halal · gaji ${fmt(c.wage)}/hari · uang muka ${fmt(c.cost)}${okR ? '' : ' · ' + c.reqTxt}`, cls: okR ? 'gold' : '', dis: !okR, why: c.reqTxt, fn: () => crewOffer(n) },
+    { t: 'Nggak, cuma pengen dengerin', fn: () => dlg({ who: n, text: 'Makasih ya. Itu udah lebih dari cukup.', mood: 'senang' }) },
+  ] });
+}
+function crewOffer(n) {
+  const c = CREW[n.id], o = CREW_OFFER[n.id];
+  if (S.meet && S.meet.id !== n.id) return toast(`Selesain dulu janji ketemuan sama ${NMAP[S.meet.id].name}.`, 'bad');
+  dlg({ who: 'me', text: o.offer(fmt(c.wage) + ' sehari'), choices: [{ t: 'Lanjut', fn: () => {
+    S.meet = { id: n.id, day: S.day };
+    dlg({ who: n, text: o.reply + '\n\n(Datangi belakang Gudang Tua jam 19:00 ke atas. Siapin uang muka ' + fmt(c.cost) + '.)' });
+  } }] });
+}
+function meetScene(n) {
+  const c = CREW[n.id], o = CREW_OFFER[n.id];
+  dlg({ who: n, text: o.meet, choices: [
+    { t: 'Deal. Selamat bergabung', sub: `Uang muka ${fmt(c.cost)} (boleh uang gelap) · gaji ${fmt(c.wage)}/hari`, cls: 'gold', fn: () => {
+      if (!c.req()) return dlg({ who: n, text: 'Tunggu, ' + c.reqTxt.toLowerCase() + '. Kabarin gue kalau udah siap.' });
+      if (!payable(c.cost)) return dlg({ who: n, text: `Uang mukanya mana? ${fmt(c.cost)}. Gue tunggu di sini tiap malam.` });
+      pay(c.cost); S.crew[n.id] = Object.assign({ loyal: 75 }, S.crew[n.id] || {}, { hired: true }); S.meet = null; Audio8.sfx.coin();
+      dlg({ who: n, text: (n.id === 'jago' || n.id === 'kancil' ? 'Mau langsung disuruh jualan? Ngobrol lagi, pilih "Suruh jualan sekarang". Kalau nggak, jualan sendiri tiap malam.' : n.id === 'yoga' ? 'Mulai malam ini aku yang racik di gudang. Kamu tinggal beliin bahannya dari Om Bram.' : n.id === 'rini' ? 'Mulai besok uang gelapmu aku cuciin lewat salon.' : 'Mulai malam ini saya jaga gudang dan rumahmu.') + '\n\n' + c.desc, mood: 'senang' }); checkRank();
+    } },
+    { t: 'Kasih waktu dulu', fn: () => dlg({ who: n, text: 'Oke. Gue tunggu di sini tiap malam.' }) },
+    { t: 'Batalin tawarannya', cls: 'red', fn: () => { S.meet = null; dlg({ who: n, text: 'Hm. Ya udah. Mungkin emang lebih baik begitu.' }); } },
+  ] });
 }
 
 // ===== JURAGAN GELAP: mesin game =====
@@ -2876,6 +3303,7 @@ function isVisible(e) {
   if (S.spouse === n.id) return m >= 6 * 60 && m < 22 * 60;
   if (n.nightOnly) return m >= 19 * 60 && m < 26 * 60;
   if (n.patrol) return m >= 8 * 60 && m < 25 * 60;
+  if (S.meet && S.meet.id === n.id && meetNow()) return true;
   return m >= 6.5 * 60 && m < 21.5 * 60;
 }
 function curZone(e) {
@@ -3007,6 +3435,7 @@ function addHeart(id, v, silent) {
   const st = S.npc[id]; const before = st.heart; st.heart = clamp(st.heart + v, 0, 10);
   if (!silent && v > 0) { Audio8.sfx.heart(); toast(`${NMAP[id].name} +${v} hati`, 'good'); }
   if (!silent && v < 0) toast(`${NMAP[id].name} ${v} hati`, 'bad');
+  if (!silent && before < 8 && st.heart >= 8 && CURHAT[id] && !st.curhat) setTimeout(() => toast(`${NMAP[id].name} kayaknya pengen cerita sesuatu. Ajak ngobrol serius.`, 'good'), 900);
   if (Math.floor(before / 2) < Math.floor(st.heart / 2) && st.heart >= 6 && st.trait && st.heart < 8) toast(`Kamu mulai kenal sifat ${NMAP[id].name}. Cek di HP > Warga.`);
 }
 // kurangi "curiga warga" (tahu) semua tetangga yang belum konfrontasi
@@ -3131,6 +3560,7 @@ function talkTo(e) {
   st.met = true; if (n.id === 'bram') S.qf.bram = 1;
   // arah hadap
   const dx = player.x - e.x, dy = player.y - e.y; e.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); e.wait = 3;
+  if (S.meet && S.meet.id === n.id && e.meetHere && meetNow()) return meetScene(n);
   // konfrontasi tetangga
   if (n.type === 'tetangga' && st.tahu >= 60 && !st.confronted && S.rank >= 1) return confront(n);
   // quest
@@ -3147,6 +3577,7 @@ function talkTo(e) {
     ch.push({ t: 'Ngobrol', sub: st.talked === S.day ? 'Udah ngobrol hari ini' : '+1 hati', fn: () => chat(n) });
     ch.push({ t: 'Kasih hadiah', sub: st.gifted === S.day ? 'Udah dikasih hari ini' : 'Pilih dari barang di tas', fn: () => giftMenu(n) });
   }
+  curhatOption(n, ch);
   if (n.type === 'tetangga' && st.status === 'normal' && st.heart >= 8 && S.rank >= 1 && !st.confronted) ch.push({ t: 'Ceritain bisnis kamu (jujur)', sub: 'Berisiko! Tergantung sifatnya', cls: 'red', fn: () => reveal(n, 'jujur') });
   if (n.type === 'tetangga' && st.status === 'diam' && st.hush > 0) ch.push({ t: 'Kasih bonus tutup mulut', sub: fmt(st.hush) + ', hati +1', fn: () => { if (!payable(st.hush)) return toast('Uangnya kurang', 'bad'); pay(st.hush); addHeart(n.id, 1); dlg({ who: n, text: 'Hehe, makasih. Aku nggak liat apa-apa kok.' }); } });
   if (n.type === 'pemasok') bramQuestOptions(n, ch);
@@ -3297,11 +3728,11 @@ function mixQ(id, n, q, where) {
 
 // ---------- ANAK BUAH ----------
 const CREW = {
-  jago: { cost: 2e6, wage: 250000, heart: 6, req: () => S.rank >= 1, reqTxt: 'Jual barang pertama dulu', desc: 'Pengedar: jualin barang dari gudang tiap hari.' },
-  kancil: { cost: 1.5e6, wage: 150000, heart: 4, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Kurir: tiap hari ngambil barang dari gudang terus dijualin sendiri. Kalau kamu punya warung, stok warung juga diisi. Curiga dari jualanmu turun.' },
-  yoga: { cost: 2e6, wage: 200000, heart: 4, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Tukang racik: tiap malam racik sendiri di gudang sampai 3 kali per jenis barang pakai bahan yang ada. Kualitasnya 80-90%. Kamu nggak perlu racik lagi, cukup beli bahan dari Om Bram.' },
-  rini: { cost: 3e6, wage: 300000, heart: 6, req: () => S.warung.lele.owned || S.warung.ayam.owned, reqTxt: 'Punya warung dulu', desc: 'Bendahara: cuci uang gelap jadi bersih Rp 3 jt/hari.' },
-  bima: { cost: 10e6, wage: 500000, heart: 6, req: () => S.rank >= 3, reqTxt: 'Jadi Bandar Kampung dulu', desc: 'Pengawal: bantu kabur pas razia, deteksi intel.' },
+  jago: { cost: 2e6, wage: 250000, heart: 8, req: () => S.rank >= 1, reqTxt: 'Jual barang pertama dulu', desc: 'Pengedar: jualin barang dari gudang tiap hari.' },
+  kancil: { cost: 1.5e6, wage: 150000, heart: 8, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Kurir: tiap hari ngambil barang dari gudang terus dijualin sendiri. Kalau kamu punya warung, stok warung juga diisi. Curiga dari jualanmu turun.' },
+  yoga: { cost: 2e6, wage: 200000, heart: 8, req: () => S.gudang.owned, reqTxt: 'Punya gudang dulu', desc: 'Tukang racik: tiap malam racik sendiri di gudang sampai 3 kali per jenis barang pakai bahan yang ada. Kualitasnya 80-90%. Kamu nggak perlu racik lagi, cukup beli bahan dari Om Bram.' },
+  rini: { cost: 3e6, wage: 300000, heart: 8, req: () => S.warung.lele.owned || S.warung.ayam.owned, reqTxt: 'Punya warung dulu', desc: 'Bendahara: cuci uang gelap jadi bersih Rp 3 jt/hari.' },
+  bima: { cost: 10e6, wage: 500000, heart: 8, req: () => S.rank >= 3, reqTxt: 'Jadi Bandar Kampung dulu', desc: 'Pengawal: bantu kabur pas razia, deteksi intel.' },
 };
 // anak buah jualan dari gudang: hasilnya {n, earn}
 // jualan anak buah per malam: Serbuk Bintang paling banyak, barang lain jatahnya sendiri
@@ -3357,13 +3788,10 @@ function crewOptions(n, ch) {
     ch.push({ t: 'Kasih bonus', sub: 'Rp 500 rb · kesetiaan +15', fn: () => { if (!payable(500000)) return toast('Uangnya kurang', 'bad'); pay(500000); st.loyal = clamp(st.loyal + 15, 0, 100); dlg({ who: n, text: 'Siap, Bos! Makasih!' }); } });
     ch.push({ t: 'Pecat', cls: 'red', fn: () => { st.hired = false; st.loyal = 30; dlg({ who: n, text: 'Oke. Tapi jangan lupa, gue tahu banyak.' }); } });
   } else {
-    const okH = S.npc[n.id].heart >= c.heart, okR = c.req();
-    ch.push({ t: 'Ajak gabung jadi anak buah', sub: `${fmt(c.cost)} · butuh ${c.heart / 2} hati${okR ? '' : ' · ' + c.reqTxt}`, cls: okH && okR ? 'gold' : '', dis: !(okH && okR), why: !okR ? c.reqTxt : 'Belum cukup akrab (' + c.heart / 2 + ' hati)', fn: () => {
-      if (!payable(c.cost)) return toast('Uangnya kurang', 'bad');
-      pay(c.cost); S.crew[n.id] = { hired: true, loyal: 70 }; Audio8.sfx.coin();
-      dlg({ who: n, text: pick(['Siap, Bos. Gue langsung kerja.', 'Deal. Jangan bikin gue nyesel.', 'Akhirnya ada bos yang ngerti.']) + (n.id === 'jago' || n.id === 'kancil' ? '\n\nMau langsung disuruh jualan? Ngobrol lagi sama gue, pilih "Suruh jualan sekarang". Kalau nggak, gue jualan sendiri tiap malam.' : n.id === 'yoga' ? '\n\nMulai malam ini gue yang racik di gudang. Lu tinggal beliin bahannya dari Om Bram.' : '') + '\n\n' + c.desc }); checkRank();
-    }
-    });
+    const sn = S.npc[n.id];
+    if (S.meet && S.meet.id === n.id) ch.push({ t: 'Ketemuan di belakang gudang', sub: 'Malam, jam 19:00 ke atas · uang muka ' + fmt(c.cost), cls: 'gold', fn: () => dlg({ who: n, text: 'Jangan di sini. Belakang Gudang Tua, malam. Gue tunggu.' }) });
+    else if (sn.heart >= 8 && sn.curhat) ch.push({ t: 'Tawarin kerjaan', sub: `Jujur, nggak halal · gaji ${fmt(c.wage)}/hari${c.req() ? '' : ' · ' + c.reqTxt}`, cls: c.req() ? 'gold' : '', dis: !c.req(), why: c.reqTxt, fn: () => crewOffer(n) });
+    else ch.push({ t: 'Ajak gabung jadi anak buah', sub: sn.heart >= 8 ? 'Ngobrol serius dulu sama dia' : 'Butuh 4 hati, terus ngobrol serius', dis: true, why: sn.heart >= 8 ? 'Pilih "Ngobrol serius" dulu' : 'Belum cukup akrab (butuh 4 hati)' });
   }
 }
 
@@ -3952,7 +4380,7 @@ function openMenu(tab) {
     html += `<div class="sec">Harga hari ini</div>` + PRODUCTS.map(p => `<div class="kv"><span style="color:${p.col}">${p.name}${p.lvl > Math.max(1, S.gudang.lvl) ? ' (terkunci)' : ''}</span><b>${fmt(S.prices[p.id])}</b></div>`).join('');
     html += `<div class="sec">Gudang</div>` + (S.gudang.owned ? `<div class="note">Level ${S.gudang.lvl} · ` + PRODUCTS.map(p => `${p.name} ${S.gudang.stock[p.id]} (bahan ${S.gudang.bahan[p.id]})`).join(' · ') + '</div>' : '<div class="note">Belum punya. Om Bram jual gudang tua Rp 6 jt (malam, dekat sungai).</div>');
     html += `<div class="sec">Warung kedok</div>` + ['lele', 'ayam'].map(k => `<div class="kv"><span>${wName(k)}</span><b>${S.warung[k].owned ? 'Punyamu' : fmt(WARUNG[k].price)}</b></div>`).join('');
-    html += `<div class="sec">Anak buah</div>` + Object.keys(CREW).map(id => { const c = S.crew[id]; return `<div class="kv"><span>${NMAP[id].name}</span><b>${c && c.hired ? 'Kesetiaan ' + Math.round(c.loyal) + '%' : '-'}</b></div>` + (c && c.hired && S.crewLog && S.crewLog[id] ? `<div class="note">${c.jailed ? '<b style="color:#d8432f">LAGI DITAHAN</b> · ' : ''}Laporan ${S.crewLog[id]}</div>` : ''); }).join('') + `<div class="note">Rekrut dengan ngobrol & kasih hadiah sampai akrab, lalu ajak gabung. Anak buah jualan sendiri tiap malam, atau samperin & pilih "Suruh jualan sekarang".</div>`;
+    html += `<div class="sec">Anak buah</div>` + Object.keys(CREW).map(id => { const c = S.crew[id]; return `<div class="kv"><span>${NMAP[id].name}</span><b>${c && c.hired ? 'Kesetiaan ' + Math.round(c.loyal) + '%' : '-'}</b></div>` + (c && c.hired && S.crewLog && S.crewLog[id] ? `<div class="note">${c.jailed ? '<b style="color:#d8432f">LAGI DITAHAN</b> · ' : ''}Laporan ${S.crewLog[id]}</div>` : ''); }).join('') + `<div class="note">Rekrut: akrabin sampai 4 hati, ngobrol serius (curhat), tawarin kerjaan, terus ketemuan di belakang Gudang Tua malam-malam. Anak buah jualan sendiri tiap malam, atau samperin & pilih "Suruh jualan sekarang".</div>`;
     html += `<div class="sec">Orang dalam</div><div class="kv"><span>Pengacara</span><b>${S.lawyer ? 'Siul Goodman' : '-'}</b></div>` + ['gatot', 'yudi', 'sinta'].map(id => `<div class="kv"><span>${NMAP[id].name}</span><b>${S.deals[id] ? 'Kerja sama ' + fmt(S.deals[id]) + '/mgg' : '-'}</b></div>`).join('');
     const hush = NPCS.filter(n => S.npc[n.id].status === 'diam' && S.npc[n.id].hush > 0);
     if (hush.length) html += `<div class="sec">Uang tutup mulut / minggu</div>` + hush.map(n => `<div class="kv"><span>${n.name}</span><b>${fmt(S.npc[n.id].hush)}</b></div>`).join('');
@@ -4016,6 +4444,7 @@ function showTitle() {
 }
 // daftar update (paling baru di atas), biar kelihatan update udah masuk atau belum
 const UPDATES = [
+  ['22 Des (curhat 4 hati)', ['Semua karakter punya cerita serius yang keluar pas hatinya udah 4: pilih "Ngobrol serius"', 'Bang Jago curhat soal ditakutin warga padahal udah taubat dan nggak punya kerjaan', 'Mbak Rini curhat soal gosip LC yang nggak bener', 'Rekrut anak buah sekarang: 4 hati, curhat, tawarin kerjaan (jujur nggak halal + gajinya), terus ketemuan di belakang Gudang Tua jam 7 malam ke atas', 'Anak buah, istri, dan anak yang udah ada tetap aman']],
   ['22 Des (di dalam rumah)', ['Di dalam ruangan (rumah, toko, gudang, dll) jam dan hari berhenti. Waktu cuma jalan kalau kamu kerja, racik, atau tidur', 'Ketiduran di dalam ruangan nggak bakal kecopetan lagi', 'Bangun tidur langsung di dalam rumah, dekat kasur', 'Buka game lagi juga mulai di dalam rumah', 'Perbaikan: ketemu orang tua & lamar sekarang beneran butuh 4 hati penuh, ajak jalan 2 hati']],
   ['22 Des (jodoh baru)', ['Mbak Rini sekarang bisa dinikahin: malu-malu pas dilamar, dan kalau nikah dia langsung jadi bendahara bisnis kamu (cuci uang lebih banyak)', 'Mbak Lina (janda) bisa dinikahin: orang tuanya bakal nanya soal beda umur', 'Kampung halaman Mbak Rini: orang tuanya sedih karena gosip tetangga', 'Ketemu orang tua dan lamar sekarang mulai 4 hati (makin banyak hati makin gampang diterima)']],
   ['22 Des (potret pixel)', ['Semua potret karakter digambar ulang: gaya pixel, muka & rahang lebih rapi, tiap orang punya baju dan ciri khas sendiri', 'Bang Jago sekarang preman berotot: singlet, rompi kulit, rantai, tangan dilipat gaya bos', 'Karakter ketawa pas dikasih hadiah (gorengan, cincin, apa aja) atau pas lamaran diterima', 'Iptu Sinta sekarang jelas polwan berhijab', 'Mobil Sedan cuma buat perjalanan keluar kampung (pulang kampung calon istri). Di dalam kampung jalan kaki, sepeda, atau motor']],
@@ -4120,6 +4549,7 @@ function update(dt) {
     if (vis && !e.vis) { const b = BMAP[e.n.home]; e.x = (b.spot[0] + 0.5) * T; e.y = (b.spot[1] + 0.5) * T; e.tx = null; }
     e.vis = vis;
     if (!vis) continue;
+    if (S.meet && S.meet.id === e.id && meetNow() && !e.follow) { if (!e.meetHere) { e.x = MEET_SPOT[0] * T; e.y = MEET_SPOT[1] * T; e.meetHere = 1; } e.dir = 'down'; e.anim = 0; continue; } else e.meetHere = 0;
     if (e.alert > 0) e.alert -= dt;
     if (e.wait > 0) { e.wait -= dt; e.anim = 0; continue; }
     if (e.tx === null) {
