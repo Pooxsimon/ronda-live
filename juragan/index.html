@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--JG_VERSION:21-->
+<!DOCTYPE html><!--JG_VERSION:22-->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -292,6 +292,7 @@ function buildCharTemplate(dir, frame, look) {
     else if (dir === 'up') { rows[9] = '...OJJJJJJJJO...'.split(''); rows[10] = '...OJJJJJJJJO...'.split(''); rows[11] = '...OJJJJJJJJO...'.split(''); }
     else { rows[9] = '....OJJJJJO.....'.split(''); rows[10] = '....OJJJJJJO....'.split(''); rows[8][5] = 'J'; }
   }
+  if (look.hair === 'hijab' && !look.shortHijab) { if (dir === 'down') rows[11] = '...OJJJJJJJJO...'.split(''); else if (dir === 'side') rows[11] = '....OJJJJJJO....'.split(''); }
   if (look.hair === 'peci') { for (let y = 1; y <= 3; y++) for (let x = 0; x < 16; x++) if (rows[y][x] === 'H') rows[y][x] = 'K'; }
   if (look.hair === 'spiky') { rows[0] = (dir === 'side' ? '.....O.O.O......' : '....O.O.O.O.....').split(''); rows[1] = (dir === 'side' ? '....OHOHOHO.....' : '...OHOHOHOHO....').split(''); }
   if (look.hair === 'bun' && dir !== 'side') { rows[0] = '......OOOO......'.split(''); }
@@ -302,6 +303,30 @@ function buildCharTemplate(dir, frame, look) {
   if (look.suit && dir === 'down') { rows[10][7] = 'W'; rows[10][8] = 'W'; rows[11][7] = 'G'; rows[11][8] = 'G'; rows[12][7] = 'G'; rows[12][8] = 'G'; rows[13][7] = rows[13][7] === 'T' ? 'G' : rows[13][7]; }
   if (look.mustache && dir !== 'up') { for (let x = 0; x < 16; x++) if (rows[8][x] === 'M') rows[8][x] = 'H'; }
   if (look.skirt) { if (dir !== 'side' || frame === 0) { rows[15] = (dir === 'side' ? '.....OPPPPO.....' : '...OPPPPPPPPO...').split(''); rows[16] = (dir === 'side' ? '....OPPPPPPO....' : '...OPPPPPPPPO...').split(''); } }
+  // ---- sinkron sama potret pixel (22 Des) ----
+  const each = (y0, y1, fn) => { for (let y = y0; y <= y1; y++) for (let x = 0; x < 16; x++) fn(x, y); };
+  if (look.hair === 'botak') each(1, 8, (x, y) => { if (rows[y][x] === 'H') rows[y][x] = 'S'; });
+  if (look.hs === 'cepak' && dir === 'down') { rows[5][4] = 'S'; rows[5][11] = 'S'; }
+  if (look.hs === 'belah' && dir !== 'up') rows[3][dir === 'side' ? 8 : 6] = 'O';
+  if (look.hs === 'pompadour') { rows[0] = (dir === 'side' ? '......OOOO......' : '....OOOOOO......').split(''); rows[1] = (dir === 'side' ? '.....OHHHHO.....' : '...OHHHHHHOO....').split(''); }
+  if (look.hs === 'manbun' && dir !== 'side') rows[0] = '......OOOO......'.split('');
+  if (look.h2) each(dir === 'up' ? 6 : 7, 12, (x, y) => { if (rows[y][x] === 'H') rows[y][x] = 'h'; });
+  if (look.nurse) { rows[0] = (dir === 'side' ? '.....OOOOO......' : '.....OOOOOO.....').split(''); rows[1] = (dir === 'side' ? '....OXXRXXO.....' : '....OXXXRXXO....').split(''); }
+  if (look.cap) each(1, 3, (x, y) => { if (rows[y][x] === 'H' || rows[y][x] === 'K') rows[y][x] = 'N'; });
+  if (look.cap && dir === 'side') { rows[3][2] = 'O'; rows[3][3] = 'N'; }
+  if (look.bandana) for (let x = 0; x < 16; x++) if (rows[4][x] === 'H') rows[4][x] = 'R';
+  if (look.gl && dir !== 'up') {
+    const r6 = rows[6];
+    if (look.gl === 'hitam') { if (dir === 'down') for (const x of [5, 6, 7, 8, 9, 10]) r6[x] = 'L'; else for (const x of [9, 10, 11]) r6[x] = 'L'; }
+    else if (dir === 'down') { r6[5] = 'F'; r6[7] = 'F'; r6[8] = 'F'; r6[10] = 'F'; } else { r6[9] = 'F'; r6[11] = 'F'; }
+  }
+  if (look.headset && dir !== 'side') for (const y of [4, 5, 6]) { rows[y][3] = 'O'; rows[y][12] = 'O'; }
+  if (look.pat) each(10, 13, (x, y) => { if (rows[y][x] !== 'T') return; const k = look.pat.k; if ((k === 'garis' && y % 2 === 0) || (k === 'kotak' && ((x >> 1) + (y >> 1)) % 2 === 0) || (k === 'bunga' && (x + y * 2) % 4 === 0) || (k === 'batik' && (x * 3 + y * 5) % 5 === 0)) rows[y][x] = 'q'; });
+  if (look.stripe && dir !== 'up') for (let x = 0; x < 16; x++) if (rows[12][x] === 'T') rows[12][x] = 'X';
+  if (look.logo && dir === 'down') { rows[11][7] = 'Y'; rows[11][8] = 'Y'; }
+  if (look.vest) each(10, 13, (x, y) => { if (rows[y][x] === 'T') rows[y][x] = (dir === 'down' && x >= 6 && x <= 9) || (dir === 'side' && x >= 6 && x <= 8 && y <= 12) ? 'X' : 'V'; });
+  if (look.tank) each(11, 13, (x, y) => { if ((x === 3 || x === 12) && (rows[y][x] === 'T' || rows[y][x] === 'V')) rows[y][x] = 'S'; });
+  if (look.sorban) each(10, 13, (x, y) => { if (rows[y][x] !== 'T') return; if ((y <= 11 && (x <= 5 || x >= 10)) || (y > 11 && (x === 4 || x === 11))) rows[y][x] = (x + y) % 2 ? 'Z' : 'X'; });
   if (!look.blush) for (let y = 0; y < 20; y++) for (let x = 0; x < 16; x++) if (rows[y][x] === 'C') rows[y][x] = 'S';
   return rows;
 }
@@ -312,7 +337,8 @@ function charSprites(look) {
   if (charCache.has(key)) return charCache.get(key);
   const pal = {
     O: shade(look.shirt, -0.72), H: look.hairColor || '#2b2220', S: look.skin || '#e0ac7e', E: '#1a1424', C: '#f0907e', M: '#93403a',
-    T: look.shirt, P: look.pants || '#3b4a6b', B: look.shoes || '#2a2a2a', J: look.hijab || '#c84f6e', K: look.hatColor || '#1c1c1c', G: look.bandColor || '#8a2a2a', W: '#f2efe6'
+    T: look.shirt, P: look.pants || '#3b4a6b', B: look.shoes || '#2a2a2a', J: look.hijab || '#c84f6e', K: look.hatColor || '#1c1c1c', G: look.bandColor || '#8a2a2a', W: '#f2efe6',
+    h: look.h2 || look.hairColor || '#2b2220', q: look.pat ? look.pat.c : look.shirt, X: look.light || '#f4f2ea', R: look.bandana || '#d9433a', N: look.cap || '#3a7ad9', L: '#0e0e12', Y: look.logo || '#f2c94c', V: look.vest || look.shirt, Z: look.sorban || '#2f8a4a', F: '#c4c8d0'
   };
   pal.O = '#24180f';
   const out = {};
@@ -2207,6 +2233,47 @@ function renderRoom() {
   for (const e of room.ents) if (Math.hypot(e.x - player.x, e.y - player.y) < 3.5 * T) lab(e.n.name, e.x, e.y - (e.small ? 15 : 22));
   lab(room.id === 'gudang' && S.gudang.kedok ? 'Toko Bangunan Jaya' : d.name, RW / 2, RH - 3, '#ffe08a');
 }
+
+// Sprite di dunia game disamain sama potret pixel (warna rambut, gaya rambut, hijab, motif baju, aksesori).
+// Mengubah objek look yang sama (identitasnya tetap, jadi potret tetap ketemu).
+const SPR_SYNC = {
+  eko: { hs: 'cepak' },
+  tata: { hair: 'long', hairColor: '#2a1d16', pat: { k: 'bunga', c: '#ffe08a' } },
+  darto: { hair: 'botak', gl: 1, pat: { k: 'batik', c: '#4a6a3a' } },
+  sri: { gl: 1 },
+  joko: { shirt: '#1f9a42', stripe: 1 },
+  hendra: { hs: 'klimis', pat: { k: 'batik', c: '#8a8070' }, logo: '#e2b23a' },
+  lina: { hair: 'long', hairColor: '#8a4a2a', gl: 1, pat: { k: 'garis', c: '#ffffff' } },
+  slamet: { hatColor: '#1a1a1e', shirt: '#7a3a1a', pat: { k: 'batik', c: '#e8c86a' } },
+  mansur: { hatColor: '#f4f4f0', sorban: '#2f8a4a' },
+  acong: { hs: 'klimis', gl: 1, shirt: '#e8d26a', pat: { k: 'kotak', c: '#c8322e' } },
+  ratna: { gl: 1 },
+  sinta: { shortHijab: 1 },
+  fahri: { suit: 1, bandColor: '#c0202a' },
+  gatot: { hs: 'cepak' },
+  yudi: { hs: 'pompadour' },
+  bram: { hs: 'pompadour', gl: 'hitam' },
+  jago: { hair: 'long', hairColor: '#1a1616', vest: '#26201f', light: '#dcd8ce', tank: 1 },
+  kancil: { hair: 'spiky', hairColor: '#4a2a1a', bandana: '#d9433a', pat: { k: 'garis', c: '#f4f0e8' } },
+  rini: { hair: 'long', hairColor: '#8a2a4a', h2: '#e0607a', pat: { k: 'bunga', c: '#2a1a2a' } },
+  yoga: { hs: 'belah', gl: 1 },
+  bima: { hs: 'cepak', cap: '#4a5a2a' },
+  sari: { hair: 'long', hairColor: '#5a3020', nurse: 1 },
+  mira: { hair: 'long', hairColor: '#6a3e22', h2: '#dcac5c', pat: { k: 'garis', c: '#f4f0e8' } },
+  ayu: { hair: 'long', hairColor: '#ecc86c', pat: { k: 'bunga', c: '#fff0a0' } },
+  citra: { hair: 'long', hairColor: '#ecebf4', h2: '#b8a8e8', gl: 1, pat: { k: 'kotak', c: '#f4f0f8' } },
+  laras: { hair: 'long', hairColor: '#b8463a', h2: '#ee9a5c', pat: { k: 'garis', c: '#3a2a3a' } },
+  tiara: { gl: 1, headset: 1 },
+  rara: { hair: 'long', hairColor: '#ec74a2', h2: '#b98ae0', pat: { k: 'bunga', c: '#ffffff' } },
+  nisa: { hijab: '#7a2a44', shirt: '#f2e4cc' },
+  putri: { hair: 'long', hairColor: '#221c26', h2: '#4a70e0', pat: { k: 'bunga', c: '#f8e0a0' } },
+  rendi: { tank: 1, logo: '#f2c94c' },
+  fajar: { hs: 'belah', gl: 1, shirt: '#8a6a4a', pat: { k: 'kotak', c: '#e8e0c8' } },
+  galih: { hs: 'manbun', pat: { k: 'garis', c: '#e8dcc8' } },
+  bayu: { cap: '#3a7ad9', shirt: '#d9433a', stripe: 1, light: '#ffffff' },
+};
+for (const id in SPR_SYNC) if (NMAP[id]) Object.assign(NMAP[id].look, SPR_SYNC[id]);
+if (typeof BOSS !== 'undefined') Object.assign(BOSS.look, { hair: 'short', hs: 'klimis', hairColor: '#18141a', shirt: '#26262c', pants: '#26262c', suit: 1, bandColor: '#c0202a', gl: 'hitam' });
 
 // ===== BANK, MISI OM BRAM -> GUS KERING, MOBIL ANTAR BAHAN, QUEST LAMARAN =====
 
@@ -4566,6 +4633,7 @@ function showTitle() {
 }
 // daftar update (paling baru di atas), biar kelihatan update udah masuk atau belum
 const UPDATES = [
+  ['22 Des (karakter disamain)', ['Tokoh kecil yang jalan di kampung sekarang disamain sama potretnya: warna & gaya rambut (termasuk rambut dua warna), panjang rambut, warna hijab, motif baju (bunga, garis, kotak, batik), kacamata, kacamata hitam, peci, sorban, topi, baret, bandana, topi perawat, rompi Bang Jago, jas hitam & dasi merah']],
   ['22 Des (sekolah & kerja)', ['SD Negeri Sukamaju bisa dimasukin (jam 06:00-17:00): lorong, 6 kelas, ruang kepala sekolah', 'Di kelas ada guru dan murid pas jam sekolah. Dinda ngajar di Kelas 1', 'Kerja sampingan baru: guru honorer & satpam sekolah (ngomong ke Bu Ratna), sales motor & sales mobil (di dealer & showroom, ada komisi), antar paket & narik ojek (di pasar)', 'Kerjaan baru bisa diambil sekali sehari']],
   ['22 Des (curhat 4 hati)', ['Semua karakter punya cerita serius yang keluar pas hatinya udah 4: pilih "Ngobrol serius"', 'Bang Jago curhat soal ditakutin warga padahal udah taubat dan nggak punya kerjaan', 'Mbak Rini curhat soal gosip LC yang nggak bener', 'Rekrut anak buah sekarang: 4 hati, curhat, tawarin kerjaan (jujur nggak halal + gajinya), terus ketemuan di belakang Gudang Tua jam 7 malam ke atas', 'Anak buah, istri, dan anak yang udah ada tetap aman']],
   ['22 Des (di dalam rumah)', ['Di dalam ruangan (rumah, toko, gudang, dll) jam dan hari berhenti. Waktu cuma jalan kalau kamu kerja, racik, atau tidur', 'Ketiduran di dalam ruangan nggak bakal kecopetan lagi', 'Bangun tidur langsung di dalam rumah, dekat kasur', 'Buka game lagi juga mulai di dalam rumah', 'Perbaikan: ketemu orang tua & lamar sekarang beneran butuh 4 hati penuh, ajak jalan 2 hati']],
